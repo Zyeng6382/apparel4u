@@ -7,7 +7,7 @@ $pageTitle = 'Add New Product';
 
 <head>
     <meta charset="UTF-8" />
-    <title>Add Product - 4pparel4U</title>
+    <title>Add Product - Apparel4U</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
