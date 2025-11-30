@@ -8,15 +8,15 @@ $pageTitle = 'Dashboard';
 <head>
     <meta charset="UTF-8" />
     <title>Dashboard - Apparel4U</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 
 <body>
 
-    <?php include '../layout/sidebar.php'; ?>
+    <?php include '../../layout/sidebar.php'; ?>
 
     <div class="main">
-        <?php include '../layout/product-header.php'; ?>
+        <?php include '../../layout/admin-header.php'; ?>
 
         <div id="contentArea">
             <h1>Welcome Back!</h1>

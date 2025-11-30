@@ -9,15 +9,15 @@ $pageTitle = 'Product Management';
     <meta charset="UTF-8" />
     <title>Products - Apparel4U</title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 
 <body>
 
-    <?php include '../layout/sidebar.php'; ?>
+    <?php include '../../layout/sidebar.php'; ?>
 
     <div class="main">
-        <?php include '../layout/product-header.php'; ?>
+        <?php include '../../layout/admin-header.php'; ?>
 
         <div id="contentArea">
             <div class="product-controls">
@@ -102,7 +102,7 @@ $pageTitle = 'Product Management';
         </div>
     </div>
 
-    <script src="../assets/js/product.js"></script>
+    <script src="../../assets/js/product.js"></script>
 </body>
 
 </html>
