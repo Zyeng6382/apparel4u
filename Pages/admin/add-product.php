@@ -66,12 +66,15 @@ $pageTitle = 'Add New Product';
                             <option value="Topwear">Topwear</option>
                             <option value="Bottomwear">Bottomwear</option>
                             <option value="Dress">Dress</option>
+                            <option value="Romper">Romper</option>
+                            <option value="Hat">Hat</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label>Audience</label>
                         <select id="newAudience">
+                            <option value="Unisex">Unisex</option>
                             <option value="Women">Women</option>
                             <option value="Men">Men</option>
                             <option value="Kids">Kids</option>
@@ -82,11 +85,13 @@ $pageTitle = 'Add New Product';
                     <div class="form-group">
                         <label>Size</label>
                         <select id="newSize">
+                            <option value="XXS">XXS</option>
                             <option value="XS">XS</option>
                             <option value="S">S</option>
                             <option value="M">M</option>
                             <option value="L">L</option>
                             <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
                         </select>
                     </div>
 
@@ -98,6 +103,14 @@ $pageTitle = 'Add New Product';
                     <div class="form-group">
                         <label>Quantity</label>
                         <input type="number" id="newQty" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Product Status</label>
+                        <select id="newStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
                     </div>
 
                     <div class="form-actions" style="margin-top: 40px;">

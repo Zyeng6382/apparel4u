@@ -82,11 +82,41 @@ body {
     gap: 20px;
 }
 
-.search-bar input {
-    padding: 8px 12px;
+/* 1. The Container */
+.search-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 150px;
+    height: 38px;
+    padding: 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 50px;
+    background: white;
+    transition: width 0.4s ease-in-out, border-color 0.3s;
+}
+
+.search-container:hover,
+.search-container:focus-within {
     width: 200px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    border-color: #5e3f44;
+}
+
+.search-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: #333;
+}
+
+.search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #888;
 }
 
 /* --- Profile & Dropdown --- */
@@ -190,7 +220,7 @@ select {
 
 .btn-small {
     padding: 8px 12px;
-    background-color: #6c757d;
+    background-color: #5e3f44;
     color: white;
     border: none;
     border-radius: 5px;
@@ -274,6 +304,11 @@ select {
 .status-attention { background-color: #ffc107; color: #333; } /* Yellow/Orange */
 .status-stocked { background-color: #28a745; }  /* Green */
 
+.refill-status {
+    font-size:12px;
+    font-weight:bold;
+}
+
 /* Action Menu (Three dots) */
 .action-cell {
     position: relative;
@@ -332,6 +367,23 @@ select {
   font-size: 15px;
   border-radius: 6px;
   margin-bottom: 20px;
+}
+
+.collapsible.safe-state {
+    background-color: #eee;
+    color: #444;
+}
+
+.collapsible.alert-state {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.empty-alert-msg {
+    padding: 15px;
+    text-align: center;
+    color: #28a745;
+    font-weight: bold;
 }
 
 /* Add a background color to the button if it is clicked on (add the .active class with JS), and when you move the mouse over it (hover) */

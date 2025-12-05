@@ -26,6 +26,7 @@ $pageTitle = 'Product Management';
                     <label>Audience</label>
                     <select id="filterAudience">
                         <option value="">All</option>
+                        <option value="Unisex">Unisex</option>
                         <option value="Women">Women</option>
                         <option value="Men">Men</option>
                         <option value="Kids">Kids</option>
@@ -40,6 +41,8 @@ $pageTitle = 'Product Management';
                         <option value="Topwear">Topwear</option>
                         <option value="Bottomwear">Bottomwear</option>
                         <option value="Dress">Dress</option>
+                        <option value="Romper">Romper</option>
+                        <option value="Hat">Hat</option>
                     </select>
                 </div>
 
@@ -47,11 +50,13 @@ $pageTitle = 'Product Management';
                     <label>Size</label>
                     <select id="filterSize">
                         <option value="">All</option>
+                        <option value="XXS">XXS</option>
                         <option value="XS">XS</option>
                         <option value="S">S</option>
                         <option value="M">M</option>
                         <option value="L">L</option>
                         <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
                     </select>
                 </div>
 
@@ -91,6 +96,7 @@ $pageTitle = 'Product Management';
                             <th>Audience</th>
                             <th>Price</th>
                             <th>Qty</th>
+                            <th>Stock</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
