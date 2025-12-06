@@ -1,7 +1,7 @@
 /* 1. GLOBAL & RESET */
 body {
-    margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Slightly nicer font stack */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Slightly nicer font stack */
     display: flex;
     background-color: #f4f6f9;
     color: #333;
@@ -21,7 +21,8 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    height: 100vh; /* Ensures main area fills height */
+    height: 100vh;
+    /* Ensures main area fills height */
 }
 
 #contentArea {
@@ -51,10 +52,11 @@ body {
     color: white;
     text-decoration: none;
     transition: 0.3s;
-    border-left: 4px solid transparent; /* Prevents jumping on hover */
+    border-left: 4px solid transparent;
+    /* Prevents jumping on hover */
 }
 
-.sidebar li:hover, 
+.sidebar li:hover,
 .sidebar li.active {
     background: #796b64;
     border-left: 4px solid #3e333e;
@@ -67,8 +69,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    z-index: 10; /* Ensures header shadow sits on top of content */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+    /* Ensures header shadow sits on top of content */
 }
 
 .header-title {
@@ -134,7 +137,8 @@ body {
     height: 35px;
     background: #ccc;
     border-radius: 50%;
-    background-size: cover; /* In case you add a real image later */
+    background-size: cover;
+    /* In case you add a real image later */
 }
 
 .role {
@@ -150,7 +154,7 @@ body {
     right: 0;
     background: white;
     width: 140px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     border-radius: 8px;
     z-index: 1000;
     overflow: hidden;
@@ -185,11 +189,12 @@ select {
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
-    box-sizing: border-box; /* Ensures padding doesn't break width */
+    box-sizing: border-box;
+    /* Ensures padding doesn't break width */
 }
 
 /* Button Styles */
-.btn-save, 
+.btn-save,
 .add-product-btn {
     background-color: #28a745;
     color: white;
@@ -201,10 +206,19 @@ select {
     text-decoration: none;
     display: inline-block;
 }
-.btn-save:hover { background-color: #218838; }
 
-.add-product-btn { background-color: #5e3f44; margin-left: auto; }
-.add-product-btn:hover { background-color: #3e2f34; }
+.btn-save:hover {
+    background-color: #218838;
+}
+
+.add-product-btn {
+    background-color: #5e3f44;
+    margin-left: auto;
+}
+
+.add-product-btn:hover {
+    background-color: #3e2f34;
+}
 
 .btn-cancel {
     background-color: #6c757d;
@@ -216,7 +230,10 @@ select {
     font-weight: bold;
     text-decoration: none;
 }
-.btn-cancel:hover { background-color: #5a6268; }
+
+.btn-cancel:hover {
+    background-color: #5a6268;
+}
 
 .btn-small {
     padding: 8px 12px;
@@ -227,7 +244,10 @@ select {
     cursor: pointer;
     font-size: 12px;
 }
-.btn-small:hover { background-color: #5a6268; }
+
+.btn-small:hover {
+    background-color: #5a6268;
+}
 
 /* 6. PRODUCT LIST PAGE */
 /* Filters and Top Controls */
@@ -239,8 +259,9 @@ select {
     background: white;
     padding: 15px;
     border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    flex-wrap: wrap; /* Helps on smaller screens */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    flex-wrap: wrap;
+    /* Helps on smaller screens */
 }
 
 .filter-box {
@@ -266,7 +287,7 @@ select {
     background: white;
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 .product-table table {
@@ -300,13 +321,27 @@ select {
     text-transform: uppercase;
     display: inline-block;
 }
-.status-alert { background-color: #dc3545; }    /* Red */
-.status-attention { background-color: #ffc107; color: #333; } /* Yellow/Orange */
-.status-stocked { background-color: #28a745; }  /* Green */
+
+.status-alert {
+    background-color: #dc3545;
+}
+
+/* Red */
+.status-attention {
+    background-color: #ffc107;
+    color: #333;
+}
+
+/* Yellow/Orange */
+.status-stocked {
+    background-color: #28a745;
+}
+
+/* Green */
 
 .refill-status {
-    font-size:12px;
-    font-weight:bold;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 /* Action Menu (Three dots) */
@@ -326,7 +361,11 @@ select {
     padding: 5px 10px;
     border-radius: 4px;
 }
-.more-btn:hover { background-color: #f0f0f0; color: #333; }
+
+.more-btn:hover {
+    background-color: #f0f0f0;
+    color: #333;
+}
 
 .action-menu {
     display: none;
@@ -335,7 +374,7 @@ select {
     top: 10px;
     background: white;
     border: 1px solid #ddd;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 6px;
     width: 120px;
     z-index: 100;
@@ -351,22 +390,28 @@ select {
     font-size: 14px;
     cursor: pointer;
 }
-.action-menu button:hover { background-color: #f5f5f5; }
-.action-menu .delete-btn { color: #dc3545; }
+
+.action-menu button:hover {
+    background-color: #f5f5f5;
+}
+
+.action-menu .delete-btn {
+    color: #dc3545;
+}
 
 /* Collapsible */
 .collapsible {
-  background-color: #eee;
-  color: #444;
-  cursor: pointer;
-  padding: 18px;
-  width: 100%;
-  border: none;
-  text-align: left;
-  outline: none;
-  font-size: 15px;
-  border-radius: 6px;
-  margin-bottom: 20px;
+    background-color: #eee;
+    color: #444;
+    cursor: pointer;
+    padding: 18px;
+    width: 100%;
+    border: none;
+    text-align: left;
+    outline: none;
+    font-size: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
 }
 
 .collapsible.safe-state {
@@ -387,16 +432,17 @@ select {
 }
 
 /* Add a background color to the button if it is clicked on (add the .active class with JS), and when you move the mouse over it (hover) */
-.active, .collapsible:hover {
-  background-color: #ccc;
+.active,
+.collapsible:hover {
+    background-color: #ccc;
 }
 
 /* Style the collapsible content. Note: hidden by default */
 .content {
-  padding: 0 18px;
-  display: none;
-  overflow: hidden;
-  background-color: #f1f1f1;
+    padding: 0 18px;
+    display: none;
+    overflow: hidden;
+    background-color: #f1f1f1;
 }
 
 /* 7. ADD PRODUCT FORM */
@@ -410,7 +456,7 @@ select {
     background: white;
     padding: 30px;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     flex: 1;
 }
 
@@ -431,13 +477,17 @@ select {
     display: flex;
     gap: 10px;
 }
-.input-group input { flex: 1; }
+
+.input-group input {
+    flex: 1;
+}
 
 .form-actions {
     display: flex;
     gap: 15px;
     margin-top: 30px;
-    justify-content: flex-end; /* Aligns buttons to right */
+    justify-content: flex-end;
+    /* Aligns buttons to right */
 }
 
 /* Image Upload Specifics */
@@ -462,7 +512,9 @@ select {
     background-color: #f0f8ff;
 }
 
-.image-upload-box input[type="file"] { display: none; }
+.image-upload-box input[type="file"] {
+    display: none;
+}
 
 .upload-placeholder {
     text-align: center;
@@ -491,17 +543,18 @@ select {
     .add-product-container {
         flex-direction: column;
     }
-    
+
     .sidebar {
-        width: 60px; /* Collapsed sidebar style could go here */
+        width: 60px;
+        /* Collapsed sidebar style could go here */
         /* OR hide it completely depending on preference */
     }
-    
+
     .product-controls {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .add-product-btn {
         width: 100%;
         text-align: center;
