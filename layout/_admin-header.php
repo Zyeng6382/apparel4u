@@ -1,5 +1,5 @@
 <div class="header">
-    <div class="header-title"><?php echo $pageTitle; ?></div>
+    <div class="header-title"><?php echo $_title; ?></div>
 
     <div class="header-right">
         <div class="header-right">
