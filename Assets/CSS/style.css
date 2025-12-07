@@ -1,7 +1,7 @@
 /* 1. GLOBAL & RESET */
 body {
     margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Slightly nicer font stack */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     display: flex;
     background-color: #f4f6f9;
     color: #333;
@@ -21,7 +21,7 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    height: 100vh; /* Ensures main area fills height */
+    height: 100vh;
 }
 
 #contentArea {
@@ -32,11 +32,18 @@ body {
 
 /* 3. SIDEBAR COMPONENTS */
 .logo {
-    text-align: center;
-    padding: 20px 0;
-    font-size: 20px;
-    font-weight: bold;
-    border-bottom: 1px solid #30304a;
+    width: 140px;
+    height: 70px;
+    background-color: black;
+    border-radius: 50%;
+    margin: 20px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Brush Script MT', cursive;
+    font-size: 28px;
+    font-weight: normal;
+    color: white;
 }
 
 .sidebar ul {
@@ -51,7 +58,7 @@ body {
     color: white;
     text-decoration: none;
     transition: 0.3s;
-    border-left: 4px solid transparent; /* Prevents jumping on hover */
+    border-left: 4px solid transparent;
 }
 
 .sidebar li:hover, 
@@ -68,7 +75,7 @@ body {
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    z-index: 10; /* Ensures header shadow sits on top of content */
+    z-index: 10;
 }
 
 .header-title {
@@ -82,7 +89,7 @@ body {
     gap: 20px;
 }
 
-/* 1. The Container */
+/* --- Search Bar Animation --- */
 .search-container {
     display: flex;
     align-items: center;
@@ -134,7 +141,7 @@ body {
     height: 35px;
     background: #ccc;
     border-radius: 50%;
-    background-size: cover; /* In case you add a real image later */
+    background-size: cover;
 }
 
 .role {
@@ -177,7 +184,6 @@ body {
 }
 
 /* 5. GENERAL UI ELEMENTS (Buttons & Inputs) */
-/* Standard Inputs */
 input[type="text"],
 input[type="number"],
 select {
@@ -185,10 +191,10 @@ select {
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
-    box-sizing: border-box; /* Ensures padding doesn't break width */
+    box-sizing: border-box;
 }
 
-/* Button Styles */
+/* --- Buttons --- */
 .btn-save, 
 .add-product-btn {
     background-color: #28a745;
@@ -230,7 +236,7 @@ select {
 .btn-small:hover { background-color: #5a6268; }
 
 /* 6. PRODUCT LIST PAGE */
-/* Filters and Top Controls */
+/* --- Filters --- */
 .product-controls {
     display: flex;
     align-items: flex-end;
@@ -240,7 +246,7 @@ select {
     padding: 15px;
     border-radius: 8px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    flex-wrap: wrap; /* Helps on smaller screens */
+    flex-wrap: wrap;
 }
 
 .filter-box {
@@ -261,7 +267,107 @@ select {
     font-size: 14px;
 }
 
-/* Data Table */
+/* --- Collapsible Alert Box --- */
+.collapsible {
+    background-color: #eee;
+    cursor: pointer;
+    padding: 18px;
+    width: 100%;
+    border: none;
+    text-align: left;
+    outline: none;
+    font-size: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+.collapsible.safe-state {
+    background-color: #e7e5e2;
+    color: #5e3f44;
+}
+
+.collapsible.alert-state {
+    background-color: #ffebee;
+    color: #ed2939;
+}
+
+.active, .collapsible:hover {
+    background-color: #ac9fa2; /* Hover color */
+    color: white;
+}
+
+.content {
+    padding: 0 18px;
+    display: none;
+    overflow: hidden;
+    background-color: #f1f1f1;
+    border-radius: 0 0 6px 6px;
+}
+
+/* --- Stock Alert List Items --- */
+.alert-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.alert-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    background-color: white;
+    transition: background 0.2s;
+}
+
+.alert-item:last-child {
+    border-bottom: none;
+}
+
+.alert-item:hover {
+    background-color: #f9f9f9;
+}
+
+.alert-info-title {
+    font-weight: bold;
+    font-size: 14px;
+    color: #333;
+}
+
+.alert-sku {
+    color: #888;
+    font-weight: normal;
+}
+
+.alert-sub-text {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+}
+
+.alert-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.refill-status {
+    font-size: 11px;
+    font-weight: bold;
+    color: black;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.empty-alert-msg {
+    padding: 20px;
+    text-align: center;
+    color: #5e3f44;
+    background-color: white;
+}
+
+/* --- Data Table --- */
 .product-table {
     background: white;
     border-radius: 8px;
@@ -290,26 +396,35 @@ select {
     vertical-align: middle;
 }
 
-/* Status Tags */
+/* --- Status Tags --- */
 .status-tag {
     padding: 5px 12px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: bold;
-    color: white;
     text-transform: uppercase;
     display: inline-block;
 }
-.status-alert { background-color: #dc3545; }    /* Red */
-.status-attention { background-color: #ffc107; color: #333; } /* Yellow/Orange */
-.status-stocked { background-color: #28a745; }  /* Green */
 
-.refill-status {
-    font-size:12px;
-    font-weight:bold;
+.status-alert { 
+    color: #ed2939;
+    background-color: #ffebee; 
+    border: #ed2939 1px solid;
 }
 
-/* Action Menu (Three dots) */
+.status-attention { 
+    color: #ffc107; 
+    background-color: rgb(255, 253, 231);
+    border: #ffc107 1px solid;
+}
+
+.status-stocked { 
+    color: #28a745;
+    background-color: rgb(233, 255, 233);
+    border: #28a745 1px solid;
+}
+
+/* --- Action Menu (Three dots) --- */
 .action-cell {
     position: relative;
     text-align: center;
@@ -354,52 +469,7 @@ select {
 .action-menu button:hover { background-color: #f5f5f5; }
 .action-menu .delete-btn { color: #dc3545; }
 
-/* Collapsible */
-.collapsible {
-  background-color: #eee;
-  color: #444;
-  cursor: pointer;
-  padding: 18px;
-  width: 100%;
-  border: none;
-  text-align: left;
-  outline: none;
-  font-size: 15px;
-  border-radius: 6px;
-  margin-bottom: 20px;
-}
-
-.collapsible.safe-state {
-    background-color: #eee;
-    color: #444;
-}
-
-.collapsible.alert-state {
-    background-color: #ffebee;
-    color: #c62828;
-}
-
-.empty-alert-msg {
-    padding: 15px;
-    text-align: center;
-    color: #28a745;
-    font-weight: bold;
-}
-
-/* Add a background color to the button if it is clicked on (add the .active class with JS), and when you move the mouse over it (hover) */
-.active, .collapsible:hover {
-  background-color: #ccc;
-}
-
-/* Style the collapsible content. Note: hidden by default */
-.content {
-  padding: 0 18px;
-  display: none;
-  overflow: hidden;
-  background-color: #f1f1f1;
-}
-
-/* 7. ADD PRODUCT FORM */
+/* 7. ADD/EDIT PRODUCT FORM */
 .add-product-container {
     display: flex;
     gap: 30px;
@@ -437,10 +507,10 @@ select {
     display: flex;
     gap: 15px;
     margin-top: 30px;
-    justify-content: flex-end; /* Aligns buttons to right */
+    justify-content: flex-end;
 }
 
-/* Image Upload Specifics */
+/* --- Image Upload Box --- */
 .image-upload-box {
     width: 100%;
     height: 250px;
@@ -493,8 +563,7 @@ select {
     }
     
     .sidebar {
-        width: 60px; /* Collapsed sidebar style could go here */
-        /* OR hide it completely depending on preference */
+        width: 60px;
     }
     
     .product-controls {

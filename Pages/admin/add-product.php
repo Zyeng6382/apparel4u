@@ -28,7 +28,7 @@ $pageTitle = 'Add New Product';
                 <div class="card left-card">
 
                     <label class="image-upload-box">
-                        <input type="file" id="productImageInput" accept="image/*">
+                        <input type="file" id="productImageInput" accept="image/*" required>
 
                         <div class="upload-placeholder" id="uploadPlaceholder">
                             <span class="upload-icon">📷</span>
@@ -40,29 +40,28 @@ $pageTitle = 'Add New Product';
 
                     <div class="form-group">
                         <label>SKU Code</label>
-                        <input type="text" id="newSku" placeholder="e.g. EEV-001">
+                        <input type="text" id="newSku" placeholder="e.g. EEV-001" required>
                     </div>
 
                     <div class="form-group">
                         <label>Product Name</label>
-                        <input type="text" id="newName" placeholder="Product Name">
+                        <input type="text" id="newName" placeholder="Product Name" required>
                     </div>
 
                     <div class="form-group">
                         <label>Product Color</label>
                         <select id="newColor"></select>
                         <div class="input-group">
-                            <input type="text" id="customColorInput" placeholder="New color...">
+                            <input type="text" id="customColorInput" placeholder="New color..." required>
                             <button class="btn-small" id="addColorBtn">Add</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="card right-card">
-
                     <div class="form-group">
                         <label>Category</label>
-                        <select id="newCategory">
+                        <select id="newCategory" required>
                             <option value="Topwear">Topwear</option>
                             <option value="Bottomwear">Bottomwear</option>
                             <option value="Dress">Dress</option>
@@ -73,7 +72,7 @@ $pageTitle = 'Add New Product';
 
                     <div class="form-group">
                         <label>Audience</label>
-                        <select id="newAudience">
+                        <select id="newAudience" required>
                             <option value="Unisex">Unisex</option>
                             <option value="Women">Women</option>
                             <option value="Men">Men</option>
@@ -84,7 +83,7 @@ $pageTitle = 'Add New Product';
 
                     <div class="form-group">
                         <label>Size</label>
-                        <select id="newSize">
+                        <select id="newSize" required>
                             <option value="XXS">XXS</option>
                             <option value="XS">XS</option>
                             <option value="S">S</option>
@@ -97,17 +96,17 @@ $pageTitle = 'Add New Product';
 
                     <div class="form-group">
                         <label>Price</label>
-                        <input type="number" id="newPrice" placeholder="0.00">
+                        <input type="number" id="newPrice" placeholder="0.00" min='1.00' step='1.00' required>
                     </div>
 
                     <div class="form-group">
                         <label>Quantity</label>
-                        <input type="number" id="newQty" placeholder="0">
+                        <input type="number" id="newQty" placeholder="0" required>
                     </div>
 
                     <div class="form-group">
                         <label>Product Status</label>
-                        <select id="newStatus">
+                        <select id="newStatus" required>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
                         </select>
@@ -117,7 +116,6 @@ $pageTitle = 'Add New Product';
                         <button class="btn-save" id="saveProductBtn">Save Product</button>
                         <a href="products.php" class="btn-cancel" style="text-decoration:none;">Cancel</a>
                     </div>
-
                 </div>
             </div>
 

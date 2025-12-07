@@ -79,7 +79,6 @@ $pageTitle = 'Product Management';
             <div class="collapsible-container">
                 <button type="button" class="collapsible">Stock Alerts</button>
                 <div class="content">
-                    <p>Lorem ipsum...</p>
                 </div>
             </div>
 
