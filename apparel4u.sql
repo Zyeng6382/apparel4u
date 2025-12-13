@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 13, 2025 at 08:42 AM
+-- Generation Time: Dec 13, 2025 at 09:53 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -20,8 +20,6 @@ SET time_zone = "+00:00";
 --
 -- Database: `apparel4u`
 --
-CREATE DATABASE IF NOT EXISTS `apparel4u` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `apparel4u`;
 
 -- --------------------------------------------------------
 
@@ -107,6 +105,37 @@ CREATE TABLE `cart` (
   `customer_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `cart`
+--
+
+INSERT INTO `cart` (`cart_id`, `customer_id`) VALUES
+('CRT-001', 'CUS-001'),
+('CRT-002', 'CUS-002'),
+('CRT-003', 'CUS-003'),
+('CRT-004', 'CUS-004'),
+('CRT-005', 'CUS-005'),
+('CRT-006', 'CUS-006'),
+('CRT-007', 'CUS-007'),
+('CRT-008', 'CUS-008'),
+('CRT-009', 'CUS-009'),
+('CRT-010', 'CUS-010'),
+('CRT-011', 'CUS-011'),
+('CRT-012', 'CUS-012'),
+('CRT-013', 'CUS-013'),
+('CRT-014', 'CUS-014'),
+('CRT-015', 'CUS-015'),
+('CRT-016', 'CUS-016'),
+('CRT-017', 'CUS-017'),
+('CRT-018', 'CUS-018'),
+('CRT-019', 'CUS-019'),
+('CRT-020', 'CUS-020'),
+('CRT-021', 'CUS-021'),
+('CRT-022', 'CUS-022'),
+('CRT-023', 'CUS-023'),
+('CRT-024', 'CUS-024'),
+('CRT-025', 'CUS-025');
+
 -- --------------------------------------------------------
 
 --
@@ -119,6 +148,40 @@ CREATE TABLE `cart_item` (
   `cart_qty` int(3) NOT NULL,
   `status` enum('Active','Inactive') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `cart_item`
+--
+
+INSERT INTO `cart_item` (`cart_id`, `product_id`, `cart_qty`, `status`) VALUES
+('CRT-001', 'PDT-001', 1, 'Inactive'),
+('CRT-001', 'PDT-002', 2, 'Inactive'),
+('CRT-002', 'PDT-003', 1, 'Inactive'),
+('CRT-003', 'PDT-004', 1, 'Active'),
+('CRT-003', 'PDT-016', 1, 'Active'),
+('CRT-004', 'PDT-005', 1, 'Inactive'),
+('CRT-004', 'PDT-006', 1, 'Inactive'),
+('CRT-005', 'PDT-014', 2, 'Active'),
+('CRT-006', 'PDT-007', 1, 'Inactive'),
+('CRT-007', 'PDT-008', 1, 'Inactive'),
+('CRT-008', 'PDT-009', 2, 'Inactive'),
+('CRT-009', 'PDT-010', 1, 'Inactive'),
+('CRT-010', 'PDT-011', 1, 'Inactive'),
+('CRT-011', 'PDT-012', 1, 'Inactive'),
+('CRT-012', 'PDT-013', 1, 'Inactive'),
+('CRT-013', 'PDT-014', 3, 'Inactive'),
+('CRT-014', 'PDT-015', 1, 'Inactive'),
+('CRT-015', 'PDT-016', 1, 'Inactive'),
+('CRT-016', 'PDT-001', 1, 'Active'),
+('CRT-017', 'PDT-003', 1, 'Active'),
+('CRT-018', 'PDT-005', 2, 'Active'),
+('CRT-019', 'PDT-002', 1, 'Active'),
+('CRT-020', 'PDT-004', 1, 'Active'),
+('CRT-021', 'PDT-006', 1, 'Active'),
+('CRT-022', 'PDT-008', 1, 'Active'),
+('CRT-023', 'PDT-010', 1, 'Active'),
+('CRT-024', 'PDT-012', 1, 'Active'),
+('CRT-025', 'PDT-017', 2, 'Active');
 
 -- --------------------------------------------------------
 
@@ -228,6 +291,37 @@ CREATE TABLE `delivery` (
   `order_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `delivery`
+--
+
+INSERT INTO `delivery` (`delivery_id`, `delivery_date`, `status`, `admin_id`, `order_id`) VALUES
+('DEL-001', '2025-02-12', 'Completed', 'ADMN-01', 'ORD-001'),
+('DEL-002', '2025-02-14', 'Completed', 'ADMN-02', 'ORD-002'),
+('DEL-003', '2025-02-15', 'Completed', 'ADMN-01', 'ORD-003'),
+('DEL-004', '2025-02-16', 'Completed', 'ADMN-02', 'ORD-004'),
+('DEL-005', '2025-02-16', 'Completed', 'ADMN-01', 'ORD-005'),
+('DEL-006', '2025-02-17', 'Completed', 'ADMN-02', 'ORD-006'),
+('DEL-007', '2025-02-17', 'Completed', 'ADMN-01', 'ORD-007'),
+('DEL-008', '2025-02-18', 'Completed', 'ADMN-02', 'ORD-008'),
+('DEL-009', '2025-02-18', 'Completed', 'ADMN-01', 'ORD-009'),
+('DEL-010', '2025-02-19', 'Completed', 'ADMN-02', 'ORD-010'),
+('DEL-011', '2025-02-19', 'Shipping', 'ADMN-01', 'ORD-011'),
+('DEL-012', '2025-02-20', 'Shipping', 'ADMN-02', 'ORD-012'),
+('DEL-013', '2025-02-20', 'Shipping', 'ADMN-01', 'ORD-013'),
+('DEL-014', '2025-02-21', 'Shipping', 'ADMN-02', 'ORD-014'),
+('DEL-015', '2025-02-21', 'Shipping', 'ADMN-01', 'ORD-015'),
+('DEL-016', '2025-02-22', 'Shipping', 'ADMN-02', 'ORD-016'),
+('DEL-017', '2025-02-22', 'Shipping', 'ADMN-01', 'ORD-017'),
+('DEL-018', '2025-02-23', 'Shipping', 'ADMN-02', 'ORD-018'),
+('DEL-019', '2025-02-23', 'Preparing', 'ADMN-01', 'ORD-019'),
+('DEL-020', '2025-02-24', 'Preparing', 'ADMN-02', 'ORD-020'),
+('DEL-021', '2025-02-24', 'Preparing', 'ADMN-01', 'ORD-021'),
+('DEL-022', '2025-02-25', 'Preparing', 'ADMN-02', 'ORD-022'),
+('DEL-023', '2025-02-25', 'Preparing', 'ADMN-01', 'ORD-023'),
+('DEL-024', '2025-02-26', 'Preparing', 'ADMN-02', 'ORD-024'),
+('DEL-025', '2025-02-26', 'Preparing', 'ADMN-01', 'ORD-025');
+
 -- --------------------------------------------------------
 
 --
@@ -240,6 +334,37 @@ CREATE TABLE `e_invoice` (
   `invoice_url` varchar(150) NOT NULL,
   `payment_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `e_invoice`
+--
+
+INSERT INTO `e_invoice` (`invoice_id`, `balance`, `invoice_url`, `payment_id`) VALUES
+('INV-001', 96.48, '/invoices/INV-001.pdf', 'PAY-001'),
+('INV-002', 65.00, '/invoices/INV-002.pdf', 'PAY-002'),
+('INV-003', 80.50, '/invoices/INV-003.pdf', 'PAY-003'),
+('INV-004', 93.00, '/invoices/INV-004.pdf', 'PAY-004'),
+('INV-005', 50.00, '/invoices/INV-005.pdf', 'PAY-005'),
+('INV-006', 15.00, '/invoices/INV-006.pdf', 'PAY-006'),
+('INV-007', 40.00, '/invoices/INV-007.pdf', 'PAY-007'),
+('INV-008', 56.00, '/invoices/INV-008.pdf', 'PAY-008'),
+('INV-009', 32.00, '/invoices/INV-009.pdf', 'PAY-009'),
+('INV-010', 85.00, '/invoices/INV-010.pdf', 'PAY-010'),
+('INV-011', 45.00, '/invoices/INV-011.pdf', 'PAY-011'),
+('INV-012', 52.00, '/invoices/INV-012.pdf', 'PAY-012'),
+('INV-013', 75.00, '/invoices/INV-013.pdf', 'PAY-013'),
+('INV-014', 44.00, '/invoices/INV-014.pdf', 'PAY-014'),
+('INV-015', 35.00, '/invoices/INV-015.pdf', 'PAY-015'),
+('INV-016', 56.50, '/invoices/INV-016.pdf', 'PAY-016'),
+('INV-017', 65.00, '/invoices/INV-017.pdf', 'PAY-017'),
+('INV-018', 110.00, '/invoices/INV-018.pdf', 'PAY-018'),
+('INV-019', 19.99, '/invoices/INV-019.pdf', 'PAY-019'),
+('INV-020', 45.50, '/invoices/INV-020.pdf', 'PAY-020'),
+('INV-021', 38.00, '/invoices/INV-021.pdf', 'PAY-021'),
+('INV-022', 40.00, '/invoices/INV-022.pdf', 'PAY-022'),
+('INV-023', 32.00, '/invoices/INV-023.pdf', 'PAY-023'),
+('INV-024', 45.00, '/invoices/INV-024.pdf', 'PAY-024'),
+('INV-025', 40.00, '/invoices/INV-025.pdf', 'PAY-025');
 
 -- --------------------------------------------------------
 
@@ -356,6 +481,37 @@ CREATE TABLE `order` (
   `cart_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `order`
+--
+
+INSERT INTO `order` (`order_id`, `date_time`, `total_qty`, `total_amount`, `cart_id`) VALUES
+('ORD-001', '2025-02-10 10:30:00', 3, 96.48, 'CRT-001'),
+('ORD-002', '2025-02-12 14:15:00', 1, 65.00, 'CRT-002'),
+('ORD-003', '2025-02-13 09:20:00', 2, 80.50, 'CRT-003'),
+('ORD-004', '2025-02-14 09:00:00', 2, 93.00, 'CRT-004'),
+('ORD-005', '2025-02-14 11:45:00', 2, 50.00, 'CRT-005'),
+('ORD-006', '2025-02-15 10:00:00', 1, 15.00, 'CRT-006'),
+('ORD-007', '2025-02-15 12:30:00', 1, 40.00, 'CRT-007'),
+('ORD-008', '2025-02-16 14:20:00', 2, 56.00, 'CRT-008'),
+('ORD-009', '2025-02-16 16:45:00', 1, 32.00, 'CRT-009'),
+('ORD-010', '2025-02-17 09:10:00', 1, 85.00, 'CRT-010'),
+('ORD-011', '2025-02-17 11:00:00', 1, 45.00, 'CRT-011'),
+('ORD-012', '2025-02-18 13:15:00', 1, 52.00, 'CRT-012'),
+('ORD-013', '2025-02-18 15:30:00', 3, 75.00, 'CRT-013'),
+('ORD-014', '2025-02-19 10:00:00', 1, 44.00, 'CRT-014'),
+('ORD-015', '2025-02-19 12:00:00', 1, 35.00, 'CRT-015'),
+('ORD-016', '2025-02-20 09:30:00', 1, 56.50, 'CRT-016'),
+('ORD-017', '2025-02-20 11:45:00', 1, 65.00, 'CRT-017'),
+('ORD-018', '2025-02-21 14:00:00', 2, 110.00, 'CRT-018'),
+('ORD-019', '2025-02-21 16:15:00', 1, 19.99, 'CRT-019'),
+('ORD-020', '2025-02-22 10:00:00', 1, 45.50, 'CRT-020'),
+('ORD-021', '2025-02-22 13:30:00', 1, 38.00, 'CRT-021'),
+('ORD-022', '2025-02-23 09:45:00', 1, 40.00, 'CRT-022'),
+('ORD-023', '2025-02-23 11:15:00', 1, 32.00, 'CRT-023'),
+('ORD-024', '2025-02-24 14:30:00', 1, 45.00, 'CRT-024'),
+('ORD-025', '2025-02-24 16:00:00', 2, 40.00, 'CRT-025');
+
 -- --------------------------------------------------------
 
 --
@@ -367,6 +523,40 @@ CREATE TABLE `order_item` (
   `product_id` varchar(7) NOT NULL,
   `order_qty` int(3) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `order_item`
+--
+
+INSERT INTO `order_item` (`order_id`, `product_id`, `order_qty`) VALUES
+('ORD-001', 'PDT-001', 1),
+('ORD-001', 'PDT-002', 2),
+('ORD-002', 'PDT-003', 1),
+('ORD-003', 'PDT-004', 1),
+('ORD-003', 'PDT-016', 1),
+('ORD-004', 'PDT-005', 1),
+('ORD-004', 'PDT-006', 1),
+('ORD-005', 'PDT-014', 2),
+('ORD-006', 'PDT-007', 1),
+('ORD-007', 'PDT-008', 1),
+('ORD-008', 'PDT-009', 2),
+('ORD-009', 'PDT-010', 1),
+('ORD-010', 'PDT-011', 1),
+('ORD-011', 'PDT-012', 1),
+('ORD-012', 'PDT-013', 1),
+('ORD-013', 'PDT-014', 3),
+('ORD-014', 'PDT-015', 1),
+('ORD-015', 'PDT-016', 1),
+('ORD-016', 'PDT-001', 1),
+('ORD-017', 'PDT-003', 1),
+('ORD-018', 'PDT-005', 2),
+('ORD-019', 'PDT-002', 1),
+('ORD-020', 'PDT-004', 1),
+('ORD-021', 'PDT-006', 1),
+('ORD-022', 'PDT-008', 1),
+('ORD-023', 'PDT-010', 1),
+('ORD-024', 'PDT-012', 1),
+('ORD-025', 'PDT-017', 2);
 
 -- --------------------------------------------------------
 
@@ -380,6 +570,37 @@ CREATE TABLE `payment` (
   `status` enum('Successful','Unsuccessful') NOT NULL,
   `order_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `payment`
+--
+
+INSERT INTO `payment` (`payment_id`, `method`, `status`, `order_id`) VALUES
+('PAY-001', 'Credit Card', 'Successful', 'ORD-001'),
+('PAY-002', 'TNG E-Wallet', 'Successful', 'ORD-002'),
+('PAY-003', 'FPX', 'Successful', 'ORD-003'),
+('PAY-004', 'Credit Card', 'Successful', 'ORD-004'),
+('PAY-005', 'TNG E-Wallet', 'Successful', 'ORD-005'),
+('PAY-006', 'Credit Card', 'Successful', 'ORD-006'),
+('PAY-007', 'FPX', 'Successful', 'ORD-007'),
+('PAY-008', 'TNG E-Wallet', 'Successful', 'ORD-008'),
+('PAY-009', 'Credit Card', 'Successful', 'ORD-009'),
+('PAY-010', 'FPX', 'Successful', 'ORD-010'),
+('PAY-011', 'TNG E-Wallet', 'Successful', 'ORD-011'),
+('PAY-012', 'Credit Card', 'Successful', 'ORD-012'),
+('PAY-013', 'FPX', 'Successful', 'ORD-013'),
+('PAY-014', 'Credit Card', 'Successful', 'ORD-014'),
+('PAY-015', 'TNG E-Wallet', 'Successful', 'ORD-015'),
+('PAY-016', 'Credit Card', 'Successful', 'ORD-016'),
+('PAY-017', 'FPX', 'Successful', 'ORD-017'),
+('PAY-018', 'TNG E-Wallet', 'Successful', 'ORD-018'),
+('PAY-019', 'Credit Card', 'Successful', 'ORD-019'),
+('PAY-020', 'FPX', 'Successful', 'ORD-020'),
+('PAY-021', 'TNG E-Wallet', 'Successful', 'ORD-021'),
+('PAY-022', 'Credit Card', 'Successful', 'ORD-022'),
+('PAY-023', 'FPX', 'Successful', 'ORD-023'),
+('PAY-024', 'Credit Card', 'Successful', 'ORD-024'),
+('PAY-025', 'TNG E-Wallet', 'Successful', 'ORD-025');
 
 -- --------------------------------------------------------
 
