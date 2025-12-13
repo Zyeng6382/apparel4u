@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2025 at 07:32 PM
+-- Generation Time: Dec 13, 2025 at 08:42 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -68,32 +68,33 @@ INSERT INTO `address` (`address_id`, `house_no`, `street_line`, `city`, `state`,
 ('A0022', '266', 'Jalan Sentosa', 'Alor Gajah', 'Melaka', 78000, 'Home'),
 ('A0023', '88', 'Jalan Sentosa', 'Batu Pahat', 'Johor', 83000, 'Home'),
 ('A0024', '170', 'Taman Jati', 'Kuantan', 'Pahang', 25000, 'Office'),
-('A0025', '151', 'Lorong Cempaka', 'Bukit Mertajam', 'Pulau Pinang', 14000, 'Home'),
-('A0026', '30', 'Jalan Merdeka', 'Kota Bharu', 'Kelantan', 15000, 'Home'),
-('A0027', '99', 'Jalan Merdeka', 'Ipoh', 'Perak', 30000, 'Office'),
-('A0028', '268', 'Jalan Kenanga', 'Ipoh', 'Perak', 30000, 'Home'),
-('A0029', '8', 'Jalan Sentosa', 'George Town', 'Pulau Pinang', 10000, 'Office'),
-('A0030', '75', 'Jalan Sentosa', 'Kulai', 'Johor', 81000, 'Home'),
-('A0031', '140', 'Jalan Merdeka', 'Johor Bahru', 'Johor', 80000, 'Home'),
-('A0032', '261', 'Jalan Merdeka', 'George Town', 'Pulau Pinang', 10000, 'Home'),
-('A0033', '223', 'Jalan Merdeka', 'Kuantan', 'Pahang', 25000, 'Home'),
-('A0034', '282', 'Jalan Sentosa', 'Batu Pahat', 'Johor', 83000, 'Office'),
-('A0035', '171', 'Persiaran Sutera', 'Alor Gajah', 'Melaka', 78000, 'Home'),
-('A0036', '21', 'Lorong Cempaka', 'Batu Pahat', 'Johor', 83000, 'Office'),
-('A0037', '186', 'Persiaran Sutera', 'Nilai', 'Negeri Sembilan', 71800, 'Home'),
-('A0038', '257', 'Jalan Sentosa', 'Kota Bharu', 'Kelantan', 15000, 'Office'),
-('A0039', '197', 'Jalan Aman', 'Petaling Jaya', 'Selangor', 46000, 'Home'),
-('A0040', '214', 'Taman Sri Indah', 'Seremban', 'Negeri Sembilan', 70000, 'Home'),
-('A0041', '173', 'Jalan Kenanga', 'Melaka', 'Melaka', 75000, 'Home'),
-('A0042', '216', 'Persiaran Sutera', 'Seremban', 'Negeri Sembilan', 70000, 'Home'),
-('A0043', '281', 'Taman Sri Indah', 'Muar', 'Johor', 84000, 'Home'),
-('A0044', '227', 'Lorong Cempaka', 'Petaling Jaya', 'Selangor', 46000, 'Home'),
-('A0045', '223', 'Persiaran Sutera', 'Melaka', 'Melaka', 75000, 'Home'),
-('A0046', '227', 'Taman Sri Indah', 'Seremban', 'Negeri Sembilan', 70000, 'Home'),
-('A0047', '260', 'Lorong Cempaka', 'George Town', 'Pulau Pinang', 10000, 'Home'),
-('A0048', '15', 'Taman Jati', 'Johor Bahru', 'Johor', 80000, 'Office'),
-('A0049', '207', 'Jalan Merdeka', 'Alor Gajah', 'Melaka', 78000, 'Home'),
-('A0050', '32', 'Persiaran Sutera', 'Ipoh', 'Perak', 30000, 'Home');
+('A0025', '151', 'Lorong Cempaka', 'Bukit Mertajam', 'Pulau Pinang', 14000, 'Home');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `admin`
+--
+
+CREATE TABLE `admin` (
+  `admin_id` varchar(7) NOT NULL,
+  `first_name` varchar(30) NOT NULL,
+  `last_name` varchar(30) NOT NULL,
+  `ic` varchar(14) NOT NULL,
+  `dob` date NOT NULL,
+  `email` varchar(50) NOT NULL,
+  `contact_no` varchar(12) NOT NULL,
+  `password` varchar(50) NOT NULL,
+  `profile_pic` varchar(150) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `admin`
+--
+
+INSERT INTO `admin` (`admin_id`, `first_name`, `last_name`, `ic`, `dob`, `email`, `contact_no`, `password`, `profile_pic`) VALUES
+('ADMN-01', 'Yee Lin', 'Ong', '900930-02-1678', '1990-09-30', 'yeelin@gmail.com', '011-12347680', 'ylHEheHE', '/Apparel4U/image/user/admin-01'),
+('ADMN-02', 'Zhi Yeng', 'Sew', '901024-03-1282', '1990-10-24', 'zhiyeng@gmail.com', '017-1287391', 'zyengHEheHE', '/Apparel4U/image/user/admin-02');
 
 -- --------------------------------------------------------
 
@@ -135,64 +136,40 @@ CREATE TABLE `customer` (
   `contact_no` varchar(12) NOT NULL,
   `password` varchar(50) NOT NULL,
   `status` enum('Active','Inactive') NOT NULL,
-  `membership_lvl` enum('Bronze','Gold','Diamond') NOT NULL
+  `membership_lvl` enum('Bronze','Gold','Diamond') NOT NULL,
+  `profile_pic` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `customer`
 --
 
-INSERT INTO `customer` (`customer_id`, `first_name`, `last_name`, `dob`, `gender`, `email`, `contact_no`, `password`, `status`, `membership_lvl`) VALUES
-('CUS-001', 'Jia Hui', 'Goh', '1980-11-25', 'M', 'jiahuigoh848@gmail.com', '011-79849754', 'ISAejD2CmO', 'Inactive', 'Diamond'),
-('CUS-002', 'Anita', 'Pillai', '1992-02-01', 'M', 'anitapillai380@gmail.com', '013-79253959', 'APw0hHF82R', 'Active', 'Gold'),
-('CUS-003', 'Li Hua', 'Tan', '1989-06-13', 'M', 'lihuatan721@gmail.com', '018-03787336', 'ulUhT9OAGg', 'Active', 'Bronze'),
-('CUS-004', 'Yu Tong', 'Koh', '1990-01-19', 'F', 'yutongkoh293@gmail.com', '011-25299713', 'oCeV2CLtAO', 'Active', 'Gold'),
-('CUS-005', 'Qi Wen', 'Lim', '1999-11-01', 'F', 'qiwenlim293@gmail.com', '014-24804938', 'JoDhDWWxC9', 'Active', 'Bronze'),
-('CUS-006', 'Li Hua', 'Ong', '1996-10-02', 'F', 'lihuaong286@gmail.com', '014-62536873', 'EEBXZLpaem', 'Active', 'Bronze'),
-('CUS-007', 'Qi Wen', 'Chong', '1999-03-13', 'F', 'qiwenchong787@gmail.com', '011-9751216', 'Hn2gEXFUNx', 'Active', 'Diamond'),
-('CUS-008', 'Azlan', 'Binti Hassan', '1979-09-19', 'F', 'azlanbinti hassan780@gmail.com', '010-2258703', 'aAVW8pvdeo', 'Active', 'Diamond'),
-('CUS-009', 'Ravi', 'Nair', '2005-02-14', 'F', 'ravinair340@gmail.com', '014-0157248', '2teovhdF6l', 'Active', 'Bronze'),
-('CUS-010', 'Ahmad', 'Binti Ahmad', '2000-08-21', 'M', 'ahmadbinti ahmad848@gmail.com', '011-1052875', 'eHgoAbVFvz', 'Active', 'Diamond'),
-('CUS-011', 'Hafiz', 'Bin Ali', '2003-09-06', 'F', 'hafizbin ali638@gmail.com', '010-37417131', 'OgnaPdas4e', 'Active', 'Diamond'),
-('CUS-012', 'Wei Ming', 'Wong', '1994-12-15', 'F', 'weimingwong982@gmail.com', '016-2538525', 'FN9tca70CR', 'Active', 'Diamond'),
-('CUS-013', 'Rashid', 'Bin Hassan', '1991-06-23', 'F', 'rashidbin hassan315@gmail.com', '016-5367995', 'PBkC72ZPwQ', 'Active', 'Diamond'),
-('CUS-014', 'Kumar', 'Singh', '1995-12-08', 'F', 'kumarsingh367@gmail.com', '018-2241733', 'fSz6YhOdz9', 'Active', 'Gold'),
-('CUS-015', 'Zhi Hao', 'Chong', '1987-05-16', 'F', 'zhihaochong296@gmail.com', '010-8256550', 'l3WQPrZB2Z', 'Active', 'Gold'),
-('CUS-016', 'Ahmad', 'Bin Ahmad', '1980-11-12', 'M', 'ahmadbin ahmad29@gmail.com', '019-50296166', 'I6uopU4vS7', 'Active', 'Gold'),
-('CUS-017', 'Lakshmi', 'Menon', '2008-05-11', 'F', 'lakshmimenon799@gmail.com', '011-42828926', 'vNzoGTz9l0', 'Active', 'Gold'),
-('CUS-018', 'Anita', 'Menon', '2007-07-12', 'F', 'anitamenon783@gmail.com', '012-69019347', 'eMt6BwxAZE', 'Active', 'Bronze'),
-('CUS-019', 'Hakim', 'Binti Hassan', '2001-02-24', 'F', 'hakimbinti hassan471@gmail.com', '012-4146816', '1DmmSF4CoR', 'Active', 'Diamond'),
-('CUS-020', 'Xin Yi', 'Ong', '2003-10-21', 'M', 'xinyiong734@gmail.com', '010-6913248', '4tioWYM7A6', 'Active', 'Gold'),
-('CUS-021', 'Nur', 'Binti Ali', '2002-06-15', 'F', 'nurbinti ali28@gmail.com', '017-4343555', 'wUAITy23Wq', 'Active', 'Diamond'),
-('CUS-022', 'Devi', 'Nair', '1998-07-25', 'M', 'devinair776@gmail.com', '010-65793685', '8UKEhl82uP', 'Active', 'Diamond'),
-('CUS-023', 'Lakshmi', 'Menon', '1987-06-05', 'M', 'lakshmimenon467@gmail.com', '017-08999791', 'cj2YQ5KeLW', 'Active', 'Diamond'),
-('CUS-024', 'Azlan', 'Binti Ahmad', '2001-01-13', 'F', 'azlanbinti ahmad638@gmail.com', '014-5533648', 'dnX9TEMDue', 'Active', 'Bronze'),
-('CUS-025', 'Lakshmi', 'Arumugam', '2004-08-11', 'M', 'lakshmiarumugam798@gmail.com', '012-04559838', 'YSZMDNtQIs', 'Inactive', 'Gold'),
-('CUS-026', 'Rashid', 'Bin Ali', '2011-08-13', 'M', 'rashidbin ali718@gmail.com', '017-2100633', 'jGZM1k1ioM', 'Active', 'Bronze'),
-('CUS-027', 'Lakshmi', 'Pillai', '2008-01-06', 'M', 'lakshmipillai456@gmail.com', '019-81606375', '4kW5Gr87aM', 'Active', 'Diamond'),
-('CUS-028', 'Zhi Hao', 'Koh', '2010-11-17', 'M', 'zhihaokoh911@gmail.com', '012-01301521', 'KMQD5Yjlkj', 'Active', 'Bronze'),
-('CUS-029', 'Aminah', 'Bin Ali', '2012-06-21', 'F', 'aminahbin ali756@gmail.com', '016-1560231', 'j2Zy8VWBjE', 'Active', 'Gold'),
-('CUS-030', 'Anita', 'Nair', '1988-03-15', 'M', 'anitanair14@gmail.com', '013-6305480', 'azcsDn0omt', 'Active', 'Diamond'),
-('CUS-031', 'Wei Ming', 'Lee', '1996-01-12', 'M', 'weiminglee682@gmail.com', '010-49065643', 'rwehSuiZ1l', 'Active', 'Gold'),
-('CUS-032', 'Rashid', 'Binti Ali', '2002-09-10', 'M', 'rashidbinti ali784@gmail.com', '017-4097992', 'Spvdv6R9ud', 'Active', 'Gold'),
-('CUS-033', 'Li Hua', 'Lim', '2000-04-20', 'M', 'lihualim889@gmail.com', '018-1123051', 'LVI2lx739Q', 'Active', 'Bronze'),
-('CUS-034', 'Devi', 'Singh', '2005-01-17', 'M', 'devisingh771@gmail.com', '017-7870705', '6PPtyEC9mc', 'Active', 'Bronze'),
-('CUS-035', 'Siti', 'Bin Hassan', '2011-07-02', 'M', 'sitibin hassan87@gmail.com', '017-68652826', 'eP060iRq4y', 'Active', 'Diamond'),
-('CUS-036', 'Ahmad', 'Bin Ali', '1979-01-14', 'F', 'ahmadbin ali144@gmail.com', '019-5803819', 'VBb4WfMvmo', 'Active', 'Gold'),
-('CUS-037', 'Nur', 'Bin Ahmad', '1999-05-10', 'M', 'nurbin ahmad80@gmail.com', '016-4034990', 'f4h38v1x9w', 'Active', 'Bronze'),
-('CUS-038', 'Siti', 'Bin Ahmad', '1984-11-06', 'F', 'sitibin ahmad112@gmail.com', '012-7564454', '3HH5wOpHZq', 'Active', 'Gold'),
-('CUS-039', 'Nur', 'Bin Ali', '1988-12-12', 'F', 'nurbin ali316@gmail.com', '019-4852438', 'Ogx3M28i6a', 'Active', 'Gold'),
-('CUS-040', 'Devi', 'Pillai', '1994-07-26', 'F', 'devipillai326@gmail.com', '016-2792358', 'fDrjf23OXR', 'Active', 'Gold'),
-('CUS-041', 'Nur', 'Bin Hassan', '1980-12-11', 'F', 'nurbin hassan291@gmail.com', '011-1195768', 'e8AzjQxrfP', 'Active', 'Bronze'),
-('CUS-042', 'Azlan', 'Bin Hassan', '2004-06-14', 'M', 'azlanbin hassan305@gmail.com', '014-9610625', 'QwtsgnVLwe', 'Active', 'Gold'),
-('CUS-043', 'Rashid', 'Bin Ahmad', '2011-04-28', 'F', 'rashidbin ahmad508@gmail.com', '014-82836828', 'D3I3T52tek', 'Active', 'Diamond'),
-('CUS-044', 'Kumar', 'Raj', '2008-02-22', 'M', 'kumarraj311@gmail.com', '014-9274610', 'qk1MhWGMSc', 'Active', 'Bronze'),
-('CUS-045', 'Qi Wen', 'Wong', '2008-08-01', 'M', 'qiwenwong965@gmail.com', '010-8745651', 'N2Ky3a1Acm', 'Active', 'Bronze'),
-('CUS-046', 'Qi Wen', 'Koh', '2006-05-02', 'M', 'qiwenkoh270@gmail.com', '017-83250574', 'UhQXhcjZgQ', 'Active', 'Diamond'),
-('CUS-047', 'Ravi', 'Nair', '2000-06-25', 'F', 'ravinair115@gmail.com', '014-9912880', 'NZJ1RTk6TL', 'Active', 'Bronze'),
-('CUS-048', 'Hakim', 'Bin Ahmad', '1990-04-02', 'F', 'hakimbin ahmad325@gmail.com', '012-0158766', 'gSFL1NKLOV', 'Active', 'Gold'),
-('CUS-049', 'Rosmah', 'Bin Hassan', '1999-05-26', 'M', 'rosmahbin hassan57@gmail.com', '016-6967107', 'rdva4yGGxW', 'Active', 'Gold'),
-('CUS-050', 'Jun Wei', 'Goh', '1985-07-12', 'M', 'junweigoh456@gmail.com', '012-41335145', '9F67eH4u4c', 'Active', 'Bronze');
+INSERT INTO `customer` (`customer_id`, `first_name`, `last_name`, `dob`, `gender`, `email`, `contact_no`, `password`, `status`, `membership_lvl`, `profile_pic`) VALUES
+('CUS-001', 'Jia Hui', 'Goh', '1980-11-25', 'F', 'jiahuigoh848@gmail.com', '011-79849754', 'ISAejD2CmO', 'Inactive', 'Diamond', '/Apparel4U/image/user/user-01'),
+('CUS-002', 'Anita', 'Pillai', '1992-02-01', 'F', 'anitapillai380@gmail.com', '013-79253959', 'APw0hHF82R', 'Active', 'Gold', '/Apparel4U/image/user/user-02'),
+('CUS-003', 'Li Hua', 'Tan', '1989-06-13', 'F', 'lihuatan721@gmail.com', '018-03787336', 'ulUhT9OAGg', 'Active', 'Bronze', '/Apparel4U/image/user/user-03'),
+('CUS-004', 'Yu Tong', 'Koh', '1990-01-19', 'F', 'yutongkoh293@gmail.com', '011-25299713', 'oCeV2CLtAO', 'Active', 'Gold', '/Apparel4U/image/user/user-04'),
+('CUS-005', 'Qi Wen', 'Lim', '1999-11-01', 'F', 'qiwenlim293@gmail.com', '014-24804938', 'JoDhDWWxC9', 'Active', 'Bronze', '/Apparel4U/image/user/user-05'),
+('CUS-006', 'Azlan', 'Binti Hassan', '1979-09-19', 'F', 'azlanbinti hassan780@gmail.com', '010-2258703', 'aAVW8pvdeo', 'Active', 'Diamond', '/Apparel4U/image/user/user-06'),
+('CUS-007', 'Ravi', 'Nair', '2005-02-14', 'M', 'ravinair340@gmail.com', '014-0157248', '2teovhdF6l', 'Active', 'Bronze', '/Apparel4U/image/user/user-07'),
+('CUS-008', 'Hafiz', 'Bin Ali', '2003-09-06', 'F', 'hafizbin ali638@gmail.com', '010-37417131', 'OgnaPdas4e', 'Active', 'Diamond', ''),
+('CUS-009', 'Wei Ming', 'Wong', '1994-12-15', 'F', 'weimingwong982@gmail.com', '016-2538525', 'FN9tca70CR', 'Active', 'Diamond', '/Apparel4U/image/user/user-09'),
+('CUS-010', 'Rashid', 'Bin Hassan', '1991-06-23', 'F', 'rashidbin hassan315@gmail.com', '016-5367995', 'PBkC72ZPwQ', 'Active', 'Diamond', '/Apparel4U/image/user/user-10'),
+('CUS-011', 'Kumar', 'Singh', '1995-12-08', 'F', 'kumarsingh367@gmail.com', '018-2241733', 'fSz6YhOdz9', 'Active', 'Gold', ''),
+('CUS-012', 'Zhi Hao', 'Chong', '1987-05-16', 'F', 'zhihaochong296@gmail.com', '010-8256550', 'l3WQPrZB2Z', 'Active', 'Gold', ''),
+('CUS-013', 'Lakshmi', 'Menon', '2008-05-11', 'F', 'lakshmimenon799@gmail.com', '011-42828926', 'vNzoGTz9l0', 'Active', 'Gold', '/Apparel4U/image/user/user-13'),
+('CUS-014', 'Anita', 'Menon', '2007-07-12', 'F', 'anitamenon783@gmail.com', '012-69019347', 'eMt6BwxAZE', 'Active', 'Bronze', ''),
+('CUS-015', 'Xin Yi', 'Ong', '2003-10-21', 'M', 'xinyiong734@gmail.com', '010-6913248', '4tioWYM7A6', 'Active', 'Gold', '/Apparel4U/image/user/user-15'),
+('CUS-016', 'Nur', 'Binti Ali', '2002-06-15', 'F', 'nurbinti ali28@gmail.com', '017-4343555', 'wUAITy23Wq', 'Active', 'Diamond', '/Apparel4U/image/user/user-16'),
+('CUS-017', 'Devi', 'Nair', '1998-07-25', 'M', 'devinair776@gmail.com', '010-65793685', '8UKEhl82uP', 'Active', 'Diamond', '/Apparel4U/image/user/user-17'),
+('CUS-018', 'Lakshmi', 'Arumugam', '2004-08-11', 'M', 'lakshmiarumugam798@gmail.com', '012-04559838', 'YSZMDNtQIs', 'Inactive', 'Gold', '/Apparel4U/image/user/user-18'),
+('CUS-019', 'Zhi Hao', 'Koh', '2010-11-17', 'M', 'zhihaokoh911@gmail.com', '012-01301521', 'KMQD5Yjlkj', 'Active', 'Bronze', '/Apparel4U/image/user/user-19'),
+('CUS-020', 'Aminah', 'Bin Ali', '2012-06-21', 'F', 'aminahbin ali756@gmail.com', '016-1560231', 'j2Zy8VWBjE', 'Active', 'Gold', '/Apparel4U/image/user/user-20'),
+('CUS-021', 'Devi', 'Singh', '2005-01-17', 'M', 'devisingh771@gmail.com', '017-7870705', '6PPtyEC9mc', 'Active', 'Bronze', '/Apparel4U/image/user/user-21'),
+('CUS-022', 'Siti', 'Bin Hassan', '2011-07-02', 'M', 'sitibin hassan87@gmail.com', '017-68652826', 'eP060iRq4y', 'Active', 'Diamond', '/Apparel4U/image/user/user-22'),
+('CUS-023', 'Kumar', 'Raj', '2008-02-22', 'M', 'kumarraj311@gmail.com', '014-9274610', 'qk1MhWGMSc', 'Active', 'Bronze', '/Apparel4U/image/user/user-23'),
+('CUS-024', 'Rosmah', 'Bin Hassan', '1999-05-26', 'M', 'rosmahbin hassan57@gmail.com', '016-6967107', 'rdva4yGGxW', 'Active', 'Gold', ''),
+('CUS-025', 'Jun Wei', 'Goh', '1985-07-12', 'M', 'junweigoh456@gmail.com', '012-41335145', '9F67eH4u4c', 'Active', 'Bronze', '/Apparel4U/image/user/user-25');
 
 -- --------------------------------------------------------
 
@@ -235,32 +212,21 @@ INSERT INTO `customer_address` (`customer_id`, `address_id`, `link_status`) VALU
 ('CUS-022', 'A0022', 1),
 ('CUS-023', 'A0023', 1),
 ('CUS-024', 'A0024', 1),
-('CUS-025', 'A0025', 1),
-('CUS-026', 'A0026', 1),
-('CUS-027', 'A0027', 1),
-('CUS-028', 'A0028', 1),
-('CUS-029', 'A0029', 1),
-('CUS-030', 'A0030', 1),
-('CUS-031', 'A0031', 1),
-('CUS-032', 'A0032', 1),
-('CUS-033', 'A0033', 1),
-('CUS-034', 'A0034', 1),
-('CUS-035', 'A0035', 1),
-('CUS-036', 'A0036', 1),
-('CUS-037', 'A0037', 1),
-('CUS-038', 'A0038', 1),
-('CUS-039', 'A0039', 1),
-('CUS-040', 'A0040', 1),
-('CUS-041', 'A0041', 1),
-('CUS-042', 'A0042', 1),
-('CUS-043', 'A0043', 1),
-('CUS-044', 'A0044', 1),
-('CUS-045', 'A0045', 1),
-('CUS-046', 'A0046', 1),
-('CUS-047', 'A0047', 1),
-('CUS-048', 'A0048', 1),
-('CUS-049', 'A0049', 1),
-('CUS-050', 'A0050', 1);
+('CUS-025', 'A0025', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `delivery`
+--
+
+CREATE TABLE `delivery` (
+  `delivery_id` varchar(7) NOT NULL,
+  `delivery_date` date NOT NULL,
+  `status` enum('Preparing','Shipping','Completed','Returned','Cancelled') NOT NULL,
+  `admin_id` varchar(7) NOT NULL,
+  `order_id` varchar(7) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -285,8 +251,96 @@ CREATE TABLE `image` (
   `image_id` varchar(7) NOT NULL,
   `image_url` varchar(150) NOT NULL,
   `alt_text` varchar(100) NOT NULL,
-  `product_id` varchar(7) NOT NULL
+  `product_id` varchar(7) NOT NULL,
+  `color_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `image`
+--
+
+INSERT INTO `image` (`image_id`, `image_url`, `alt_text`, `product_id`, `color_id`) VALUES
+('IMG-001', '/Apparel4U/image/product/summer-floral-dress-yellow-front.png', 'Summer Floral Dress in Yellow and White', 'PDT-001', 'COL-015'),
+('IMG-002', '/Apparel4U/image/product/summer-floral-dress-yellow-back.png', 'Summer Floral Dress in Yellow and White', 'PDT-001', 'COL-015'),
+('IMG-003', '/Apparel4U/image/product/summer-floral-dress-yellow-collar.png', 'Summer Floral Dress in Yellow and White', 'PDT-001', 'COL-015'),
+('IMG-004', '/Apparel4U/image/product/summer-floral-dress-blue-front.png', 'Summer Floral Dress in Blue and White', 'PDT-001', 'COL-004'),
+('IMG-005', '/Apparel4U/image/product/summer-floral-dress-blue-back.png', 'Summer Floral Dress in Blue and White', 'PDT-001', 'COL-004'),
+('IMG-006', '/Apparel4U/image/product/summer-floral-dress-blue-collar.png', 'Summer Floral Dress in Blue and White', 'PDT-001', 'COL-004'),
+('IMG-007', '/Apparel4U/image/product/summer-floral-dress-pink-front.png', 'Summer Floral Dress in Pink and White', 'PDT-001', 'COL-008'),
+('IMG-008', '/Apparel4U/image/product/summer-floral-dress-pink-back.png', 'Summer Floral Dress in Pink and White', 'PDT-001', 'COL-008'),
+('IMG-009', '/Apparel4U/image/product/summer-floral-dress-pink-collar.png', 'Summer Floral Dress in Pink and White', 'PDT-001', 'COL-008'),
+('IMG-010', '/Apparel4U/image/product/classic-white-crew-white-front.png', 'Classic White Crew Neck T-Shirt', 'PDT-002', 'COL-009'),
+('IMG-011', '/Apparel4U/image/product/classic-white-crew-white-back.png', 'Classic White Crew Neck T-Shirt', 'PDT-002', 'COL-009'),
+('IMG-012', '/Apparel4U/image/product/classic-white-crew-black-front.png', 'Classic White Crew Neck in Black', 'PDT-002', 'COL-003'),
+('IMG-013', '/Apparel4U/image/product/classic-white-crew-black-back.png', 'Classic White Crew Neck in Black', 'PDT-002', 'COL-003'),
+('IMG-014', '/Apparel4U/image/product/vintage-denim-jacket-blue-front.png', 'Vintage Denim Jacket in Blue Wash', 'PDT-003', 'COL-004'),
+('IMG-015', '/Apparel4U/image/product/vintage-denim-jacket-blue-back.png', 'Vintage Denim Jacket in Blue Wash', 'PDT-003', 'COL-004'),
+('IMG-016', '/Apparel4U/image/product/vintage-denim-jacket-black-front.png', 'Vintage Denim Jacket in Black Wash', 'PDT-003', 'COL-003'),
+('IMG-017', '/Apparel4U/image/product/vintage-denim-jacket-black-back.png', 'Vintage Denim Jacket in Black Wash', 'PDT-003', 'COL-003'),
+('IMG-018', '/Apparel4U/image/product/silk-button-blouse-brown-front.png', 'Silk Button Blouse in Brown', 'PDT-004', 'COL-012'),
+('IMG-019', '/Apparel4U/image/product/silk-button-blouse-brown-back.png', 'Silk Button Blouse in Brown', 'PDT-004', 'COL-012'),
+('IMG-020', '/Apparel4U/image/product/silk-button-blouse-burgundy-front.png', 'Silk Button Blouse in Burgundy', 'PDT-004', 'COL-002'),
+('IMG-021', '/Apparel4U/image/product/silk-button-blouse-burgundy-back.png', 'Silk Button Blouse in Burgundy', 'PDT-004', 'COL-002'),
+('IMG-022', '/Apparel4U/image/product/urban-graphic-hoodie-black-front.png', 'Urban Graphic Hoodie in Black', 'PDT-005', 'COL-003'),
+('IMG-023', '/Apparel4U/image/product/urban-graphic-hoodie-black-back.png', 'Urban Graphic Hoodie in Black', 'PDT-005', 'COL-003'),
+('IMG-024', '/Apparel4U/image/product/urban-graphic-hoodie-grey-front.png', 'Urban Graphic Hoodie in Grey', 'PDT-005', 'COL-016'),
+('IMG-025', '/Apparel4U/image/product/urban-graphic-hoodie-grey-back.png', 'Urban Graphic Hoodie in Grey', 'PDT-005', 'COL-016'),
+('IMG-026', '/Apparel4U/image/product/urban-graphic-hoodie-white-front.png', 'Urban Graphic Hoodie in White', 'PDT-005', 'COL-009'),
+('IMG-027', '/Apparel4U/image/product/urban-graphic-hoodie-white-back.png', 'Urban Graphic Hoodie in White', 'PDT-005', 'COL-009'),
+('IMG-028', '/Apparel4U/image/product/linen-resort-shirt-green-front.png', 'Linen Resort Shirt in Green', 'PDT-006', 'COL-013'),
+('IMG-029', '/Apparel4U/image/product/linen-resort-shirt-green-back.png', 'Linen Resort Shirt in Green', 'PDT-006', 'COL-013'),
+('IMG-030', '/Apparel4U/image/product/linen-resort-shirt-black-front.png', 'Linen Resort Shirt in Black', 'PDT-006', 'COL-003'),
+('IMG-031', '/Apparel4U/image/product/linen-resort-shirt-black-back.png', 'Linen Resort Shirt in Black', 'PDT-006', 'COL-003'),
+('IMG-032', '/Apparel4U/image/product/linen-resort-shirt-white-front.png', 'Linen Resort Shirt in White', 'PDT-006', 'COL-009'),
+('IMG-033', '/Apparel4U/image/product/linen-resort-shirt-white-back.png', 'Linen Resort Shirt in White', 'PDT-006', 'COL-009'),
+('IMG-034', '/Apparel4U/image/product/long-sleeve-crop-maroon-front.png', 'Long Sleeve Crop Top in Maroon', 'PDT-007', 'COL-014'),
+('IMG-035', '/Apparel4U/image/product/long-sleeve-crop-maroon-back.png', 'Long Sleeve Crop Top in Maroon', 'PDT-007', 'COL-014'),
+('IMG-036', '/Apparel4U/image/product/slim-fit-chinos-black-front.png', 'Slim Fit Chinos in Black', 'PDT-008', 'COL-003'),
+('IMG-037', '/Apparel4U/image/product/slim-fit-chinos-black-back.png', 'Slim Fit Chinos in Black', 'PDT-008', 'COL-003'),
+('IMG-038', '/Apparel4U/image/product/slim-fit-chinos-grey-front.png', 'Slim Fit Chinos in Grey', 'PDT-008', 'COL-016'),
+('IMG-039', '/Apparel4U/image/product/slim-fit-chinos-grey-back.png', 'Slim Fit Chinos in Grey', 'PDT-008', 'COL-016'),
+('IMG-040', '/Apparel4U/image/product/slim-fit-chinos-blue-front.png', 'Slim Fit Chinos in Blue', 'PDT-008', 'COL-004'),
+('IMG-041', '/Apparel4U/image/product/slim-fit-chinos-blue-back.png', 'Slim Fit Chinos in Blue', 'PDT-008', 'COL-004'),
+('IMG-042', '/Apparel4U/image/product/distressed-shorts-dark-blue-front.png', 'Distressed Denim Shorts in Dark Blue', 'PDT-009', 'COL-010'),
+('IMG-043', '/Apparel4U/image/product/distressed-shorts-dark-blue-back.png', 'Distressed Denim Shorts in Dark Blue', 'PDT-009', 'COL-010'),
+('IMG-044', '/Apparel4U/image/product/distressed-shorts-white-front.png', 'Distressed Denim Shorts in White', 'PDT-009', 'COL-009'),
+('IMG-045', '/Apparel4U/image/product/distressed-shorts-white-back.png', 'Distressed Denim Shorts in White', 'PDT-009', 'COL-009'),
+('IMG-046', '/Apparel4U/image/product/distressed-shorts-light-blue-front.png', 'Distressed Denim Shorts in Light Blue', 'PDT-009', 'COL-011'),
+('IMG-047', '/Apparel4U/image/product/distressed-shorts-light-blue-back.png', 'Distressed Denim Shorts in Light Blue', 'PDT-009', 'COL-011'),
+('IMG-048', '/Apparel4U/image/product/pleated-midi-skirt-white-front.png', 'Pleated Midi Skirt in White', 'PDT-010', 'COL-009'),
+('IMG-049', '/Apparel4U/image/product/pleated-midi-skirt-white-back.png', 'Pleated Midi Skirt in White', 'PDT-010', 'COL-009'),
+('IMG-050', '/Apparel4U/image/product/pleated-midi-skirt-burgundy-front.png', 'Pleated Midi Skirt in Burgundy', 'PDT-010', 'COL-002'),
+('IMG-051', '/Apparel4U/image/product/pleated-midi-skirt-burgundy-back.png', 'Pleated Midi Skirt in Burgundy', 'PDT-010', 'COL-002'),
+('IMG-052', '/Apparel4U/image/product/pleated-midi-skirt-navy-front.png', 'Pleated Midi Skirt in Navy Blue', 'PDT-010', 'COL-005'),
+('IMG-053', '/Apparel4U/image/product/pleated-midi-skirt-navy-back.png', 'Pleated Midi Skirt in Navy Blue', 'PDT-010', 'COL-005'),
+('IMG-054', '/Apparel4U/image/product/evening-classy-maxi-brown-front.png', 'Evening Classy Maxi Dress in Brown', 'PDT-011', 'COL-012'),
+('IMG-055', '/Apparel4U/image/product/evening-classy-maxi-brown-back.png', 'Evening Classy Maxi Dress in Brown', 'PDT-011', 'COL-012'),
+('IMG-056', '/Apparel4U/image/product/evening-classy-maxi-black-front.png', 'Evening Classy Maxi Dress in Black', 'PDT-011', 'COL-003'),
+('IMG-057', '/Apparel4U/image/product/evening-classy-maxi-black-back.png', 'Evening Classy Maxi Dress in Black', 'PDT-011', 'COL-003'),
+('IMG-058', '/Apparel4U/image/product/casual-wrap-dress-black-blue-front.png', 'Casual Wrap Dress in Black and Blue', 'PDT-012', 'COL-004'),
+('IMG-059', '/Apparel4U/image/product/casual-wrap-dress-black-blue-back.png', 'Casual Wrap Dress in Black and Blue', 'PDT-012', 'COL-004'),
+('IMG-060', '/Apparel4U/image/product/casual-wrap-dress-red-pink-front.png', 'Casual Wrap Dress in Red and Pink', 'PDT-012', 'COL-008'),
+('IMG-061', '/Apparel4U/image/product/casual-wrap-dress-red-pink-back.png', 'Casual Wrap Dress in Red and Pink', 'PDT-012', 'COL-008'),
+('IMG-062', '/Apparel4U/image/product/casual-wrap-dress-navy-gold-front.png', 'Casual Wrap Dress in Navy and Gold', 'PDT-012', 'COL-007'),
+('IMG-063', '/Apparel4U/image/product/casual-wrap-dress-navy-gold-back.png', 'Casual Wrap Dress in Navy and Gold', 'PDT-012', 'COL-007'),
+('IMG-064', '/Apparel4U/image/product/utility-denim-romper-blue-front.png', 'Utility Denim Romper in Dark Blue', 'PDT-013', 'COL-010'),
+('IMG-065', '/Apparel4U/image/product/utility-denim-romper-blue-back.png', 'Utility Denim Romper in Dark Blue', 'PDT-013', 'COL-010'),
+('IMG-066', '/Apparel4U/image/product/baby-bear-romper-burgundy-front.png', 'Baby Bear Embroidery Romper in Burgundy', 'PDT-014', 'COL-002'),
+('IMG-067', '/Apparel4U/image/product/baby-bear-romper-burgundy-back.png', 'Baby Bear Embroidery Romper in Burgundy', 'PDT-014', 'COL-002'),
+('IMG-068', '/Apparel4U/image/product/baby-bear-romper-burgundy-button.png', 'Baby Bear Embroidery Romper in Burgundy', 'PDT-014', 'COL-002'),
+('IMG-069', '/Apparel4U/image/product/baby-bear-romper-beige-front.png', 'Baby Bear Embroidery Romper in Beige', 'PDT-014', 'COL-001'),
+('IMG-070', '/Apparel4U/image/product/baby-bear-romper-beige-back.png', 'Baby Bear Embroidery Romper in Beige', 'PDT-014', 'COL-001'),
+('IMG-071', '/Apparel4U/image/product/baby-bear-romper-beige-button.png', 'Baby Bear Embroidery Romper in Beige', 'PDT-014', 'COL-001'),
+('IMG-072', '/Apparel4U/image/product/round-neck-dress-pink-front.png', 'Round Neck Long Sleeve Dress in Pink', 'PDT-015', 'COL-008'),
+('IMG-073', '/Apparel4U/image/product/round-neck-dress-pink-back.png', 'Round Neck Long Sleeve Dress in Pink', 'PDT-015', 'COL-008'),
+('IMG-074', '/Apparel4U/image/product/round-neck-dress-red-front.png', 'Round Neck Long Sleeve Dress in Red', 'PDT-015', 'COL-007'),
+('IMG-075', '/Apparel4U/image/product/round-neck-dress-red-back.png', 'Round Neck Long Sleeve Dress in Red', 'PDT-015', 'COL-007'),
+('IMG-076', '/Apparel4U/image/product/classic-wool-fedora-burgundy.png', 'Classic Wool Fedora in Burgundy', 'PDT-016', 'COL-002'),
+('IMG-077', '/Apparel4U/image/product/classic-wool-fedora-black.png', 'Classic Wool Fedora in Black', 'PDT-016', 'COL-003'),
+('IMG-078', '/Apparel4U/image/product/classic-wool-fedora-beige.png', 'Classic Wool Fedora in Beige', 'PDT-016', 'COL-001'),
+('IMG-079', '/Apparel4U/image/product/reversible-bear-hat-black.png', 'Reversible Bear Wool Hat in Black', 'PDT-017', 'COL-003'),
+('IMG-080', '/Apparel4U/image/product/reversible-bear-hat-brown.png', 'Reversible Bear Wool Hat in Brown', 'PDT-017', 'COL-012'),
+('IMG-081', '/Apparel4U/image/product/reversible-bear-hat-beige.png', 'Reversible Bear Wool Hat in Beige', 'PDT-017', 'COL-001');
 
 -- --------------------------------------------------------
 
@@ -336,6 +390,7 @@ CREATE TABLE `payment` (
 CREATE TABLE `product` (
   `product_id` varchar(7) NOT NULL,
   `name` varchar(50) NOT NULL,
+  `product_code` varchar(5) NOT NULL,
   `description` varchar(150) NOT NULL,
   `price` double(6,2) NOT NULL,
   `audience_type` enum('Male','Female','Kids','Baby') NOT NULL,
@@ -343,6 +398,29 @@ CREATE TABLE `product` (
   `date_created` date NOT NULL,
   `product_status` enum('Active','Inactive') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `product`
+--
+
+INSERT INTO `product` (`product_id`, `name`, `product_code`, `description`, `price`, `audience_type`, `category`, `date_created`, `product_status`) VALUES
+('PDT-001', 'Summer Floral Dress', 'SFM', 'Stay cool and stylish with our Summer Floral Cotton Dress, made from soft, breathable cotton for warm days. Its vibrant floral print, gentle waistline', 56.50, 'Female', 'Dress', '2025-01-30', 'Active'),
+('PDT-002', 'Classic White Crew Neck', 'CWC', 'Essential white t-shirt made from premium organic cotton. Features a durable ribbed neckline and a relaxed fit suitable for everyday wear. A wardrobe ', 19.99, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-003', 'Vintage Denim Jacket', 'VDJ', 'Rugged denim jacket with a vintage wash finish. Includes copper buttons and double chest pockets. Designed to layer perfectly over hoodies or tees for', 65.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-004', 'Silk Button Blouse', 'SBB', 'Elegant silk blouse with a smooth finish and pearl buttons. Perfect for office wear or formal dinners. Lightweight and breathable fabric ensures comfo', 45.50, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-005', 'Urban Graphic Hoodie', 'UGH', 'Streetwear inspired hoodie featuring bold back graphics and a kangaroo pocket. Made from heavy fleece blend to keep you warm during chilly evenings.', 55.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-006', 'Linen Resort Shirt', 'LRS', 'Breathable linen shirt with a camp collar. Ideal for tropical vacations or summer parties. The relaxed fit allows for maximum airflow.', 38.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-007', 'Long Sleeve Crop Top', 'LSCT', 'Stretch-fit ribbed crop top with a scoop neckline. Great for layering or athletic activities. The fabric wicks moisture and moves with you.', 15.00, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-008', 'Slim Fit Chinos', 'SFC', 'Tailored chino trousers offering a sleek silhouette without sacrificing comfort. Made with elastane for stretch. Ideal for smart-casual office environ', 40.00, 'Male', 'Bottomwear', '2025-01-30', 'Active'),
+('PDT-009', 'Distressed Denim Shorts', 'DDS', 'Casual denim shorts with frayed hems and distressed detailing. Classic 5-pocket styling. Perfect for beach days and summer festivals.', 28.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
+('PDT-010', 'Pleated Midi Skirt', 'PMS', 'Flowy midi skirt with permanent pleats. Features an elastic waistband for comfort. Elegant enough for work but casual enough for weekend brunches.', 32.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
+('PDT-011', 'Evening Classy Maxi', 'ECM', 'Luxurious velvet maxi dress with a side slit. Soft to the touch and drapes beautifully for formal occasions.', 85.00, 'Female', 'Dress', '2025-01-30', 'Active'),
+('PDT-012', 'Casual Wrap Dress', 'CWD', 'Flattering wrap dress with a floral print and tie-waist. Long flutter sleeves make it perfect for spring afternoons.', 45.00, 'Female', 'Dress', '2025-01-30', 'Active'),
+('PDT-013', 'Utility Denim Romper', 'UDR', 'Short sleeve denim romper with a belted waist and button-down front. Durable yet stylish, suitable for casual day trips.', 52.00, 'Female', '', '2025-01-30', 'Active'),
+('PDT-014', 'Baby Bear Embroidery Pocket', 'BBEP', 'This cozy Romper offers a relaxed fit and features a unique baby bear embroidery on the chest pocket. Easy button closures and soft breathable fabric ', 25.00, 'Baby', '', '2025-01-30', 'Active'),
+('PDT-015', 'Round Neck Long Sleeve', 'RNLS', 'Keep your baby cozy in this Round Neck Long Sleeve Dress. Crafted from soft, breathable fabric gentle on delicate skin. Features a relaxed fit for eas', 44.00, 'Baby', 'Dress', '2025-01-30', 'Active'),
+('PDT-016', 'Classic Wool Fedora', 'CWF', 'Timeless structured fedora made from wool felt. Adds a sharp, polished touch to any autumn or winter outfit.', 35.00, 'Female', '', '2025-01-30', 'Active'),
+('PDT-017', 'Reversible Bear Wool Hat', 'RBW', 'Keep your baby warm with this Reversible Bear Wool Hat. Made from soft, cozy wool with adorable bear ears. The reversible design offers two cute looks', 20.00, 'Baby', '', '2025-01-30', 'Active');
 
 -- --------------------------------------------------------
 
@@ -352,8 +430,31 @@ CREATE TABLE `product` (
 
 CREATE TABLE `product_color` (
   `color_id` varchar(7) NOT NULL,
-  `color_name` varchar(30) NOT NULL
+  `color_name` varchar(30) NOT NULL,
+  `color_code` varchar(5) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `product_color`
+--
+
+INSERT INTO `product_color` (`color_id`, `color_name`, `color_code`) VALUES
+('COL-001', 'Beige', 'BEI'),
+('COL-002', 'Burgundy', 'BURG'),
+('COL-003', 'Black', 'BLK'),
+('COL-004', 'Blue', 'BLUE'),
+('COL-005', 'Navy', 'NAVY'),
+('COL-006', 'Gold', 'GOLD'),
+('COL-007', 'Red', 'RED'),
+('COL-008', 'Pink', 'PINK'),
+('COL-009', 'White', 'WHT'),
+('COL-010', 'Dark Blue', 'DKBL'),
+('COL-011', 'Light Blue', 'LTBL'),
+('COL-012', 'Brown', 'BRN'),
+('COL-013', 'Green', 'GRN'),
+('COL-014', 'Maroon', 'MAR'),
+('COL-015', 'Yellow', 'YEL'),
+('COL-016', 'Grey', 'GRY');
 
 -- --------------------------------------------------------
 
@@ -371,6 +472,125 @@ CREATE TABLE `product_variant` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- Dumping data for table `product_variant`
+--
+
+INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `product_id`, `color_id`) VALUES
+('VAR-001', 'SFM-BLUE-XXS', 25, 'XXS', 'PDT-001', 'COL-004'),
+('VAR-002', 'SFM-BLUE-XS', 25, 'XS', 'PDT-001', 'COL-004'),
+('VAR-003', 'SFM-BLUE-S', 25, 'S', 'PDT-001', 'COL-004'),
+('VAR-004', 'SFM-BLUE-M', 25, 'M', 'PDT-001', 'COL-004'),
+('VAR-005', 'SFM-BLUE-L', 25, 'L', 'PDT-001', 'COL-004'),
+('VAR-006', 'SFM-BLUE-XL', 25, 'XL', 'PDT-001', 'COL-004'),
+('VAR-007', 'SFM-BLUE-XXL', 25, 'XXL', 'PDT-001', 'COL-004'),
+('VAR-008', 'SFM-PINK-XXS', 25, 'XXS', 'PDT-001', 'COL-008'),
+('VAR-009', 'SFM-PINK-XS', 25, 'XS', 'PDT-001', 'COL-008'),
+('VAR-010', 'SFM-PINK-S', 25, 'S', 'PDT-001', 'COL-008'),
+('VAR-011', 'SFM-PINK-M', 25, 'M', 'PDT-001', 'COL-008'),
+('VAR-012', 'SFM-PINK-L', 25, 'L', 'PDT-001', 'COL-008'),
+('VAR-013', 'SFM-PINK-XL', 25, 'XL', 'PDT-001', 'COL-008'),
+('VAR-014', 'SFM-PINK-XXL', 25, 'XXL', 'PDT-001', 'COL-008'),
+('VAR-015', 'SFM-YEL-XXS', 25, 'XXS', 'PDT-001', 'COL-015'),
+('VAR-016', 'SFM-YEL-XS', 25, 'XS', 'PDT-001', 'COL-015'),
+('VAR-017', 'SFM-YEL-S', 25, 'S', 'PDT-001', 'COL-015'),
+('VAR-018', 'SFM-YEL-M', 25, 'M', 'PDT-001', 'COL-015'),
+('VAR-019', 'SFM-YEL-L', 25, 'L', 'PDT-001', 'COL-015'),
+('VAR-020', 'SFM-YEL-XL', 25, 'XL', 'PDT-001', 'COL-015'),
+('VAR-021', 'SFM-YEL-XXL', 25, 'XXL', 'PDT-001', 'COL-015'),
+('VAR-022', 'CWC-BLK-S', 92, 'S', 'PDT-002', 'COL-003'),
+('VAR-023', 'CWC-BLK-M', 92, 'M', 'PDT-002', 'COL-003'),
+('VAR-024', 'CWC-BLK-L', 92, 'L', 'PDT-002', 'COL-003'),
+('VAR-025', 'CWC-WHT-S', 92, 'S', 'PDT-002', 'COL-009'),
+('VAR-026', 'CWC-WHT-M', 91, 'M', 'PDT-002', 'COL-009'),
+('VAR-027', 'CWC-WHT-L', 91, 'L', 'PDT-002', 'COL-009'),
+('VAR-028', 'VDJ-BLK-S', 28, 'S', 'PDT-003', 'COL-003'),
+('VAR-029', 'VDJ-BLK-M', 28, 'M', 'PDT-003', 'COL-003'),
+('VAR-030', 'VDJ-BLK-L', 28, 'L', 'PDT-003', 'COL-003'),
+('VAR-031', 'VDJ-BLUE-S', 27, 'S', 'PDT-003', 'COL-004'),
+('VAR-032', 'VDJ-BLUE-M', 27, 'M', 'PDT-003', 'COL-004'),
+('VAR-033', 'VDJ-BLUE-L', 27, 'L', 'PDT-003', 'COL-004'),
+('VAR-034', 'SBB-BRN-S', 18, 'S', 'PDT-004', 'COL-012'),
+('VAR-035', 'SBB-BRN-M', 18, 'M', 'PDT-004', 'COL-012'),
+('VAR-036', 'SBB-BURG-S', 17, 'S', 'PDT-004', 'COL-002'),
+('VAR-037', 'SBB-BURG-M', 17, 'M', 'PDT-004', 'COL-002'),
+('VAR-038', 'UGH-BLK-L', 38, 'L', 'PDT-005', 'COL-003'),
+('VAR-039', 'UGH-BLK-XL', 38, 'XL', 'PDT-005', 'COL-003'),
+('VAR-040', 'UGH-GRY-L', 38, 'L', 'PDT-005', 'COL-016'),
+('VAR-041', 'UGH-GRY-XL', 37, 'XL', 'PDT-005', 'COL-016'),
+('VAR-042', 'UGH-WHT-L', 37, 'L', 'PDT-005', 'COL-009'),
+('VAR-043', 'UGH-WHT-XL', 37, 'XL', 'PDT-005', 'COL-009'),
+('VAR-044', 'LRS-BLK-S', 50, 'S', 'PDT-006', 'COL-003'),
+('VAR-045', 'LRS-BLK-M', 50, 'M', 'PDT-006', 'COL-003'),
+('VAR-046', 'LRS-BLK-L', 50, 'L', 'PDT-006', 'COL-003'),
+('VAR-047', 'LRS-GRN-S', 50, 'S', 'PDT-006', 'COL-013'),
+('VAR-048', 'LRS-GRN-M', 50, 'M', 'PDT-006', 'COL-013'),
+('VAR-049', 'LRS-GRN-L', 50, 'L', 'PDT-006', 'COL-013'),
+('VAR-050', 'LRS-WHT-S', 50, 'S', 'PDT-006', 'COL-009'),
+('VAR-051', 'LRS-WHT-M', 50, 'M', 'PDT-006', 'COL-009'),
+('VAR-052', 'LRS-WHT-L', 50, 'L', 'PDT-006', 'COL-009'),
+('VAR-053', 'LSCT-MAR-S', 60, 'S', 'PDT-007', 'COL-014'),
+('VAR-054', 'LSCT-MAR-M', 60, 'M', 'PDT-007', 'COL-014'),
+('VAR-055', 'LSCT-MAR-L', 60, 'L', 'PDT-007', 'COL-014'),
+('VAR-056', 'SFC-BLK-S', 42, 'S', 'PDT-008', 'COL-003'),
+('VAR-057', 'SFC-BLK-M', 42, 'M', 'PDT-008', 'COL-003'),
+('VAR-058', 'SFC-BLK-L', 42, 'L', 'PDT-008', 'COL-003'),
+('VAR-059', 'SFC-BLUE-S', 42, 'S', 'PDT-008', 'COL-004'),
+('VAR-060', 'SFC-BLUE-M', 42, 'M', 'PDT-008', 'COL-004'),
+('VAR-061', 'SFC-BLUE-L', 42, 'L', 'PDT-008', 'COL-004'),
+('VAR-062', 'SFC-GRY-S', 41, 'S', 'PDT-008', 'COL-016'),
+('VAR-063', 'SFC-GRY-M', 41, 'M', 'PDT-008', 'COL-016'),
+('VAR-064', 'SFC-GRY-L', 41, 'L', 'PDT-008', 'COL-016'),
+('VAR-065', 'DDS-DKBL-M', 48, 'M', 'PDT-009', 'COL-010'),
+('VAR-066', 'DDS-DKBL-L', 48, 'L', 'PDT-009', 'COL-010'),
+('VAR-067', 'DDS-LTBL-M', 48, 'M', 'PDT-009', 'COL-011'),
+('VAR-068', 'DDS-LTBL-L', 47, 'L', 'PDT-009', 'COL-011'),
+('VAR-069', 'DDS-WHT-M', 47, 'M', 'PDT-009', 'COL-009'),
+('VAR-070', 'DDS-WHT-L', 47, 'L', 'PDT-009', 'COL-009'),
+('VAR-071', 'PMS-BURG-M', 35, 'M', 'PDT-010', 'COL-002'),
+('VAR-072', 'PMS-NAVY-M', 35, 'M', 'PDT-010', 'COL-005'),
+('VAR-073', 'PMS-WHT-M', 35, 'M', 'PDT-010', 'COL-009'),
+('VAR-074', 'ECM-BLK-S', 23, 'S', 'PDT-011', 'COL-003'),
+('VAR-075', 'ECM-BLK-M', 23, 'M', 'PDT-011', 'COL-003'),
+('VAR-076', 'ECM-BRN-S', 22, 'S', 'PDT-011', 'COL-012'),
+('VAR-077', 'ECM-BRN-M', 22, 'M', 'PDT-011', 'COL-012'),
+('VAR-078', 'CWD-BLUE-S', 34, 'S', 'PDT-012', 'COL-004'),
+('VAR-079', 'CWD-BLUE-M', 34, 'M', 'PDT-012', 'COL-004'),
+('VAR-080', 'CWD-BLUE-L', 34, 'L', 'PDT-012', 'COL-004'),
+('VAR-081', 'CWD-BLUE-XL', 34, 'XL', 'PDT-012', 'COL-004'),
+('VAR-082', 'CWD-PINK-S', 34, 'S', 'PDT-012', 'COL-008'),
+('VAR-083', 'CWD-PINK-M', 34, 'M', 'PDT-012', 'COL-008'),
+('VAR-084', 'CWD-PINK-L', 34, 'L', 'PDT-012', 'COL-008'),
+('VAR-085', 'CWD-PINK-XL', 34, 'XL', 'PDT-012', 'COL-008'),
+('VAR-086', 'CWD-RED-S', 33, 'S', 'PDT-012', 'COL-007'),
+('VAR-087', 'CWD-RED-M', 33, 'M', 'PDT-012', 'COL-007'),
+('VAR-088', 'CWD-RED-L', 33, 'L', 'PDT-012', 'COL-007'),
+('VAR-089', 'CWD-RED-XL', 34, 'XL', 'PDT-012', 'COL-007'),
+('VAR-090', 'UDR-DKBL-XXS', 29, 'XXS', 'PDT-013', 'COL-010'),
+('VAR-091', 'UDR-DKBL-M', 29, 'M', 'PDT-013', 'COL-010'),
+('VAR-092', 'BBEP-BEI-S', 40, 'S', 'PDT-014', 'COL-001'),
+('VAR-093', 'BBEP-BEI-M', 40, 'M', 'PDT-014', 'COL-001'),
+('VAR-094', 'BBEP-BEI-L', 40, 'L', 'PDT-014', 'COL-001'),
+('VAR-095', 'BBEP-BEI-XL', 40, 'XL', 'PDT-014', 'COL-001'),
+('VAR-096', 'BBEP-BURG-S', 40, 'S', 'PDT-014', 'COL-002'),
+('VAR-097', 'BBEP-BURG-M', 40, 'M', 'PDT-014', 'COL-002'),
+('VAR-098', 'BBEP-BURG-L', 40, 'L', 'PDT-014', 'COL-002'),
+('VAR-099', 'BBEP-BURG-XL', 40, 'XL', 'PDT-014', 'COL-002'),
+('VAR-100', 'RNLS-PINK-M', 22, 'M', 'PDT-015', 'COL-008'),
+('VAR-101', 'RNLS-RED-M', 22, 'M', 'PDT-015', 'COL-007'),
+('VAR-102', 'CWF-BEI-M', 25, 'M', 'PDT-016', 'COL-001'),
+('VAR-103', 'CWF-BLK-M', 25, 'M', 'PDT-016', 'COL-003'),
+('VAR-104', 'CWF-BURG-M', 25, 'M', 'PDT-016', 'COL-002'),
+('VAR-105', 'RBW-BEI-S', 12, 'S', 'PDT-017', 'COL-001'),
+('VAR-106', 'RBW-BEI-M', 12, 'M', 'PDT-017', 'COL-001'),
+('VAR-107', 'RBW-BEI-L', 12, 'L', 'PDT-017', 'COL-001'),
+('VAR-108', 'RBW-BLK-S', 12, 'S', 'PDT-017', 'COL-003'),
+('VAR-109', 'RBW-BLK-M', 12, 'M', 'PDT-017', 'COL-003'),
+('VAR-110', 'RBW-BLK-L', 12, 'L', 'PDT-017', 'COL-003'),
+('VAR-111', 'RBW-BRN-S', 11, 'S', 'PDT-017', 'COL-012'),
+('VAR-112', 'RBW-BRN-M', 11, 'M', 'PDT-017', 'COL-012'),
+('VAR-113', 'RBW-BRN-L', 11, 'L', 'PDT-017', 'COL-012');
+
+--
 -- Indexes for dumped tables
 --
 
@@ -379,6 +599,12 @@ CREATE TABLE `product_variant` (
 --
 ALTER TABLE `address`
   ADD PRIMARY KEY (`address_id`);
+
+--
+-- Indexes for table `admin`
+--
+ALTER TABLE `admin`
+  ADD PRIMARY KEY (`admin_id`);
 
 --
 -- Indexes for table `cart`
@@ -408,6 +634,14 @@ ALTER TABLE `customer_address`
   ADD KEY `address_id` (`address_id`);
 
 --
+-- Indexes for table `delivery`
+--
+ALTER TABLE `delivery`
+  ADD PRIMARY KEY (`delivery_id`),
+  ADD KEY `delivery_ibfk_1` (`admin_id`),
+  ADD KEY `order_id` (`order_id`);
+
+--
 -- Indexes for table `e_invoice`
 --
 ALTER TABLE `e_invoice`
@@ -419,7 +653,8 @@ ALTER TABLE `e_invoice`
 --
 ALTER TABLE `image`
   ADD PRIMARY KEY (`image_id`),
-  ADD KEY `product_id` (`product_id`);
+  ADD KEY `product_id` (`product_id`),
+  ADD KEY `color_id` (`color_id`);
 
 --
 -- Indexes for table `order`
@@ -487,6 +722,13 @@ ALTER TABLE `customer_address`
   ADD CONSTRAINT `customer_address_ibfk_2` FOREIGN KEY (`address_id`) REFERENCES `address` (`address_id`);
 
 --
+-- Constraints for table `delivery`
+--
+ALTER TABLE `delivery`
+  ADD CONSTRAINT `delivery_ibfk_1` FOREIGN KEY (`admin_id`) REFERENCES `admin` (`admin_id`),
+  ADD CONSTRAINT `delivery_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `order` (`order_id`);
+
+--
 -- Constraints for table `e_invoice`
 --
 ALTER TABLE `e_invoice`
@@ -496,7 +738,8 @@ ALTER TABLE `e_invoice`
 -- Constraints for table `image`
 --
 ALTER TABLE `image`
-  ADD CONSTRAINT `image_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
+  ADD CONSTRAINT `image_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`),
+  ADD CONSTRAINT `image_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `product_color` (`color_id`);
 
 --
 -- Constraints for table `order`

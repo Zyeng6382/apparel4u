@@ -1,6 +1,7 @@
 <?php
 $currentPage = 'products';
 $_title = 'Product Management';
+require '../../_base.php';
 include '../../layout/_head.php';
 ?>
 

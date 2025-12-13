@@ -1,5 +1,6 @@
 <?php
 $_title = 'Homepage';
+require '_base.php';
 include 'layout/_head.php';
 ?>
 
