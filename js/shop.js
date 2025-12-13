@@ -1,0 +1,407 @@
+
+// ============================================
+// 1. GLOBAL FUNCTIONS (Called by HTML)
+// ============================================
+function reloadWithState(params) {
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // 1. Get Current Sorting
+    const sort = urlParams.get('sort') || '';
+    const dir = urlParams.get('dir') || '';
+
+    // 2. Get Current Selection (The Fix)
+    const checkedBoxes = document.querySelectorAll('.item-select:checked');
+    let selectedIds = [];
+    checkedBoxes.forEach(box => selectedIds.push(box.value));
+    const selectedStr = selectedIds.join(',');
+
+    // 3. Build Base URL
+    let url = `cart.php?sort=${sort}&dir=${dir}&selected=${selectedStr}`;
+
+    // 4. Add Action Parameters (mode, id, etc.)
+    for (const key in params) {
+        url += `&${key}=${params[key]}`;
+    }
+
+    // 5. Go!
+    window.location.href = url;
+}
+
+// A. Helper to get URL params (Keeps sorting active)
+function getSortParams() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const sort = urlParams.get('sort') || '';
+    const dir = urlParams.get('dir') || '';
+    return `&sort=${sort}&dir=${dir}`;
+}
+
+// A. Variant Update
+function updateVariant(oldKey, newColor, newSize) {
+    reloadWithState({
+        mode: 'update_variant',
+        key: oldKey,
+        new_color: newColor,
+        new_size: newSize
+    });
+}
+
+function changeQty(prodId, mode, currentQty = 999) {
+    // Logic: If decreasing and quantity is 1, ask for confirmation
+    if (mode === 'minus' && currentQty <= 1) {
+        if (!confirm("Are you sure you want to remove this item from your cart?")) {
+            return; // Stop if user cancels
+        }
+    }
+
+    reloadWithState({
+        update_id: prodId,
+        mode: mode
+    });
+}
+
+// C. Delete Item (Trash Icon)
+function deleteItem(prodId) {
+    if(confirm("Are you sure you want to remove this item?")) {
+        reloadWithState({
+            update_id: prodId,
+            mode: 'delete'
+        });
+    }
+}
+
+// D. TOGGLE SELECT ALL
+function toggleSelectAll(masterCheckbox) {
+    const items = document.querySelectorAll('.item-checkbox');
+
+    items.forEach(item => {
+        item.checked = masterCheckbox.checked;
+    });
+
+    updateTotal();
+}
+
+function sortCart(col, dir) {
+    const checkedBoxes = document.querySelectorAll('.item-select:checked');
+    let selectedIds = [];
+    checkedBoxes.forEach(box => selectedIds.push(box.value));
+    const selectedStr = selectedIds.join(',');
+
+    window.location.href = `cart.php?sort=${col}&dir=${dir}&selected=${selectedStr}`;
+}
+
+function updateDetailQty(change) {
+    const input = document.getElementById('qtyInput');
+    if(input) {
+        let val = parseInt(input.value) || 1;
+        val += change;
+        if(val < 1) val = 1;
+        input.value = val;
+    }
+}
+
+// E. UPDATE TOTAL
+function updateTotal() {
+    const subtotalEl = document.getElementById('display-subtotal');
+    if (!subtotalEl) return;
+
+    let subtotal = 0;
+
+    // CHANGE THIS SELECTOR: Use '.item-checkbox' to only find products
+    const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+
+    checkboxes.forEach(box => {
+        // Safety check: ensure it has a price attribute
+        if (box.dataset.price) {
+            let val = parseFloat(box.dataset.price);
+            if (!isNaN(val)) {
+                subtotal += val;
+            }
+        }
+    });
+
+    let shipping = subtotal > 0 ? 10.00 : 0;
+
+    // --- VOUCHER LOGIC ---
+    let discount = 0;
+    const savedCode = localStorage.getItem('activeVoucherCode');
+
+    if (savedCode && subtotal > 0) {
+        if (savedCode === 'SAVE10') discount = 10.00;
+        else if (savedCode === 'WELCOME5') discount = subtotal * 0.05;
+
+        // Auto-fill Visuals
+        const codeInput = document.getElementById('voucher-code');
+        const applyBtn = document.getElementById('apply-btn');
+        if (codeInput && applyBtn) {
+            if (codeInput.value === '') codeInput.value = savedCode;
+            applyBtn.innerText = "Update";
+            applyBtn.style.background = "#5e3f44";
+        }
+    }
+
+    if (discount > subtotal) discount = subtotal;
+
+    const discountInput = document.getElementById('input-discount');
+    if (discountInput) discountInput.value = discount.toFixed(2);
+
+    let grandTotal = subtotal + shipping - discount;
+    if (grandTotal < 0) grandTotal = 0;
+
+    // Update Text (Force 2 decimal places to avoid format errors)
+    document.getElementById('display-shipping').innerText = 'RM ' + shipping.toFixed(2);
+    document.getElementById('display-total').innerText = 'RM ' + grandTotal.toFixed(2);
+    subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
+
+    const discountRow = document.getElementById('discount-row');
+    const discountDisplay = document.getElementById('display-discount');
+    if (discountDisplay && discountRow) {
+        discountDisplay.innerText = '- RM ' + discount.toFixed(2);
+        discountRow.style.display = (discount > 0) ? 'flex' : 'none';
+    }
+
+    // Toggle Checkout Button
+    const btn = document.getElementById('checkout-btn');
+    if (subtotal === 0) {
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.innerText = 'Select Items';
+    } else {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.innerText = 'Checkout Selected';
+    }
+}
+
+// ============================================
+// 2. DOM EVENT LISTENERS
+// ============================================
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Run initial calculation
+    updateTotal();
+
+    // A. Voucher Button
+    const applyBtn = document.getElementById('apply-btn');
+    if (applyBtn) {
+        applyBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const codeInput = document.getElementById('voucher-code');
+            const code = codeInput.value.trim().toUpperCase();
+
+            if (code === "") {
+                localStorage.removeItem('activeVoucherCode');
+                document.getElementById('input-discount').value = 0;
+                alert("Voucher removed.");
+                applyBtn.innerText = "Apply";
+                updateTotal();
+                return;
+            }
+
+            let isValid = false;
+            let message = "";
+
+            if (code === 'SAVE10') {
+                isValid = true;
+                message = "Voucher SAVE10 Applied!";
+            } else if (code === 'WELCOME5') {
+                isValid = true;
+                message = "Voucher WELCOME5 Applied!";
+            } else {
+                alert("Invalid voucher code.");
+                return;
+            }
+
+            if (isValid) {
+                alert(message);
+                localStorage.setItem('activeVoucherCode', code);
+                updateTotal();
+                applyBtn.innerText = "Update";
+            }
+        });
+    }
+
+    //Validation: Add to Cart 
+    const addToCartForm = document.getElementById('addToCartForm');
+    if (addToCartForm) {
+        addToCartForm.addEventListener('submit', function (e) {
+            const color = document.querySelector('input[name="color"]:checked');
+            const size = document.querySelector('input[name="size"]:checked');
+            if (!color || !size) {
+                e.preventDefault();
+                alert("Please select both a Color and a Size."); // <--- HERE
+            }
+        });
+    }
+
+
+    // Validation: Buy Now Button (Click Event)
+    const buyNowBtn = document.querySelector('.btn-buy');
+    if (buyNowBtn && addToCartForm) {
+        buyNowBtn.addEventListener('click', function (e) {
+            // 1. Validate Selection
+            const color = document.querySelector('input[name="color"]:checked');
+            const size = document.querySelector('input[name="size"]:checked');
+
+            if (!color || !size) {
+                alert("Please select both a Color and a Size.");
+                return;
+            }
+
+            // 2. Change Action to 'buy_now'
+            const actionInput = addToCartForm.querySelector('input[name="action"]');
+            if (actionInput) {
+                actionInput.value = 'buy_now';
+            }
+
+            // 3. Submit Form
+            addToCartForm.submit();
+        });
+    }
+    //Success Added to Cart
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('status') === 'success') {
+        alert("Added to cart successfully!");
+        // Optional: Clean URL
+        const newUrl = window.location.pathname + "?id=" + urlParams.get('id');
+        window.history.replaceState({}, document.title, newUrl);
+    }
+
+    //Payment Gateway Validation
+    const paymentForm = document.getElementById('paymentForm');
+    if (paymentForm) {
+        paymentForm.addEventListener('submit', function (e) {
+            const pinInput = document.getElementById('tng-pin');
+            if (pinInput) {
+                const pin = pinInput.value.trim();
+                const pinRegex = /^\d{6}$/;
+
+                if (!pinRegex.test(pin)) {
+                    e.preventDefault();
+                    alert("Please enter a valid 6-digit PIN.");
+                    return;
+                }
+            }
+
+            const payBtn = document.getElementById('payBtn');
+            if (payBtn) {
+                payBtn.innerText = "Processing...";
+                payBtn.style.opacity = "0.7";
+                payBtn.style.cursor = "not-allowed";
+            }
+        });
+    }
+
+    // ============================================
+    // H. PDF RECEIPT GENERATION
+    // ============================================
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+    if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', function () {
+            // 1. Get the content to print
+            const element = document.getElementById('receipt-content');
+
+            // 2. Get the filename passed from PHP
+            const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
+
+            // 3. Set PDF options
+            const opt = {
+                margin: 0.5,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            // 4. Generate (Check if library is loaded)
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(element).save();
+            } else {
+                alert("Error: PDF Library not loaded.");
+            }
+        });
+    }
+
+    // ============================================
+    // J. CHECKOUT ADDRESS & INFO SELECTION
+    // ============================================
+
+    function updateAddressField() {
+       
+        const selectedRadio = document.querySelector('input[name="addr_selector"]:checked');
+        const textArea = document.getElementById('finalAddress');
+
+        // Inputs for Personal Info
+        const nameInput = document.getElementById('input-name');
+        const phoneInput = document.getElementById('input-phone');
+        const emailInput = document.getElementById('input-email');
+
+        if (selectedRadio) {
+            if (selectedRadio.value === 'new') {
+                // --- MODE: NEW ADDRESS ---
+                // 1. Clear Address Box
+                if (textArea) {
+                    textArea.value = "";
+                    textArea.readOnly = false;
+                    textArea.style.backgroundColor = "#fff";
+                    textArea.style.color = "#333";
+                    textArea.placeholder = "Please enter your new delivery address here...";
+                    textArea.focus();
+                }
+
+                // 2. Clear & Unlock Personal Info
+                if (nameInput) { nameInput.value = ""; nameInput.readOnly = false; nameInput.style.backgroundColor = "#fff"; }
+                if (phoneInput) { phoneInput.value = ""; phoneInput.readOnly = false; phoneInput.style.backgroundColor = "#fff"; }
+                if (emailInput) { emailInput.value = ""; emailInput.readOnly = false; emailInput.style.backgroundColor = "#fff"; }
+
+            } else {
+                // --- MODE: SAVED ADDRESS ---
+                // 1. Fill Address Box
+                if (textArea) {
+                    textArea.value = selectedRadio.value;
+                    textArea.readOnly = true;
+                    textArea.style.backgroundColor = "#f9f9f9"; // Read-only look
+                    textArea.style.color = "#555";
+                }
+
+                // 2. Auto-fill & Lock Personal Info (Using data from checkout.php)
+                if (typeof currentUser !== 'undefined') {
+                    if (nameInput) { nameInput.value = currentUser.name; nameInput.readOnly = true; nameInput.style.backgroundColor = "#f9f9f9"; }
+                    if (phoneInput) { phoneInput.value = currentUser.phone; phoneInput.readOnly = true; phoneInput.style.backgroundColor = "#f9f9f9"; }
+                    if (emailInput) { emailInput.value = currentUser.email; emailInput.readOnly = true; emailInput.style.backgroundColor = "#f9f9f9"; }
+                }
+            }
+        }
+    }
+
+    // Attach Listeners
+    const addrRadios = document.querySelectorAll('.addr-radio');
+    if (addrRadios.length > 0) {
+        addrRadios.forEach(radio => {
+            radio.addEventListener('change', updateAddressField);
+        });
+
+        // Initialize
+        updateAddressField();
+    }
+
+
+    // End of DOMContentLoaded
+});
+
+// ============================================
+// 3. PROFILE PAGE LOGIC
+// ============================================
+function scrollToSection(id) {
+    const element = document.getElementById(id);
+    if (element) {
+        // Scroll with offset for fixed headers if necessary
+        const yOffset = -20;
+        const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+
+        window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+}
+
+window.scrollToSection = scrollToSection;
+
