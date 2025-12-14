@@ -1,6 +1,7 @@
 <?php
 $currentPage = 'products';
 $_title = 'Add New Product';
+require '../../_base.php';
 include '../../layout/_head.php';
 ?>
 
