@@ -204,5 +204,4 @@ include '../../layout/shop_header.php';
         </form>
     </div>
 </div>
-<script src="../../js/shop.js?v=13"></script>
 <?php include '../../layout/_foot.php'; ?>

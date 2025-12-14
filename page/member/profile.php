@@ -1,5 +1,5 @@
 <?php
-// page/member/profile.php
+
 include '../../_base.php'; 
 
 // --- 1. MOCK LOGIN (Demo User: Jun Wei Goh) ---
@@ -11,7 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
     $oid_to_cancel = $_POST['cancel_order_id'];
     
     // Validate that order belongs to user AND is Preparing
-    // (Prevents cancelling shipped orders via inspect element)
     $stmt = $_db->prepare("UPDATE delivery d 
                            JOIN `order` o ON d.order_id = o.order_id 
                            JOIN cart c ON o.cart_id = c.cart_id
@@ -199,7 +198,5 @@ include '../../layout/shop_header.php';
         </main>
     </div>
 </div>
-
-<script src="../../js/shop.js?v=18"></script>
 
 <?php include '../../layout/_foot.php'; ?>

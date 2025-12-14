@@ -33,25 +33,37 @@
             </nav>
 
             <div class="header-icons">
-                <form action="dashboard.php" method="GET" class="search-form">
-                    <input type="text" name="q" placeholder="Search..." class="search-input" value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
-                    <button type="submit" class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </form>
+                <div class="search-form">
+                    <form action="dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
+                        <input type="text" name="q" placeholder="Search..." class="search-input"
+                            value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
 
-                <a href="profile.php" class="icon-btn">
-                    <i class="fa-regular fa-user"></i>
-                </a>
+                        <button type="button" class="camera-icon-btn" id="openVisualSearch" title="Search by Image">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
 
-                <a href="cart.php" class="icon-btn cart-icon">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                    <?php
-                    $total_qty = 0;
-                    if (isset($_SESSION['cart'])) {
-                        foreach ($_SESSION['cart'] as $item) $total_qty += $item['qty'];
-                    }
-                    ?>
-                    <span class="cart-count"><?php echo $total_qty; ?></span>
-                </a>
+                        <button type="submit" class="icon-btn">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
+
+            <a href="profile.php" class="icon-btn">
+                <i class="fa-regular fa-user"></i>
+            </a>
+
+            <a href="cart.php" class="icon-btn cart-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <?php
+                $total_qty = 0;
+                if (isset($_SESSION['cart'])) {
+                    foreach ($_SESSION['cart'] as $item) $total_qty += $item['qty'];
+                }
+                ?>
+                <span class="cart-count"><?php echo $total_qty; ?></span>
+            </a>
         </div>
+        </div>
+        <script src="../../js/shop.js?v=<?php echo time(); ?>"></script>
     </header>

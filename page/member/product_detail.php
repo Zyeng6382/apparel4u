@@ -1,6 +1,6 @@
 <?php
-// page/member/product_detail.php
-include '../../_base.php'; // Using PDO connection from here
+
+include '../../_base.php'; 
 
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
@@ -19,8 +19,7 @@ if (!$product) {
     die("Product not found.");
 }
 
-// 3. FETCH COLORS (PDO + Correct Table Names)
-// Note: Joined with 'product_color' table
+// 3. FETCH COLORS (PDO)
 $available_colors = [];
 $stmt = $_db->prepare("
     SELECT DISTINCT c.color_name, c.color_code 
@@ -54,9 +53,18 @@ $stmt->execute([$product_id]);
 $img_rows = $stmt->fetchAll();
 
 foreach ($img_rows as $row) $images[] = $row->image_url;
-
-// Fallback Image
 if (empty($images)) $images[] = '../../image/testjeans.jpg';
+
+// 6. FETCH WISHLIST (FIX: This was missing!)
+$customer_id = 'CUS-025'; // Mock User
+$wishlist_arr = [];       // Initialize empty to prevent error
+try {
+    $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
+    $stmt->execute([$customer_id]);
+    $wishlist_arr = $stmt->fetchAll(PDO::FETCH_COLUMN);
+} catch (Exception $e) {
+    // If table doesn't exist yet, ignore
+}
 
 $_title = $product->name . ' | Apparel4U';
 include '../../layout/shop_header.php';
@@ -93,7 +101,23 @@ include '../../layout/shop_header.php';
 
             <div class="info-section">
 
-                <h1 class="pd-title"><?php echo $product->name; ?></h1>
+                <?php
+                // Check status
+                $is_fav = in_array($product_id, $wishlist_arr);
+                $active_class = $is_fav ? 'active' : '';
+                $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
+                $icon_color   = $is_fav ? '#dc3545' : '#ccc';
+                ?>
+
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h1 class="pd-title"><?php echo $product->name; ?></h1>
+
+                    <button class="wishlist-btn <?php echo $active_class; ?>"
+                        style="position:relative; top:0; right:0; background:#f9f9f9;"
+                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this)">
+                        <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                    </button>
+                </div>
 
                 <div class="pd-meta">
                     <span class="pd-rating">4.9 <i class="fa-solid fa-star" style="color: #5e3f44;"></i></span>
@@ -170,5 +194,4 @@ include '../../layout/shop_header.php';
     </div>
 </div>
 
-<script src="../../js/shop.js?v=13"></script>
 <?php include '../../layout/_foot.php'; ?>

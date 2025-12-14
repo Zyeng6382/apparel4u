@@ -627,16 +627,22 @@ body.shop-layout {
 .search-form {
     display: flex;
     align-items: center;
-    border: 1px solid #ddd;
-    border-radius: 20px; /* Creates the rounded corners */
-    padding: 5px 15px;
+    border: 1px solid #ddd;       /* The Outer Grey Border */
+    border-radius: 20px;          /* The Rounded Corners */
+    padding: 5px 15px;            /* Spacing inside the pill */
+    background-color: #fff;       /* White background */
+    width: 100%;                  /* Optional: Helps it fill the space */
+    max-width: 300px;             /* Optional: Prevents it from getting too wide */
 }
 
 .search-input {
-    border: none;
+    border: none !important;  
     outline: none;
-    width: 120px;
+    background: transparent;  
+    width: 100%;              
     font-size: 14px;
+    padding: 0;               
+    margin: 0 10px;           
 }
 
 .cart-icon {
@@ -2053,4 +2059,169 @@ footer {
 .addr-option:has(input:checked) {
     border-color: #5e3f44;
     background-color: #fafafa;
+}
+
+/* =========================================
+   21. VISUAL SEARCH (NEW FEATURE)
+   ========================================= */
+
+/* The Camera Icon inside the Search Bar */
+.camera-icon-btn {
+    background: none;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 10px;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+}
+
+.camera-icon-btn:hover {
+    color: #5e3f44;
+}
+
+/* Modal Overlay */
+.vs-modal {
+    display: none; 
+    position: fixed; 
+    z-index: 2000; 
+    left: 0; top: 0; 
+    width: 100%; height: 100%; 
+    background-color: rgba(0,0,0,0.5); 
+    backdrop-filter: blur(3px);
+}
+
+.vs-modal-content {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 40px;
+    border: 1px solid #888;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 8px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Close Button */
+.vs-close {
+    color: #aaa;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.vs-close:hover {
+    color: #5e3f44;
+}
+
+/* Drag & Drop Zone */
+.vs-drop-zone {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 30px; /* More padding looks cleaner */
+    background: #fafafa;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.vs-drop-zone:hover {
+    border-color: #5e3f44;
+    background: #fff5f5;
+}
+
+/* Scanning Animation Line */
+.scan-line {
+    height: 100%;
+    width: 50%;
+    background: #5e3f44;
+    animation: scanMove 1s infinite linear;
+}
+
+.vs-icon-large {
+    font-size: 48px;
+    color: #5e3f44;
+    margin-bottom: 15px;
+}
+
+.vs-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.vs-subtext {
+    font-size: 13px;
+    color: #999;
+}
+
+/* Scanning Animation (Loader) */
+.vs-scanning {
+    display: none; /* Crucial: Hides it by default */
+    margin-top: 20px;
+}
+
+@keyframes scanMove {
+    0% { transform: translateX(-150%); }
+    100% { transform: translateX(250%); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* =========================================
+   22. WISHLIST / FAVORITE HEART
+   ========================================= */
+
+/* Make the card image container relative so we can float the heart inside it */
+.card-image {
+    position: relative; 
+}
+
+/* The Heart Button */
+.wishlist-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: transform 0.2s, background 0.2s;
+    z-index: 10; /* Ensure it sits on top of the image */
+}
+
+.wishlist-btn:hover {
+    transform: scale(1.1);
+    background: #fff5f5;
+}
+
+/* Default Icon Style (Empty Heart) */
+.wishlist-btn i {
+    color: #ccc;
+    font-size: 18px;
+    transition: color 0.2s;
+}
+
+/* Active State (Red Filled Heart) */
+.wishlist-btn.active i {
+    color: #dc3545;     /* Nice Red Color */
+    font-weight: 900;   /* Solid Style */
 }

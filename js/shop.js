@@ -61,7 +61,7 @@ function changeQty(prodId, mode, currentQty = 999) {
 
 // C. Delete Item (Trash Icon)
 function deleteItem(prodId) {
-    if(confirm("Are you sure you want to remove this item?")) {
+    if (confirm("Are you sure you want to remove this item?")) {
         reloadWithState({
             update_id: prodId,
             mode: 'delete'
@@ -91,10 +91,10 @@ function sortCart(col, dir) {
 
 function updateDetailQty(change) {
     const input = document.getElementById('qtyInput');
-    if(input) {
+    if (input) {
         let val = parseInt(input.value) || 1;
         val += change;
-        if(val < 1) val = 1;
+        if (val < 1) val = 1;
         input.value = val;
     }
 }
@@ -220,6 +220,23 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // 6. GALLERY SWAP
+    const mainImg = document.getElementById('mainImg');
+    const thumbnails = document.querySelectorAll('.thumb');
+    if (mainImg && thumbnails.length > 0) {
+        thumbnails.forEach(thumb => {
+            thumb.addEventListener('click', function () {
+                // Remove active from all
+                thumbnails.forEach(t => t.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+                // Change Main Image
+                const newSrc = this.getAttribute('data-src');
+                if (newSrc) mainImg.src = newSrc;
+            });
+        });
+    }
+
     //Validation: Add to Cart 
     const addToCartForm = document.getElementById('addToCartForm');
     if (addToCartForm) {
@@ -257,6 +274,7 @@ document.addEventListener("DOMContentLoaded", function () {
             addToCartForm.submit();
         });
     }
+
     //Success Added to Cart
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('status') === 'success') {
@@ -327,7 +345,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
 
     function updateAddressField() {
-       
+
         const selectedRadio = document.querySelector('input[name="addr_selector"]:checked');
         const textArea = document.getElementById('finalAddress');
 
@@ -405,3 +423,160 @@ function scrollToSection(id) {
 
 window.scrollToSection = scrollToSection;
 
+// ============================================
+// 4. VISUAL SEARCH LOGIC (NEW)
+// ============================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // 1. Elements
+    const modal = document.getElementById("visualSearchModal");
+    const btn = document.getElementById("openVisualSearch"); // The Camera Icon
+    const closeSpan = document.getElementsByClassName("vs-close")[0];
+    const dropZone = document.getElementById("vsDropZone");
+    const fileInput = document.getElementById("vsFileInput");
+    const scanAnim = document.getElementById("vsScanning");
+    const initialContent = document.getElementById("vsInitialContent");
+
+    // 2. Open/Close Logic
+    if (btn && modal) {
+        btn.onclick = function () {
+            modal.style.display = "block";
+        }
+    }
+
+    if (closeSpan) {
+        closeSpan.onclick = function () {
+            resetModal();
+            modal.style.display = "none";
+        }
+    }
+
+    window.onclick = function (event) {
+        if (event.target == modal) {
+            resetModal();
+            modal.style.display = "none";
+        }
+    }
+
+    function resetModal() {
+        const initialContent = document.getElementById("vsInitialContent");
+        const scanAnim = document.getElementById("vsScanning");
+        const fileInput = document.getElementById("vsFileInput");
+
+        // Reset to original state
+        if (scanAnim) scanAnim.style.display = 'none';      // Hide scanning
+        if (initialContent) initialContent.style.display = 'block'; // Show upload box
+        if (fileInput) fileInput.value = '';
+    }
+
+    // 3. Drag & Drop Visuals
+    if (dropZone) {
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                handleImageUpload(fileInput.files[0]);
+            }
+        });
+    }
+
+    // 4. Handle Upload & "Scan"
+    function handleImageUpload(file) {
+
+        const initialContent = document.getElementById("vsInitialContent");
+        const scanAnim = document.getElementById("vsScanning");
+
+        // 1. HIDE the Upload Box
+        if (initialContent) initialContent.style.display = 'none';
+
+        // 2. SHOW the Scanning Animation
+        if (scanAnim) scanAnim.style.display = 'block';
+
+        // Prepare AJAX
+        const formData = new FormData();
+        formData.append('image', file);
+
+        // Simulate a "Scanning" delay for user experience (1.5 seconds)
+        setTimeout(() => {
+            fetch('../../page/member/search_image_handler.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Redirect to dashboard with the keyword found
+                        window.location.href = 'dashboard.php?q=' + encodeURIComponent(data.keyword);
+                    } else {
+                        resetModal();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("An error occurred during scanning.");
+                    resetModal();
+                });
+        }, 1500);
+    }
+});
+
+// ============================================
+// 5. WISHLIST LOGIC
+// ============================================
+
+// Use 'window.' to make it globally accessible for onclick events
+window.toggleWishlist = function(e, productId, btnElement) {
+    // 1. Stop the card link from opening
+    e.preventDefault(); 
+    e.stopPropagation();
+
+    // 2. Visual Feedback immediately (make it feel fast)
+    const icon = btnElement.querySelector('i');
+    const isActive = btnElement.classList.contains('active');
+    
+    // Toggle UI
+    if (isActive) {
+        btnElement.classList.remove('active');
+        icon.classList.remove('fa-solid');
+        icon.classList.add('fa-regular');
+        icon.style.color = '#ccc';
+    } else {
+        btnElement.classList.add('active');
+        icon.classList.remove('fa-regular');
+        icon.classList.add('fa-solid');
+        icon.style.color = '#dc3545';
+    }
+
+    // 3. Send to Backend
+    const formData = new FormData();
+    formData.append('product_id', productId);
+
+    fetch('../../page/member/wishlist_handler.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Optional: console.log(data.status);
+    })
+    .catch(error => console.error('Error:', error));
+};

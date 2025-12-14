@@ -1,5 +1,5 @@
 <?php
-// page/member/payment_gateway.php
+
 session_start();
 
 // 1. Validate Access
@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // 2. Capture Data from Checkout
-// We need to pass these to the final place_order.php
 $post_data = $_POST;
 $method = $post_data['payment_method'];
 $total = $post_data['final_total'];
@@ -89,7 +88,5 @@ include '../../layout/shop_header.php';
         </div>
     </div>
 </div>
-
-<script src="../../js/shop.js?v=6"></script>
 
 <?php include '../../layout/_foot.php'; ?>

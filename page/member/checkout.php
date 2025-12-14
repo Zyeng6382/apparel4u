@@ -228,7 +228,4 @@ include '../../layout/shop_header.php';
         email: "<?php echo addslashes($user->email); ?>"
     };
 </script>
-
-<script src="../../js/shop.js?v=25"></script>
-
 <?php include '../../layout/_foot.php'; ?>
