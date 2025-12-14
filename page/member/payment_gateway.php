@@ -1,57 +1,63 @@
 <?php
+// page/member/payment_gateway.php
+include '../../_base.php'; 
 
-session_start();
-
-// 1. Validate Access
+// 1. RECEIVE DATA FROM CHECKOUT
+// If user tries to access this page directly without submitting the form, redirect them.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: cart.php");
     exit();
 }
 
-// 2. Capture Data from Checkout
-$post_data = $_POST;
-$method = $post_data['payment_method'];
-$total = $post_data['final_total'];
+// 2. EXTRACT DATA
+$post_data = $_POST; // We keep all data to pass it forward
+$method = $_POST['payment_method'] ?? 'COD'; // Get the method (STRIPE, TNG, BANK, COD)
 
-$_title = 'Secure Payment | Apparel4U';
+// 3. DETERMINE NEXT ACTION
+// If Stripe, go to stripe_init.php. For others, go straight to place_order.php
+$form_action = ($method === 'STRIPE') ? 'stripe_init.php' : 'place_order.php'; 
+
+$_title = 'Payment Gateway | Apparel4U';
 include '../../layout/shop_header.php';
 ?>
 
-<div class="shop-wrapper" style="background-color: #f5f5f5; min-height: 90vh; padding: 50px 0;">
-
-    <div class="shop-container" style="max-width: 500px;">
-
+<div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
+    <div class="shop-container" style="padding-top: 50px; max-width: 600px;">
+        
         <div class="checkout-card" style="text-align: center; padding: 40px;">
+            
+            <h2 style="margin-bottom: 10px; color: #5e3f44;">Complete Your Payment</h2>
+            <p style="color: #777; margin-bottom: 30px;">Total Amount: <strong style="color:#333; font-size:18px;">RM <?php echo number_format($_POST['final_total'] ?? 0, 2); ?></strong></p>
 
-            <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 5px;">Secure Payment</h2>
-            <p style="color: #777; margin-bottom: 30px;">Complete your purchase</p>
-
-            <div style="background: #fafafa; padding: 15px; border-radius: 4px; margin-bottom: 30px; border: 1px dashed #ddd;">
-                <span style="display: block; font-size: 13px; color: #888;">Total Amount</span>
-                <strong style="font-size: 28px; color: #5e3f44;">RM <?php echo number_format($total, 2); ?></strong>
-            </div>
-
-            <form action="place_order.php" method="POST" id="paymentForm" novalidate>
+            <form action="<?php echo $form_action; ?>" method="POST" id="paymentForm">
                 
                 <?php foreach ($post_data as $key => $val): ?>
                     <input type="hidden" name="<?php echo htmlspecialchars($key); ?>" value="<?php echo htmlspecialchars($val); ?>">
                 <?php endforeach; ?>
 
+                <?php if ($method === 'STRIPE'): ?>
+                    <div class="gateway-ui stripe-ui">
+                        <i class="fa-brands fa-stripe" style="font-size: 60px; color: #6772e5; margin-bottom: 20px;"></i>
+                        <p style="font-size: 14px; color: #555;">
+                            You will be redirected to Stripe's secure checkout page.
+                        </p>
+                        <div style="margin-top: 15px; display:flex; gap:10px; justify-content:center;">
+                            <i class="fa-brands fa-cc-visa" style="font-size:24px; color:#1a1f71;"></i>
+                            <i class="fa-brands fa-cc-mastercard" style="font-size:24px; color:#eb001b;"></i>
+                            <i class="fa-brands fa-cc-amex" style="font-size:24px; color:#006fcf;"></i>
+                        </div>
+                    </div>
 
-                <?php if ($method === 'TNG'): ?>
+                <?php elseif ($method === 'TNG'): ?>
                     <div class="gateway-ui tng-ui">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/4/46/Touch_%27n_Go_eWallet_logo.svg" alt="TNG" style="height: 40px; margin-bottom: 20px;">
-
                         <div class="form-group" style="text-align: left; margin-bottom: 15px;">
                             <label style="font-size: 12px; font-weight: bold;">TNG Phone Number</label>
                             <input type="text" class="co-input" placeholder="012-3456789" required>
                         </div>
-
                         <div class="form-group" style="text-align: left;">
                             <label style="font-size: 12px; font-weight: bold;">6-Digit PIN</label>
-                            <div style="display: flex; gap: 10px;">
-                                <input type="password" id="tng-pin" class="co-input" maxlength="6" pattern="\d{6}" title="Please enter exactly 6 digits" placeholder="******" style="letter-spacing: 5px; font-size: 18px; text-align: center;" required>
-                            </div>
+                            <input type="password" id="tng-pin" class="co-input" maxlength="6" pattern="\d{6}" placeholder="******" style="letter-spacing: 5px; font-size: 18px; text-align: center;" required>
                         </div>
                     </div>
 
@@ -59,14 +65,11 @@ include '../../layout/shop_header.php';
                     <div class="gateway-ui bank-ui">
                         <i class="fa-solid fa-building-columns" style="font-size: 40px; color: #5e3f44; margin-bottom: 20px;"></i>
                         <h4 style="margin: 0 0 20px 0;">Select Your Bank</h4>
-
                         <select class="co-input" style="padding: 12px;" required>
                             <option value="">-- Choose Bank --</option>
                             <option value="maybank">Maybank2u</option>
                             <option value="cimb">CIMB Clicks</option>
                             <option value="public">Public Bank</option>
-                            <option value="rhb">RHB Now</option>
-                            <option value="hongleong">Hong Leong Connect</option>
                         </select>
                     </div>
 
@@ -84,7 +87,6 @@ include '../../layout/shop_header.php';
                 <a href="javascript:history.back()" style="display: block; margin-top: 15px; font-size: 13px; color: #999; text-decoration: none;">Cancel</a>
 
             </form>
-
         </div>
     </div>
 </div>

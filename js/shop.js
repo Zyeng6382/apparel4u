@@ -5,29 +5,23 @@
 function reloadWithState(params) {
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 1. Get Current Sorting
     const sort = urlParams.get('sort') || '';
     const dir = urlParams.get('dir') || '';
 
-    // 2. Get Current Selection (The Fix)
     const checkedBoxes = document.querySelectorAll('.item-select:checked');
     let selectedIds = [];
     checkedBoxes.forEach(box => selectedIds.push(box.value));
     const selectedStr = selectedIds.join(',');
 
-    // 3. Build Base URL
     let url = `cart.php?sort=${sort}&dir=${dir}&selected=${selectedStr}`;
 
-    // 4. Add Action Parameters (mode, id, etc.)
     for (const key in params) {
         url += `&${key}=${params[key]}`;
     }
 
-    // 5. Go!
     window.location.href = url;
 }
 
-// A. Helper to get URL params (Keeps sorting active)
 function getSortParams() {
     const urlParams = new URLSearchParams(window.location.search);
     const sort = urlParams.get('sort') || '';
@@ -35,7 +29,7 @@ function getSortParams() {
     return `&sort=${sort}&dir=${dir}`;
 }
 
-// A. Variant Update
+// Variant Update
 function updateVariant(oldKey, newColor, newSize) {
     reloadWithState({
         mode: 'update_variant',
@@ -46,10 +40,9 @@ function updateVariant(oldKey, newColor, newSize) {
 }
 
 function changeQty(prodId, mode, currentQty = 999) {
-    // Logic: If decreasing and quantity is 1, ask for confirmation
     if (mode === 'minus' && currentQty <= 1) {
         if (!confirm("Are you sure you want to remove this item from your cart?")) {
-            return; // Stop if user cancels
+            return; 
         }
     }
 
@@ -59,7 +52,7 @@ function changeQty(prodId, mode, currentQty = 999) {
     });
 }
 
-// C. Delete Item (Trash Icon)
+// Delete Item in cart
 function deleteItem(prodId) {
     if (confirm("Are you sure you want to remove this item?")) {
         reloadWithState({
@@ -69,7 +62,7 @@ function deleteItem(prodId) {
     }
 }
 
-// D. TOGGLE SELECT ALL
+// TOGGLE SELECT ALL
 function toggleSelectAll(masterCheckbox) {
     const items = document.querySelectorAll('.item-checkbox');
 
@@ -99,7 +92,7 @@ function updateDetailQty(change) {
     }
 }
 
-// E. UPDATE TOTAL
+// UPDATE TOTAL
 function updateTotal() {
     const subtotalEl = document.getElementById('display-subtotal');
     if (!subtotalEl) return;
@@ -180,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Run initial calculation
     updateTotal();
 
-    // A. Voucher Button
+    // Voucher Button
     const applyBtn = document.getElementById('apply-btn');
     if (applyBtn) {
         applyBtn.addEventListener('click', function (e) {
@@ -220,17 +213,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 6. GALLERY SWAP
+    // GALLERY SWAP
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
     if (mainImg && thumbnails.length > 0) {
         thumbnails.forEach(thumb => {
             thumb.addEventListener('click', function () {
-                // Remove active from all
                 thumbnails.forEach(t => t.classList.remove('active'));
-                // Add active to clicked
                 this.classList.add('active');
-                // Change Main Image
                 const newSrc = this.getAttribute('data-src');
                 if (newSrc) mainImg.src = newSrc;
             });
@@ -251,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Validation: Buy Now Button (Click Event)
+    // Validation: Buy Now Button
     const buyNowBtn = document.querySelector('.btn-buy');
     if (buyNowBtn && addToCartForm) {
         buyNowBtn.addEventListener('click', function (e) {
@@ -316,13 +306,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (downloadPdfBtn) {
         downloadPdfBtn.addEventListener('click', function () {
-            // 1. Get the content to print
             const element = document.getElementById('receipt-content');
 
-            // 2. Get the filename passed from PHP
             const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-            // 3. Set PDF options
+            // Set PDF options
             const opt = {
                 margin: 0.5,
                 filename: filename,
@@ -331,7 +319,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
             };
 
-            // 4. Generate (Check if library is loaded)
+            // Generate
             if (typeof html2pdf !== 'undefined') {
                 html2pdf().set(opt).from(element).save();
             } else {
@@ -357,7 +345,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (selectedRadio) {
             if (selectedRadio.value === 'new') {
                 // --- MODE: NEW ADDRESS ---
-                // 1. Clear Address Box
                 if (textArea) {
                     textArea.value = "";
                     textArea.readOnly = false;
@@ -367,14 +354,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     textArea.focus();
                 }
 
-                // 2. Clear & Unlock Personal Info
                 if (nameInput) { nameInput.value = ""; nameInput.readOnly = false; nameInput.style.backgroundColor = "#fff"; }
                 if (phoneInput) { phoneInput.value = ""; phoneInput.readOnly = false; phoneInput.style.backgroundColor = "#fff"; }
                 if (emailInput) { emailInput.value = ""; emailInput.readOnly = false; emailInput.style.backgroundColor = "#fff"; }
 
             } else {
                 // --- MODE: SAVED ADDRESS ---
-                // 1. Fill Address Box
                 if (textArea) {
                     textArea.value = selectedRadio.value;
                     textArea.readOnly = true;
@@ -382,7 +367,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     textArea.style.color = "#555";
                 }
 
-                // 2. Auto-fill & Lock Personal Info (Using data from checkout.php)
                 if (typeof currentUser !== 'undefined') {
                     if (nameInput) { nameInput.value = currentUser.name; nameInput.readOnly = true; nameInput.style.backgroundColor = "#f9f9f9"; }
                     if (phoneInput) { phoneInput.value = currentUser.phone; phoneInput.readOnly = true; phoneInput.style.backgroundColor = "#f9f9f9"; }
@@ -399,12 +383,8 @@ document.addEventListener("DOMContentLoaded", function () {
             radio.addEventListener('change', updateAddressField);
         });
 
-        // Initialize
         updateAddressField();
     }
-
-
-    // End of DOMContentLoaded
 });
 
 // ============================================
@@ -413,7 +393,6 @@ document.addEventListener("DOMContentLoaded", function () {
 function scrollToSection(id) {
     const element = document.getElementById(id);
     if (element) {
-        // Scroll with offset for fixed headers if necessary
         const yOffset = -20;
         const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
 
@@ -465,8 +444,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const fileInput = document.getElementById("vsFileInput");
 
         // Reset to original state
-        if (scanAnim) scanAnim.style.display = 'none';      // Hide scanning
-        if (initialContent) initialContent.style.display = 'block'; // Show upload box
+        if (scanAnim) scanAnim.style.display = 'none';      
+        if (initialContent) initialContent.style.display = 'block'; 
         if (fileInput) fileInput.value = '';
     }
 
@@ -505,17 +484,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const initialContent = document.getElementById("vsInitialContent");
         const scanAnim = document.getElementById("vsScanning");
 
-        // 1. HIDE the Upload Box
         if (initialContent) initialContent.style.display = 'none';
-
-        // 2. SHOW the Scanning Animation
         if (scanAnim) scanAnim.style.display = 'block';
 
         // Prepare AJAX
         const formData = new FormData();
         formData.append('image', file);
 
-        // Simulate a "Scanning" delay for user experience (1.5 seconds)
         setTimeout(() => {
             fetch('../../page/member/search_image_handler.php', {
                 method: 'POST',
@@ -524,7 +499,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(response => response.json())
                 .then(data => {
                     if (data.status === 'success') {
-                        // Redirect to dashboard with the keyword found
                         window.location.href = 'dashboard.php?q=' + encodeURIComponent(data.keyword);
                     } else {
                         resetModal();
@@ -542,18 +516,35 @@ document.addEventListener("DOMContentLoaded", function () {
 // ============================================
 // 5. WISHLIST LOGIC
 // ============================================
+window.toggleWishlistVisibility = function(btn) {
+    const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
+    const isExpanded = btn.getAttribute('data-expanded') === 'true';
 
-// Use 'window.' to make it globally accessible for onclick events
+    if (isExpanded) {
+        hiddenItems.forEach(item => item.style.display = 'none');
+        btn.innerText = "See All Wishlist";
+        btn.setAttribute('data-expanded', 'false');
+        document.getElementById('wishlist').scrollIntoView({ behavior: 'smooth' });
+    } else {
+        hiddenItems.forEach(item => {
+            item.style.display = '';
+            item.style.opacity = '0';
+            setTimeout(() => item.style.opacity = '1', 50);
+        });
+        btn.innerText = "Show Less";
+        btn.setAttribute('data-expanded', 'true');
+    }
+};
 window.toggleWishlist = function(e, productId, btnElement) {
-    // 1. Stop the card link from opening
-    e.preventDefault(); 
-    e.stopPropagation();
+    if(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
-    // 2. Visual Feedback immediately (make it feel fast)
+    // 2. Immediate Visual Update
     const icon = btnElement.querySelector('i');
     const isActive = btnElement.classList.contains('active');
-    
-    // Toggle UI
+
     if (isActive) {
         btnElement.classList.remove('active');
         icon.classList.remove('fa-solid');
@@ -570,13 +561,29 @@ window.toggleWishlist = function(e, productId, btnElement) {
     const formData = new FormData();
     formData.append('product_id', productId);
 
-    fetch('../../page/member/wishlist_handler.php', {
+    // Adjust path if needed, but relative path should work from page/member/
+    fetch('wishlist_handler.php', {
         method: 'POST',
         body: formData
     })
     .then(response => response.json())
-    .then(data => {
-        // Optional: console.log(data.status);
-    })
-    .catch(error => console.error('Error:', error));
+    .catch(error => console.error('Wishlist Error:', error));
+    
+    return false; // Extra safety
+};
+
+window.showAllWishlist = function() {
+    // 1. Find all hidden items
+    const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
+    
+    // 2. Reveal them
+    hiddenItems.forEach(item => {
+        item.style.display = ''; 
+        item.style.opacity = '0'; 
+        setTimeout(() => item.style.opacity = '1', 50); 
+    });
+
+    // 3. Hide the "See All" button
+    const btn = document.getElementById('seeAllWishlistBtn');
+    if(btn) btn.style.display = 'none';
 };

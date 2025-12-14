@@ -1,6 +1,6 @@
 <?php
 // page/member/checkout.php
-include '../../_base.php'; 
+include '../../_base.php';
 
 $current_user_id = 'CUS-025';
 
@@ -74,7 +74,7 @@ include '../../layout/shop_header.php';
 
                     <div class="checkout-card">
                         <h3 class="card-header"><i class="fa-solid fa-location-dot"></i> Shipping Address</h3>
-                        
+
                         <div class="form-grid">
                             <div class="form-group full-width">
                                 <label>Full Name</label>
@@ -91,35 +91,35 @@ include '../../layout/shop_header.php';
 
                             <div class="form-group full-width">
                                 <label style="margin-bottom:10px; display:block;">Select Delivery Address</label>
-                                
+
                                 <div class="address-list">
-                                    <?php 
+                                    <?php
                                     $has_addresses = !empty($saved_addresses);
-                                    
-                                    if ($has_addresses): 
+
+                                    if ($has_addresses):
                                         foreach ($saved_addresses as $index => $addr):
                                             $full_addr = $addr->house_no . ", " . $addr->street_line . ", " . $addr->postal_code . " " . $addr->city . ", " . $addr->state;
                                     ?>
-                                        <label class="addr-option">
-                                            <input type="radio" name="addr_selector" 
-                                                   value="<?php echo htmlspecialchars($full_addr); ?>" 
-                                                   class="addr-radio"
-                                                   <?php echo ($index === 0) ? 'checked' : ''; ?>>
-                                            
-                                            <div class="addr-details">
-                                                <small><?php echo $addr->address_type; ?></small>
-                                                <div class="addr-text"><?php echo $full_addr; ?></div>
-                                            </div>
-                                        </label>
-                                    <?php 
-                                        endforeach; 
-                                    endif; 
+                                            <label class="addr-option">
+                                                <input type="radio" name="addr_selector"
+                                                    value="<?php echo htmlspecialchars($full_addr); ?>"
+                                                    class="addr-radio"
+                                                    <?php echo ($index === 0) ? 'checked' : ''; ?>>
+
+                                                <div class="addr-details">
+                                                    <small><?php echo $addr->address_type; ?></small>
+                                                    <div class="addr-text"><?php echo $full_addr; ?></div>
+                                                </div>
+                                            </label>
+                                    <?php
+                                        endforeach;
+                                    endif;
                                     ?>
 
                                     <label class="addr-option">
-                                        <input type="radio" name="addr_selector" value="new" 
-                                               class="addr-radio"
-                                               <?php echo (!$has_addresses) ? 'checked' : ''; ?>>
+                                        <input type="radio" name="addr_selector" value="new"
+                                            class="addr-radio"
+                                            <?php echo (!$has_addresses) ? 'checked' : ''; ?>>
                                         <div class="addr-details">
                                             <small style="color:#5e3f44;">NEW ADDRESS</small>
                                             <div class="addr-text" style="font-weight:600;">Use a different delivery address</div>
@@ -159,6 +159,7 @@ include '../../layout/shop_header.php';
                     <div class="checkout-card">
                         <h3 class="card-header"><i class="fa-regular fa-credit-card"></i> Payment Method</h3>
                         <div class="payment-options">
+
                             <label class="payment-box">
                                 <input type="radio" name="payment_method" value="TNG" checked>
                                 <div class="pay-content">
@@ -166,13 +167,16 @@ include '../../layout/shop_header.php';
                                 </div>
                                 <i class="fa-solid fa-wallet" style="color: #005eb8; font-size: 20px;"></i>
                             </label>
+
                             <label class="payment-box">
-                                <input type="radio" name="payment_method" value="BANK">
+                                <input type="radio" name="payment_method" value="STRIPE">
                                 <div class="pay-content">
-                                    <span class="pay-title">Online Banking (FPX)</span>
+                                    <span class="pay-title">Credit / Debit Card (Stripe)</span>
+                                    <span class="pay-desc">Secure payment via Visa, Mastercard, Amex</span>
                                 </div>
-                                <i class="fa-solid fa-building-columns" style="color: #5e3f44; font-size: 20px;"></i>
+                                <i class="fa-brands fa-stripe" style="color: #6772e5; font-size: 30px;"></i>
                             </label>
+                            
                             <label class="payment-box">
                                 <input type="radio" name="payment_method" value="COD">
                                 <div class="pay-content">

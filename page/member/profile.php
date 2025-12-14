@@ -25,11 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
     }
 }
 
-// --- 3. FETCH DATA ---
+// --- 3. FETCH USER DATA ---
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
 $stmt->execute([$current_user_id]);
 $user = $stmt->fetch();
 
+// --- 4. FETCH ADDRESSES ---
 $stmt = $_db->prepare("
     SELECT a.* FROM customer_address ca
     JOIN address a ON ca.address_id = a.address_id
@@ -38,6 +39,7 @@ $stmt = $_db->prepare("
 $stmt->execute([$current_user_id]);
 $addresses = $stmt->fetchAll();
 
+// --- 5. FETCH ORDERS ---
 $stmt = $_db->prepare("
     SELECT o.order_id, o.date_time, o.total_amount, o.total_qty, d.status as delivery_status
     FROM `order` o
@@ -48,6 +50,17 @@ $stmt = $_db->prepare("
 ");
 $stmt->execute([$current_user_id]);
 $orders = $stmt->fetchAll();
+
+// --- 6. FETCH WISHLIST PRODUCTS ---
+$stmt = $_db->prepare("
+    SELECT p.product_id, p.name, p.price,
+    (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
+    FROM wishlist w
+    JOIN product p ON w.product_id = p.product_id
+    WHERE w.customer_id = ?
+");
+$stmt->execute([$current_user_id]);
+$wishlist_items = $stmt->fetchAll();
 
 $_title = 'My Profile | Apparel4U';
 include '../../layout/shop_header.php'; 
@@ -71,6 +84,7 @@ include '../../layout/shop_header.php';
             <nav class="profile-nav">
                 <a href="#info" onclick="scrollToSection('info')"><i class="fa-regular fa-user"></i> My Details</a>
                 <a href="#address" onclick="scrollToSection('address')"><i class="fa-solid fa-location-dot"></i> Address Book</a>
+                <a href="#wishlist" onclick="scrollToSection('wishlist')"><i class="fa-solid fa-heart"></i> My Wishlist</a>
                 <a href="#orders" onclick="scrollToSection('orders')"><i class="fa-solid fa-box-open"></i> Order History</a>
                 <a href="#" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
@@ -131,6 +145,63 @@ include '../../layout/shop_header.php';
                     </div>
                 <?php else: ?>
                     <p style="color:#999;">No addresses saved.</p>
+                <?php endif; ?>
+            </section>
+
+           <section id="wishlist" class="content-section">
+                <h2 class="section-title">My Wishlist</h2>
+
+                <?php if(!empty($wishlist_items)): ?>
+                    <div class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+                        
+                        <?php 
+                        $i = 0; 
+                        foreach ($wishlist_items as $p): 
+                            $i++;
+                            $img = $p->image ? $p->image : '../../image/testjeans.jpg'; 
+                            
+                            // Hide items > 3 by default
+                            $display_style = ($i > 3) ? 'display: none;' : '';
+                            $extra_class   = ($i > 3) ? 'extra-wishlist-item' : '';
+                        ?>
+                            <a href="product_detail.php?id=<?php echo $p->product_id; ?>" 
+                               class="product-card <?php echo $extra_class; ?>" 
+                               style="<?php echo $display_style; ?> transition: opacity 0.3s ease;">
+                               
+                               <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover; height: 250px;">
+                                    <button class="wishlist-btn active" 
+                                            onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)"
+                                            title="Remove from Wishlist">
+                                        <i class="fa-solid fa-heart" style="color: #dc3545;"></i>
+                                    </button>
+                                </div>
+                                <div class="card-info">
+                                    <div class="card-title" style="font-size:14px;"><?php echo $p->name; ?></div>
+                                    <div class="card-price" style="font-size:14px;">RM <?php echo number_format($p->price, 2); ?></div>
+                                </div>
+                            </a>
+
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php if (count($wishlist_items) > 3): ?>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button id="seeAllWishlistBtn" 
+                                    class="see-all-btn" 
+                                    onclick="toggleWishlistVisibility(this)" 
+                                    data-expanded="false" 
+                                    style="cursor: pointer;">
+                                See All Wishlist
+                            </button>
+                        </div>
+                    <?php endif; ?>
+
+                <?php else: ?>
+                    <div style="text-align:center; padding:40px; color:#999;">
+                        <i class="fa-regular fa-heart" style="font-size:40px; margin-bottom:15px; color:#ddd;"></i>
+                        <p>Your wishlist is empty.</p>
+                        <a href="dashboard.php" style="color:#5e3f44; font-weight:bold; font-size:13px;">Explore Products</a>
+                    </div>
                 <?php endif; ?>
             </section>
 
