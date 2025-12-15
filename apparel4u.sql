@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 14, 2025 at 08:51 AM
+-- Generation Time: Dec 14, 2025 at 03:49 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -325,6 +325,25 @@ CREATE TABLE `e_invoice` (
   `payment_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `e_invoice`
+--
+
+INSERT INTO `e_invoice` (`invoice_id`, `balance`, `invoice_url`, `payment_id`) VALUES
+('INV-001', 96.48, '/Apparel4U/file/invoice/INV-001.pdf', 'PAY-001'),
+('INV-002', 65.00, '/Apparel4U/file/invoice/INV-002.pdf', 'PAY-002'),
+('INV-003', 93.00, '/Apparel4U/file/invoice/INV-003.pdf', 'PAY-003'),
+('INV-004', 15.00, '/Apparel4U/file/invoice/INV-004.pdf', 'PAY-004'),
+('INV-005', 40.00, '/Apparel4U/file/invoice/INV-005.pdf', 'PAY-005'),
+('INV-006', 56.00, '/Apparel4U/file/invoice/INV-006.pdf', 'PAY-006'),
+('INV-007', 32.00, '/Apparel4U/file/invoice/INV-007.pdf', 'PAY-007'),
+('INV-008', 85.00, '/Apparel4U/file/invoice/INV-008.pdf', 'PAY-008'),
+('INV-009', 45.00, '/Apparel4U/file/invoice/INV-009.pdf', 'PAY-009'),
+('INV-010', 52.00, '/Apparel4U/file/invoice/INV-010.pdf', 'PAY-010'),
+('INV-011', 75.00, '/Apparel4U/file/invoice/INV-011.pdf', 'PAY-011'),
+('INV-012', 44.00, '/Apparel4U/file/invoice/INV-012.pdf', 'PAY-012'),
+('INV-013', 35.00, '/Apparel4U/file/invoice/INV-013.pdf', 'PAY-013');
+
 -- --------------------------------------------------------
 
 --
@@ -504,6 +523,25 @@ CREATE TABLE `payment` (
   `status` enum('Successful','Unsuccessful') NOT NULL,
   `order_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `payment`
+--
+
+INSERT INTO `payment` (`payment_id`, `method`, `status`, `order_id`) VALUES
+('PAY-001', 'Credit Card', 'Successful', 'ORD-001'),
+('PAY-002', 'TNG E-Wallet', 'Successful', 'ORD-002'),
+('PAY-003', 'FPX', 'Successful', 'ORD-003'),
+('PAY-004', 'Credit Card', 'Successful', 'ORD-004'),
+('PAY-005', 'TNG E-Wallet', 'Successful', 'ORD-005'),
+('PAY-006', 'Credit Card', 'Successful', 'ORD-006'),
+('PAY-007', 'FPX', 'Successful', 'ORD-007'),
+('PAY-008', 'TNG E-Wallet', 'Successful', 'ORD-008'),
+('PAY-009', 'Credit Card', 'Successful', 'ORD-009'),
+('PAY-010', 'FPX', 'Successful', 'ORD-010'),
+('PAY-011', 'TNG E-Wallet', 'Successful', 'ORD-011'),
+('PAY-012', 'Credit Card', 'Successful', 'ORD-012'),
+('PAY-013', 'FPX', 'Unsuccessful', 'ORD-013');
 
 -- --------------------------------------------------------
 
