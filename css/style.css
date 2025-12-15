@@ -665,15 +665,15 @@ select {
     }
 }
 
-/* =========================================
-   9. FRONTEND / SHOPPING CART STYLES (REFINED V2)
-   ========================================= */
+/* ====================================
+   9. FRONTEND / SHOPPING CART STYLES
+   ==================================== */
 
 body.shop-layout {
     display: block;
     margin: 0;
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Cleaner sans-serif for body */
-    background: #ffffff; /* White background is more premium */
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+    background: #ffffff; 
     color: #333;
     line-height: 1.6;
 }
@@ -682,11 +682,10 @@ body.shop-layout {
 .shop-layout h1, .shop-layout h2, .shop-layout h3, 
 .shop-layout h4, .hero-title, .section-title, 
 .logo a, .card-title {
-    font-family: 'Playfair Display', serif; /* Elegant serif for headings */
+    font-family: 'Playfair Display', serif;
 }
 
 /* --- Layout Helper (The Fix for Alignment) --- */
-/* This ensures Header, Grid, and Footer content all line up perfectly */
 .header-inner, 
 .shop-container, 
 .footer-inner {
@@ -780,6 +779,14 @@ body.shop-layout {
 .shop-header .logo {
     border-bottom: none !important;
     padding: 0;
+    
+    /* ADD THESE LINES TO RESET ADMIN STYLES */
+    background-color: transparent !important; 
+    width: auto !important;                   
+    height: auto !important;                  
+    border-radius: 0 !important;             
+    margin: 0 !important;                     
+    display: block !important;                
 }
 
 .main-nav ul {

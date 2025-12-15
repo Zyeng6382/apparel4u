@@ -56,19 +56,39 @@ foreach ($img_rows as $row) $images[] = $row->image_url;
 if (empty($images)) $images[] = '../../image/testjeans.jpg';
 
 // 6. FETCH WISHLIST (FIX: This was missing!)
-$customer_id = 'CUS-025'; // Mock User
-$wishlist_arr = [];       // Initialize empty to prevent error
+$customer_id = 'CUS-025'; 
+$wishlist_arr = [];      
 try {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
     $stmt->execute([$customer_id]);
     $wishlist_arr = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
-    // If table doesn't exist yet, ignore
+}
+
+// 7. FETCH VARIANT STOCK DATA (NEW LOGIC)
+$stmt = $_db->prepare("
+    SELECT c.color_name, pv.size, pv.product_qty 
+    FROM product_variant pv
+    JOIN product_color c ON pv.color_id = c.color_id
+    WHERE pv.product_id = ?
+");
+$stmt->execute([$product_id]);
+$variants = $stmt->fetchAll();
+
+$stock_data = [];
+foreach ($variants as $v) {
+    $key = $v->color_name . '_' . $v->size;
+    $stock_data[$key] = $v->product_qty;
 }
 
 $_title = $product->name . ' | Apparel4U';
 include '../../layout/shop_header.php';
 ?>
+
+<script>
+    var stockData = <?php echo json_encode($stock_data); ?>;
+    console.log("Loaded Stock Data:", stockData);
+</script>
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
 
@@ -174,13 +194,16 @@ include '../../layout/shop_header.php';
 
                     <div class="pd-option-row">
                         <span class="option-label">Quantity</span>
-                        <div class="qty-wrapper">
-                            <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
-                            <input type="text" name="quantity" value="1" id="qtyInput" readonly>
-                            <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="qty-wrapper">
+                                <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
+                                <input type="text" name="quantity" value="1" id="qtyInput" readonly data-max="99">
+                                <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
+                            </div>
+                            <span id="stockDisplay" style="font-size: 12px; color: #888; font-weight: 500;"></span>
                         </div>
                     </div>
-
+                    
                     <div class="pd-actions">
                         <button type="submit" class="btn-cart">
                             <i class="fa-solid fa-cart-plus"></i> Add To Cart

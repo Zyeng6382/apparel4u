@@ -1,8 +1,21 @@
 <?php
 // page/member/category.php
-include '../../_base.php'; // <--- FIXED PATH
+include '../../_base.php'; 
 
-// 1. DETECT FILTER TYPE
+// 1. GLOBAL SETUP (User & Wishlist)
+// A. Identify User
+$current_user = $_SESSION['user'] ?? null;
+$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025'; 
+
+// B. Fetch Wishlist 
+$wishlist_arr = [];
+if ($current_user_id) {
+    $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
+    $stmt->execute([$current_user_id]);
+    $wishlist_arr = $stmt->fetchAll(PDO::FETCH_COLUMN);
+}
+
+// 2. DETECT FILTER TYPE
 $filter_col = '';
 $filter_val = '';
 $display_title = 'Products';
@@ -24,7 +37,7 @@ if (isset($_GET['audience'])) {
 $_title = "$display_title | Apparel4U";
 include '../../layout/shop_header.php'; 
 
-// 2. FETCH FROM DB
+// 3. FETCH FROM DB
 $display_products = [];
 $sql = "SELECT p.product_id, p.name, p.price, 
        (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
@@ -52,9 +65,27 @@ $display_products = $stmt->fetchAll();
         <?php if (!empty($display_products)): ?>
             <div class="product-grid">
                 <?php foreach ($display_products as $p): ?>
+                    
+                    <?php 
+                        $img = $p->image ? $p->image : '../../image/testjeans.jpg'; 
+                        
+                        // Heart Logic
+                        $is_fav = in_array($p->product_id, $wishlist_arr);
+                        $active_class = $is_fav ? 'active' : '';
+                        $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
+                        $icon_color   = $is_fav ? '#dc3545' : '#ccc';
+                    ?>
+
                     <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
-                        <?php $img = $p->image ? $p->image : '../../image/testjeans.jpg'; ?>
-                        <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;"></div>
+                        
+                        <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
+                            <?php if($current_user_id): ?>
+                            <button class="wishlist-btn <?php echo $active_class; ?>" 
+                                    onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
+                                <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                            </button>
+                            <?php endif; ?>
+                        </div>
                         
                         <div class="card-info">
                             <div class="card-title"><?php echo $p->name; ?></div>

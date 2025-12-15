@@ -173,6 +173,80 @@ document.addEventListener("DOMContentLoaded", function () {
     // Run initial calculation
     updateTotal();
 
+    // --- NEW: STOCK CHECKER LOGIC ---
+    const stockDisplay = document.getElementById('stockDisplay');
+    const qtyInput = document.getElementById('qtyInput');
+    const colorInputs = document.querySelectorAll('input[name="color"]');
+    const sizeInputs = document.querySelectorAll('input[name="size"]');
+    const addToCartBtn = document.querySelector('.btn-cart');
+
+    function checkStock() {
+        const selectedColor = document.querySelector('input[name="color"]:checked');
+        const selectedSize = document.querySelector('input[name="size"]:checked');
+
+        if (selectedColor && selectedSize) {
+            // Create Key (e.g. "Red_M")
+            const key = selectedColor.value + '_' + selectedSize.value;
+            
+            if (typeof stockData !== 'undefined' && stockData[key] !== undefined) {
+                const limit = parseInt(stockData[key]);
+                
+                // Update Text
+                if (limit > 0) {
+                    stockDisplay.innerText = limit + " pieces available";
+                    stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888"; // Orange if low
+                    
+                    // Enable Buttons
+                    if(addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
+                    if(buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
+                    
+                    // Set Max Limit on Input
+                    if(qtyInput) {
+                        qtyInput.setAttribute('data-max', limit);
+                        if (parseInt(qtyInput.value) > limit) qtyInput.value = limit;
+                    }
+                } else {
+                    // OUT OF STOCK
+                    stockDisplay.innerText = "Out of Stock";
+                    stockDisplay.style.color = "#dc3545";
+                    
+                    // Disable Buttons
+                    if(addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
+                    if(buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
+                    
+                    if(qtyInput) qtyInput.value = 0;
+                }
+            }
+        } else {
+            if(stockDisplay) stockDisplay.innerText = "";
+        }
+    }
+
+    // Attach Listeners
+    if (colorInputs.length > 0) colorInputs.forEach(input => input.addEventListener('change', checkStock));
+    if (sizeInputs.length > 0) sizeInputs.forEach(input => input.addEventListener('change', checkStock));
+
+    // OVERRIDE: Update Qty Logic to Check Limit
+    window.updateDetailQty = function(change) {
+        const input = document.getElementById('qtyInput');
+        if (input) {
+            let val = parseInt(input.value) || 1;
+            const max = parseInt(input.getAttribute('data-max')) || 999;
+            
+            // Allow going to 0 only if max is 0 (OOS)
+            if (max === 0) return;
+
+            val += change;
+            if (val < 1) val = 1;
+            
+            if (val > max) {
+                val = max;
+                alert("Sorry, only " + max + " units available.");
+            }
+            input.value = val;
+        }
+    };
+
     // Voucher Button
     const applyBtn = document.getElementById('apply-btn');
     if (applyBtn) {
