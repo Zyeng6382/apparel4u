@@ -15,7 +15,6 @@ include '../../layout/_head.php';
                 <label>Audience</label>
                 <select id="filterAudience">
                     <option value="">All</option>
-                    <option value="Unisex">Unisex</option>
                     <option value="Women">Women</option>
                     <option value="Men">Men</option>
                     <option value="Kids">Kids</option>

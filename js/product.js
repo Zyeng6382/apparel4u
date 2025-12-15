@@ -122,7 +122,6 @@ $(document).ready(function () {
       $("#totalItems").text(filteredProducts.length);
     }
 
-    // --- C. Render Stock Alerts (Collapsible Content) ---
     function renderStockAlerts() {
       const alertContent = $(".collapsible-container .content");
       const alertButton = $(".collapsible");
@@ -135,28 +134,37 @@ $(document).ready(function () {
       if (lowStockItems.length > 0) {
         alertButton.html(`⚠️ Stock Alerts <b>(${lowStockItems.length})</b>`);
         alertButton.removeClass("safe-state").addClass("alert-state");
-        let html =
-          '<div class="alert-list" style="display:flex; flex-direction:column;">';
+
+        // Start List Container
+        let html = '<div class="alert-list">';
+
         lowStockItems.forEach((p) => {
           html += `
-            <div class="alert-item" style="display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid #ddd; background: white;">
-                <div class="info">
-                    <div style="font-weight:bold; font-size:14px;">${p.name} <span style="color:#888; font-weight:normal;">(${p.sku})</span></div>
-                    <div style="font-size:12px; color:#666;">${p.category} • ${p.size} • ${p.color}</div>
+            <div class="alert-item">
+                <div class="alert-info">
+                    <div class="alert-info-title">
+                        ${p.name} <span class="alert-sku">(${p.sku})</span>
+                    </div>
+                    <div class="alert-sub-text">
+                        ${p.category} • ${p.size} • ${p.color}
+                    </div>
                 </div>
-                <div class="actions" style="display:flex; align-items:center; gap:10px;">
+                
+                <div class="alert-actions">
                     <span class="refill-status">Only ${p.quantity} Left</span>
                     <button class="btn-small edit-btn" data-sku="${p.sku}">Refill</button>
                 </div>
             </div>`;
         });
-        html += "</div>";
+
+        html += "</div>"; // End List Container
         alertContent.html(html);
       } else {
         alertButton.html(`Stock Alerts (0)`);
         alertButton.removeClass("alert-state").addClass("safe-state");
+
         alertContent.html(
-          '<div class="empty-alert-msg">All items are well stocked.</div>'
+          '<div class="empty-alert-msg">All items are stocked.</div>'
         );
       }
     }
@@ -166,7 +174,6 @@ $(document).ready(function () {
     renderStockAlerts();
 
     // --- E. Event Listeners ---
-
     // Filter Change
     $("#filterAudience, #filterCategory, #filterSize, #filterColor").on(
       "change",
@@ -188,7 +195,7 @@ $(document).ready(function () {
           products.splice(actualIndex, 1);
           saveData();
           renderTable();
-          renderStockAlerts(); // Update alerts too
+          renderStockAlerts();
         }
       }
     });
