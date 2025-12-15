@@ -63,7 +63,6 @@ include '../../layout/_head.php';
                 <div class="form-group">
                     <label>Audience</label>
                     <select id="newAudience">
-                        <option value="Unisex">Unisex</option>
                         <option value="Women">Women</option>
                         <option value="Men">Men</option>
                         <option value="Kids">Kids</option>
