@@ -153,7 +153,7 @@ include '../../layout/shop_header.php';
                     <?php echo nl2br($product->description); ?>
                 </div>
 
-                <form action="cart_action.php" method="POST" id="addToCartForm">
+                <form action="../cart/cart_action.php" method="POST" id="addToCartForm">
                     <input type="hidden" name="product_id" value="<?php echo $product->product_id; ?>">
                     <input type="hidden" name="action" value="add">
                     <input type="hidden" name="name" value="<?php echo $product->name; ?>">

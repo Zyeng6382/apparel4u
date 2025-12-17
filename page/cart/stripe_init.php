@@ -1,12 +1,12 @@
 <?php
-// page/member/stripe_init.php
+
 include '../../_base.php'; 
 
 // 1. LOAD STRIPE LIBRARY
-// require_once '../../vendor/autoload.php';  <-- Comment this if no Composer
-require_once '../../stripe-php/init.php'; // <-- Uncomment this and fix the path/
+// require_once '../../vendor/autoload.php';  
+require_once '../../library/stripe-php/init.php'; 
 
-// 2. SET API KEY (REPLACE THIS WITH YOUR TEST SECRET KEY 'sk_test_...')
+// 2. SET API KEY
 \Stripe\Stripe::setApiKey('STRIPE_SECRET_REMOVED');
 
 // 3. GET DATA
@@ -24,7 +24,7 @@ foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
         $item = $_SESSION['cart'][$key];
         
-        // Convert to Cents (Stripe uses smallest currency unit)
+        // Convert to Cents
         $unit_amount = (int)($item['price'] * 100); 
         
         $line_items[] = [
@@ -41,7 +41,7 @@ foreach ($keys_arr as $key) {
     }
 }
 
-// 5. ADD SHIPPING FEE (RM 10)
+// 5. ADD SHIPPING FEE
 $line_items[] = [
     'price_data' => [
         'currency' => 'myr',
@@ -51,13 +51,8 @@ $line_items[] = [
     'quantity' => 1,
 ];
 
-// 6. HANDLE DISCOUNT (AS COUPON OR NEGATIVE LINE ITEM)
-// Simplified: We verify total matches. 
-// For advanced Stripe, create Coupons via API. 
-// For this assignment, we trust the checkout calculation logic.
-
-// 7. CREATE CHECKOUT SESSION
-$domain = "http://localhost/Apparel4U/page/member"; // ADJUST THIS TO YOUR FOLDER PATH
+// 6. CREATE CHECKOUT SESSION
+$domain = "http://localhost/Apparel4U/page/cart"; 
 
 try {
     $checkout_session = \Stripe\Checkout\Session::create([

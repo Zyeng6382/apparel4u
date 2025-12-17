@@ -17,12 +17,12 @@
         <div class="header-inner">
 
             <div class="logo">
-                <a href="dashboard.php">Apparel4U</a>
+                <a href="../cart/dashboard.php">Apparel4U</a>
             </div>
 
             <nav class="main-nav">
                 <ul>
-                    <li><a href="dashboard.php">Home</a></li>
+                    <li><a href="../cart/dashboard.php">Home</a></li>
 
                     <li><a href="category.php?audience=Female">Female</a></li>
                     <li><a href="category.php?audience=Male">Male</a></li>
@@ -49,11 +49,11 @@
                 </div>
             </div>
 
-            <a href="profile.php" class="icon-btn">
+            <a href="../member/profile.php" class="icon-btn">
                 <i class="fa-regular fa-user"></i>
             </a>
 
-            <a href="cart.php" class="icon-btn cart-icon">
+            <a href="../cart/cart.php" class="icon-btn cart-icon">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <?php
                 $total_qty = 0;

@@ -6,7 +6,6 @@ header('Content-Type: application/json');
 
 // --- 1. FUNCTION: Detect Dominant Color ---
 function getDominantColor($filepath) {
-    // Get image size and type
     $info = getimagesize($filepath);
     if (!$info) return "";
     
@@ -77,9 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['image'])) {
     $keyword = trim($keyword);
 
     // B. "Junk Name" Detection
-    // If name contains 'Screenshot', 'IMG', 'DSC', ignore the name entirely
     if (preg_match('/(Screenshot|IMG|DSC|image|untitled)/i', $keyword) || strlen($keyword) < 3) {
-        $keyword = ""; // Clear bad keywords
+        $keyword = "";
     }
 
     // C. Detect Color
@@ -93,17 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['image'])) {
     }
 
     // D. Formulate Final Search Query
-    // Logic: If we have a filename, use it (e.g. "Floral Dress"). 
-    // If filename was junk, use the Color + "Apparel" (e.g. "Blue Apparel")
-    
     $finalSearch = "";
 
     if (!empty($keyword)) {
-        // Good filename: Use it (e.g. "Summer Dress")
         $finalSearch = $keyword;
     } else {
-        // Bad filename: Use Color (e.g. "Blue")
-        // If color is empty too, fallback to "Shirt"
         $finalSearch = !empty($detectedColor) ? $detectedColor : "Shirt";
     }
 
