@@ -14,7 +14,6 @@ if (isset($_GET['mode'])) {
 
     // A. Quantity / Delete
     if (isset($_GET['update_id']) && ($mode == 'plus' || $mode == 'minus' || $mode == 'delete')) {
-        // ★★★ 加上 urldecode，确保能读懂 JS 传过来的加密 Key ★★★
         $key = urldecode($_GET['update_id']);
 
         if (isset($_SESSION['cart'][$key])) {
@@ -31,7 +30,6 @@ if (isset($_GET['mode'])) {
 
     // B. Variant Update
     if ($mode == 'update_variant' && isset($_GET['key'])) {
-        // Decode the parameters sent by JS
         $old_key   = urldecode($_GET['key']);
         $new_color = urldecode($_GET['new_color']);
         $new_size  = urldecode($_GET['new_size']);
@@ -40,13 +38,10 @@ if (isset($_GET['mode'])) {
             $item = $_SESSION['cart'][$old_key];
             $prod_id = $item['product_id'];
 
-            // Create new key
             $new_key = $prod_id . '_' . $new_color . '_' . $new_size;
 
-            // Remove old item
             unset($_SESSION['cart'][$old_key]);
 
-            // Add or Merge new item
             if (isset($_SESSION['cart'][$new_key])) {
                 $_SESSION['cart'][$new_key]['qty'] += $item['qty'];
             } else {
@@ -71,7 +66,7 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// 3. FETCH CART & CHECK REAL-TIME STOCK
+// FETCH CART & CHECK REAL-TIME STOCK
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
 $oos_list = [];
@@ -81,7 +76,6 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size = $item['size'];
 
-    // Get Color ID
     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
     $stmt->execute([$color]);
     $c_row = $stmt->fetch();
@@ -127,7 +121,17 @@ if ($sort_col && !empty($final_cart_display)) {
             $valA = $a['price'];
             $valB = $b['price'];
         }
-        return ($sort_dir == 'asc') ? ($valA < $valB ? -1 : 1) : ($valA > $valB ? -1 : 1);
+
+        if ($valA == $valB) {
+            return 0; // Don't move items if they are equal
+        }
+
+        // 3. Handle Sort Direction
+        if ($sort_dir == 'asc') {
+            return ($valA < $valB) ? -1 : 1;
+        } else {
+            return ($valA > $valB) ? -1 : 1;
+        }
     });
 }
 
@@ -149,6 +153,14 @@ include '../../layout/_shop-header.php';
         </div>
         <h2 style="margin-bottom: 20px; font-size: 24px; font-family: 'Playfair Display', serif;">Shopping Cart</h2>
 
+        <?php if ($sort_col): ?>
+            <div style="margin-bottom: 10px;">
+                <a href="cart.php" style="color: red; font-size: 0.9rem;">
+                    <i class="fa-solid fa-times"></i> Clear Sorting
+                </a>
+            </div>
+        <?php endif; ?>
+
         <form action="checkout.php" method="POST" id="cartForm">
             <div class="cart-layout">
                 <div class="cart-items-section">
@@ -158,19 +170,28 @@ include '../../layout/_shop-header.php';
                             <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this)">
                             <span>Product</span>
                         </div>
+                        
                         <div class="col-price header-sortable">
                             Unit Price
                             <div class="sort-controls">
-                                <a href="cart.php?sort=price&dir=asc" class="sort-btn <?php echo is_active_sort('price', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
-                                <a href="cart.php?sort=price&dir=desc" class="sort-btn <?php echo is_active_sort('price', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                                <a href="javascript:void(0)" onclick="sortCart('price', 'asc')" class="sort-btn <?php echo is_active_sort('price', 'asc'); ?>">
+                                    <i class="fa-solid fa-caret-up"></i>
+                                </a>
+                                <a href="javascript:void(0)" onclick="sortCart('price', 'desc')" class="sort-btn <?php echo is_active_sort('price', 'desc'); ?>">
+                                    <i class="fa-solid fa-caret-down"></i>
+                                </a>
                             </div>
                         </div>
 
                         <div class="col-qty header-sortable">
                             Quantity
                             <div class="sort-controls">
-                                <a href="cart.php?sort=qty&dir=asc" class="sort-btn <?php echo is_active_sort('qty', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
-                                <a href="cart.php?sort=qty&dir=desc" class="sort-btn <?php echo is_active_sort('qty', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                                <a href="javascript:void(0)" onclick="sortCart('qty', 'asc')" class="sort-btn <?php echo is_active_sort('qty', 'asc'); ?>">
+                                    <i class="fa-solid fa-caret-up"></i>
+                                </a>
+                                <a href="javascript:void(0)" onclick="sortCart('qty', 'desc')" class="sort-btn <?php echo is_active_sort('qty', 'desc'); ?>">
+                                    <i class="fa-solid fa-caret-down"></i>
+                                </a>
                             </div>
                         </div>
 
@@ -190,13 +211,11 @@ include '../../layout/_shop-header.php';
                             $is_oos = ($row['real_stock'] <= 0);
                             $is_checked = (!$is_oos && ($first_load || in_array($key, $selected_keys_arr))) ? 'checked' : '';
 
-                            // --- FETCH VARIANTS FROM DB ---
+                            // --- Update Variants ---
                             $pid = $row['product_id'];
 
-                            // 1. Generate a Safe ID (MD5) to prevent issues with spaces in $key
                             $safe_dom_id = md5($key);
 
-                            // 2. Fetch Colors
                             $color_sql = "SELECT DISTINCT pc.color_name FROM product_variant pv
                                           JOIN product_color pc ON pv.color_id = pc.color_id
                                           WHERE pv.product_id = ? ORDER BY pc.color_name ASC";
@@ -204,7 +223,6 @@ include '../../layout/_shop-header.php';
                             $stmt->execute([$pid]);
                             $db_colors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                            // 3. Fetch Sizes
                             $size_sql = "SELECT DISTINCT size FROM product_variant 
                                          WHERE product_id = ? 
                                          ORDER BY FIELD(size, 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')";

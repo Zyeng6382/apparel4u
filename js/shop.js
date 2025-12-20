@@ -1,6 +1,5 @@
-
 // ============================================
-// 1. GLOBAL FUNCTIONS (Called by HTML)
+//  GLOBAL FUNCTIONS (Called by HTML)
 // ============================================
 function reloadWithState(params) {
     const urlParams = new URLSearchParams(window.location.search);
@@ -29,17 +28,6 @@ function getSortParams() {
     return `&sort=${sort}&dir=${dir}`;
 }
 
-// // Variant Update
-// function updateVariant(oldKey, newColor, newSize) {
-//     reloadWithState({
-//         mode: 'update_variant',
-//         key: oldKey,
-//         new_color: newColor,
-//         new_size: newSize
-//     });
-// }
-
-
 function changeQty(prodId, mode, currentQty = 999) {
     if (mode === 'minus' && currentQty <= 1) {
         if (!confirm("Are you sure you want to remove this item from your cart?")) {
@@ -53,45 +41,24 @@ function changeQty(prodId, mode, currentQty = 999) {
     });
 }
 
-// 这一步是为了解决函数名不匹配，并增加抓取 Value 的逻辑
+// Update Size & Color Variants
 function updateCartVariant(oldKey, uniqueId) {
-    // 1. 根据传入的 uniqueId 找到对应的 dropdown
     var colorSelect = document.getElementById('color-' + uniqueId);
     var sizeSelect = document.getElementById('size-' + uniqueId);
 
-    // 2. 获取用户当前选中的值
     var newColor = colorSelect.value;
     var newSize = sizeSelect.value;
 
-    // 3. 构建 URL 参数 (这里替代了 reloadWithState，因为我不确定你那个函数内部逻辑是否完整)
-    // 我们直接用原生 JS 操作 URL，最稳妥
     var currentUrl = new URL(window.location.href);
 
-    // 设置 PHP 需要的参数
     currentUrl.searchParams.set('mode', 'update_variant');
     currentUrl.searchParams.set('key', oldKey);
     currentUrl.searchParams.set('new_color', newColor);
     currentUrl.searchParams.set('new_size', newSize);
 
-    // 4. 刷新页面
+    //Refresh
     window.location.href = currentUrl.toString();
 }
-
-// // 你的 Quantity 逻辑似乎没贴出来，但我顺便给你补一个通用的，防止数量更新也有问题
-// function changeQty(key, action, currentQty) {
-//     // 简单的跳转刷新，假设你后端处理 update_qty 逻辑
-//     // 如果你已经有能用的 changeQty，可以忽略这个
-//     var newQty = parseInt(currentQty);
-//     if (action === 'plus') newQty++;
-//     if (action === 'minus' && newQty > 1) newQty--;
-
-//     var currentUrl = new URL(window.location.href);
-//     currentUrl.searchParams.set('mode', 'update_qty'); // 确保后端有这个 mode
-//     currentUrl.searchParams.set('key', key);
-//     currentUrl.searchParams.set('qty', newQty);
-
-//     window.location.href = currentUrl.toString();
-// }
 
 // Delete Item in cart
 function deleteItem(prodId) {
@@ -103,7 +70,7 @@ function deleteItem(prodId) {
     }
 }
 
-// TOGGLE SELECT ALL
+// Toggle Select All
 function toggleSelectAll(masterCheckbox) {
     const items = document.querySelectorAll('.item-checkbox');
 
@@ -114,8 +81,9 @@ function toggleSelectAll(masterCheckbox) {
     updateTotal();
 }
 
+// Cart Sorting
 function sortCart(col, dir) {
-    const checkedBoxes = document.querySelectorAll('.item-select:checked');
+    const checkedBoxes = document.querySelectorAll('.item-select:checked'); // Ensure your checkboxes have class 'item-select'
     let selectedIds = [];
     checkedBoxes.forEach(box => selectedIds.push(box.value));
     const selectedStr = selectedIds.join(',');
@@ -123,6 +91,7 @@ function sortCart(col, dir) {
     window.location.href = `cart.php?sort=${col}&dir=${dir}&selected=${selectedStr}`;
 }
 
+//Update Product Quantity
 function updateDetailQty(change) {
     const input = document.getElementById('qtyInput');
     if (input) {
@@ -133,19 +102,16 @@ function updateDetailQty(change) {
     }
 }
 
-
-// UPDATE TOTAL
+// Update Total
 function updateTotal() {
     const subtotalEl = document.getElementById('display-subtotal');
     if (!subtotalEl) return;
 
     let subtotal = 0;
 
-    // CHANGE THIS SELECTOR: Use '.item-checkbox' to only find products
     const checkboxes = document.querySelectorAll('.item-checkbox:checked');
 
     checkboxes.forEach(box => {
-        // Safety check: ensure it has a price attribute
         if (box.dataset.price) {
             let val = parseFloat(box.dataset.price);
             if (!isNaN(val)) {
@@ -156,7 +122,7 @@ function updateTotal() {
 
     let shipping = subtotal > 0 ? 10.00 : 0;
 
-    // --- VOUCHER LOGIC ---
+    // --- Apply Voucher ---
     let discount = 0;
     const savedCode = localStorage.getItem('activeVoucherCode');
 
@@ -182,7 +148,7 @@ function updateTotal() {
     let grandTotal = subtotal + shipping - discount;
     if (grandTotal < 0) grandTotal = 0;
 
-    // Update Text (Force 2 decimal places to avoid format errors)
+    // Update Text
     document.getElementById('display-shipping').innerText = 'RM ' + shipping.toFixed(2);
     document.getElementById('display-total').innerText = 'RM ' + grandTotal.toFixed(2);
     subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
@@ -208,14 +174,13 @@ function updateTotal() {
 }
 
 // ============================================
-// 2. DOM EVENT LISTENERS
+//  DOM EVENT LISTENERS
 // ============================================
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Run initial calculation
     updateTotal();
 
-    // --- NEW: STOCK CHECKER LOGIC ---
+    // Check Stock
     const stockDisplay = document.getElementById('stockDisplay');
     const qtyInput = document.getElementById('qtyInput');
     const colorInputs = document.querySelectorAll('input[name="color"]');
@@ -227,18 +192,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const selectedSize = document.querySelector('input[name="size"]:checked');
 
         if (selectedColor && selectedSize) {
-            // Create Key (e.g. "Red_M")
             const key = selectedColor.value + '_' + selectedSize.value;
 
             if (typeof stockData !== 'undefined' && stockData[key] !== undefined) {
                 const limit = parseInt(stockData[key]);
 
-                // Update Text
                 if (limit > 0) {
                     stockDisplay.innerText = limit + " pieces available";
                     stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888"; // Orange if low
 
-                    // Enable Buttons
                     if (addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
                     if (buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
 
@@ -264,18 +226,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Attach Listeners
     if (colorInputs.length > 0) colorInputs.forEach(input => input.addEventListener('change', checkStock));
     if (sizeInputs.length > 0) sizeInputs.forEach(input => input.addEventListener('change', checkStock));
 
-    // OVERRIDE: Update Qty Logic to Check Limit
+    // Update Qty Logic to Check Limit
     window.updateDetailQty = function (change) {
         const input = document.getElementById('qtyInput');
         if (input) {
             let val = parseInt(input.value) || 1;
             const max = parseInt(input.getAttribute('data-max')) || 999;
 
-            // Allow going to 0 only if max is 0 (OOS)
             if (max === 0) return;
 
             val += change;
@@ -329,7 +289,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // GALLERY SWAP
+    // Gallery Swap
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
     if (mainImg && thumbnails.length > 0) {
@@ -376,7 +336,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 actionInput.value = 'buy_now';
             }
 
-            // 3. Submit Form
             addToCartForm.submit();
         });
     }
@@ -385,7 +344,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('status') === 'success') {
         alert("Added to cart successfully!");
-        // Optional: Clean URL
         const newUrl = window.location.pathname + "?id=" + urlParams.get('id');
         window.history.replaceState({}, document.title, newUrl);
     }
@@ -416,7 +374,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ============================================
-    // H. PDF RECEIPT GENERATION
+    //  PDF RECEIPT GENERATION
     // ============================================
     // const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
@@ -446,7 +404,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ============================================
-    // J. CHECKOUT ADDRESS & INFO SELECTION
+    //  CHECKOUT ADDRESS & INFO SELECTION
     // ============================================
 
     function updateAddressField() {
@@ -493,7 +451,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Attach Listeners
     const addrRadios = document.querySelectorAll('.addr-radio');
     if (addrRadios.length > 0) {
         addrRadios.forEach(radio => {
@@ -505,7 +462,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ============================================
-// 3. PROFILE PAGE LOGIC
+//  PROFILE PAGE LOGIC
 // ============================================
 function scrollToSection(id) {
     const element = document.getElementById(id);
@@ -520,7 +477,7 @@ function scrollToSection(id) {
 window.scrollToSection = scrollToSection;
 
 // ============================================
-// 4. VISUAL SEARCH LOGIC (NEW)
+//  VISUAL SEARCH LOGIC (NEW)
 // ============================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -597,45 +554,59 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 4. Handle Upload & "Scan"
     function handleImageUpload(file) {
+        showScanningState();
 
-        setTimeout(() => {
-            // 1. Check if the path is actually correct. Relative paths like ../../ are often the cause of 404s.
-            // Try using an absolute path temporarily to test, e.g., '/page/member/search_image_handler.php'
-            fetch('../../page/member/search_image_handler.php', {
-                method: 'POST',
-                body: formData
+        const formData = new FormData();
+        formData.append('visual_file', file);
+
+        fetch('../../page/cart/search_image_handler.php', { // Make sure this path is correct relative to your JS file!
+            method: 'POST',
+            body: formData
+        })
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error(`Server Error: ${response.status}`);
+                }
+
+                const text = await response.text();
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error("Server returned non-JSON:", text);
+                    throw new Error("Invalid server response");
+                }
             })
-                .then(async response => {
-                    // 2. Check if the server actually responded with OK (200)
-                    if (!response.ok) {
-                        throw new Error(`Server Error: ${response.status} ${response.statusText}`);
+            .then(data => {
+                if (data.status === 'success') {
+                    if (!data.ids || data.ids.trim() === "") {
+                        alert("No similar products found. Try a different image!");
+                        resetModal(); 
+                    } else {
+                        setTimeout(() => {
+                            window.location.href = '/Apparel4U/page/cart/dashboard.php?img_search=' + encodeURIComponent(data.ids);
+                        }, 800);
                     }
 
-                    // 3. get the text first to check if it's valid JSON
-                    const text = await response.text();
-                    try {
-                        return JSON.parse(text);
-                    } catch (e) {
-                        console.error("Server returned non-JSON response:", text);
-                        throw new Error("Invalid JSON response from server");
-                    }
-                })
-                .then(data => {
-                    if (data.status === 'success') {
-                        // CHANGED: We now expect 'ids' (e.g., "10,15,20") instead of 'keyword'
-                        // This matches your PHP condition: if (isset($_GET['img_search'])...)
-                        window.location.href = 'dashboard.php?img_search=' + encodeURIComponent(data.ids);
-                    } else {
-                        alert("Search failed: " + (data.message || "Unknown error"));
-                        resetModal();
-                    }
-                })
-                .catch(error => {
-                    console.error('Fetch error:', error);
-                    alert("An error occurred: " + error.message);
+                } else {
+                    alert("Search failed: " + (data.message || "Unknown error"));
                     resetModal();
-                });
-        }, 1500);
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                alert("An error occurred. Check console for details.");
+                resetModal();
+            });
+    }
+
+    // --- NEW HELPER FUNCTION ---
+    function showScanningState() {
+        const initialContent = document.getElementById("vsInitialContent");
+        const scanAnim = document.getElementById("vsScanning");
+
+        if (initialContent) initialContent.style.display = 'none';
+
+        if (scanAnim) scanAnim.style.display = 'block';
     }
 });
 
@@ -694,8 +665,8 @@ window.toggleWishlist = function (e, productId, btnElement, handlerPath) {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
-    .catch(error => console.error('Wishlist Error:', error));
+        .then(response => response.json())
+        .catch(error => console.error('Wishlist Error:', error));
 
     return false;
 };

@@ -35,7 +35,7 @@
 
             <div class="header-icons">
                 <div class="search-form">
-                    <form action="dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
+                    <form action="../cart/dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
                         <input type="text" name="q" placeholder="Search..." class="search-input"
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
 

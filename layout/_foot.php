@@ -47,7 +47,6 @@
         <div id="vsScanning" class="vs-scanning" style="display: none;">
             <div style="padding: 30px 0;">
                 <i class="fa-solid fa-eye" style="font-size: 50px; color: #5e3f44; animation: pulse 1s infinite;"></i>
-                
                 <p style="margin-top:20px; font-weight:bold; color: #5e3f44; font-size: 18px; text-decoration: none;">
                     Scanning Product...
                 </p>

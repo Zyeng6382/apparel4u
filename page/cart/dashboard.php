@@ -37,7 +37,7 @@ $recommend_category = 'Female'; // Default
 $scores = ['Female' => 0, 'Male' => 0, 'Kids' => 0, 'Baby' => 0];
 
 if ($current_user_id) {
-    // 1. Wishlist Points (+1)
+    // 1. Wishlist Points (+2)
     $stmt = $_db->prepare("
         SELECT p.audience_type, COUNT(*) as count 
         FROM wishlist w
@@ -63,7 +63,7 @@ if ($current_user_id) {
     $order_stats = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     foreach ($order_stats as $type => $qty) if (isset($scores[$type])) $scores[$type] += ($qty * 2);
 
-    // 3. Gender Bonus (+5)
+    // 3. Gender Bonus (+4)
     $stmt = $_db->prepare("SELECT gender FROM customer WHERE customer_id = ?");
     $stmt->execute([$current_user_id]);
     $db_user = $stmt->fetch();
@@ -83,24 +83,51 @@ $is_search_mode = false;
 
 if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
     $is_search_mode = true;
-    $ids = $_GET['img_search'];
-    if (preg_match('/^[0-9,]+$/', $ids)) {
-        $sql = "SELECT p.product_id, p.name, p.price, 
-               (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-               FROM product p 
-               WHERE p.product_id IN ($ids) AND p.product_status = 'Active'";
-        $stmt = $_db->query($sql);
+    $search_title = "Visual Search Results";
+
+    $filenames = explode(',', $_GET['img_search']);
+
+    $image_conditions = [];
+    $params = [];
+
+    foreach ($filenames as $name) {
+        $clean_name = trim($name);
+        $clean_name = preg_replace('/[^a-zA-Z0-9\-_]/', '', $clean_name);
+
+        if (!empty($clean_name)) {
+            $image_conditions[] = "i.image_url LIKE ?";
+            $params[] = "%" . $clean_name . "%";
+        }
+    }
+
+    // 3. Run Query only if we have valid IDs
+    if (!empty($image_conditions)) {
+        $sql_or = implode(' OR ', $image_conditions);
+
+        $sql = "SELECT DISTINCT p.product_id, p.name, p.price, 
+                (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
+                FROM product p
+                JOIN image i ON p.product_id = i.product_id
+                WHERE ($sql_or) AND p.product_status = 'Active'";
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
         $search_results = $stmt->fetchAll();
-        $search_title = "Visual Search Results";
+    }
+
+    if (empty($search_results)) {
+        $search_title = "No exact visual matches found.";
     }
 } elseif (isset($_GET['q'])) {
     $q = trim($_GET['q']);
+
     if (!empty($q)) {
         $is_search_mode = true;
         $search_title = 'Search Results for "' . htmlspecialchars($q) . '"';
         $keywords = explode(' ', $q);
         $params = [];
         $conditions = [];
+
         foreach ($keywords as $word) {
             if (!empty($word)) {
                 $conditions[] = "p.name LIKE ?";
