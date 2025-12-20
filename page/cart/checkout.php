@@ -46,8 +46,9 @@ $shipping_fee = 10.00;
 $grand_total = ($subtotal + $shipping_fee) - $discount_val;
 
 $_title = 'Checkout | Apparel4U';
-include '../../layout/shop_header.php';
+include '../../layout/_shop-header.php';
 ?>
+<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
 
@@ -176,7 +177,7 @@ include '../../layout/shop_header.php';
                                 </div>
                                 <i class="fa-brands fa-stripe" style="color: #6772e5; font-size: 30px;"></i>
                             </label>
-                            
+
                             <label class="payment-box">
                                 <input type="radio" name="payment_method" value="COD">
                                 <div class="pay-content">

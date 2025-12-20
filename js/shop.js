@@ -29,15 +29,16 @@ function getSortParams() {
     return `&sort=${sort}&dir=${dir}`;
 }
 
-// Variant Update
-function updateVariant(oldKey, newColor, newSize) {
-    reloadWithState({
-        mode: 'update_variant',
-        key: oldKey,
-        new_color: newColor,
-        new_size: newSize
-    });
-}
+// // Variant Update
+// function updateVariant(oldKey, newColor, newSize) {
+//     reloadWithState({
+//         mode: 'update_variant',
+//         key: oldKey,
+//         new_color: newColor,
+//         new_size: newSize
+//     });
+// }
+
 
 function changeQty(prodId, mode, currentQty = 999) {
     if (mode === 'minus' && currentQty <= 1) {
@@ -51,6 +52,46 @@ function changeQty(prodId, mode, currentQty = 999) {
         mode: mode
     });
 }
+
+// 这一步是为了解决函数名不匹配，并增加抓取 Value 的逻辑
+function updateCartVariant(oldKey, uniqueId) {
+    // 1. 根据传入的 uniqueId 找到对应的 dropdown
+    var colorSelect = document.getElementById('color-' + uniqueId);
+    var sizeSelect  = document.getElementById('size-' + uniqueId);
+
+    // 2. 获取用户当前选中的值
+    var newColor = colorSelect.value;
+    var newSize  = sizeSelect.value;
+
+    // 3. 构建 URL 参数 (这里替代了 reloadWithState，因为我不确定你那个函数内部逻辑是否完整)
+    // 我们直接用原生 JS 操作 URL，最稳妥
+    var currentUrl = new URL(window.location.href);
+    
+    // 设置 PHP 需要的参数
+    currentUrl.searchParams.set('mode', 'update_variant');
+    currentUrl.searchParams.set('key', oldKey);
+    currentUrl.searchParams.set('new_color', newColor);
+    currentUrl.searchParams.set('new_size', newSize);
+
+    // 4. 刷新页面
+    window.location.href = currentUrl.toString();
+}
+
+// // 你的 Quantity 逻辑似乎没贴出来，但我顺便给你补一个通用的，防止数量更新也有问题
+// function changeQty(key, action, currentQty) {
+//     // 简单的跳转刷新，假设你后端处理 update_qty 逻辑
+//     // 如果你已经有能用的 changeQty，可以忽略这个
+//     var newQty = parseInt(currentQty);
+//     if (action === 'plus') newQty++;
+//     if (action === 'minus' && newQty > 1) newQty--;
+    
+//     var currentUrl = new URL(window.location.href);
+//     currentUrl.searchParams.set('mode', 'update_qty'); // 确保后端有这个 mode
+//     currentUrl.searchParams.set('key', key);
+//     currentUrl.searchParams.set('qty', newQty);
+    
+//     window.location.href = currentUrl.toString();
+// }
 
 // Delete Item in cart
 function deleteItem(prodId) {
@@ -91,6 +132,7 @@ function updateDetailQty(change) {
         input.value = val;
     }
 }
+
 
 // UPDATE TOTAL
 function updateTotal() {
@@ -376,32 +418,33 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
     // H. PDF RECEIPT GENERATION
     // ============================================
-    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    // const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
-    if (downloadPdfBtn) {
-        downloadPdfBtn.addEventListener('click', function () {
-            const element = document.getElementById('receipt-content');
+    // if (downloadPdfBtn) {
+    //     downloadPdfBtn.addEventListener('click', function () {
+    //         const element = document.getElementById('receipt-content');
 
-            const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
+    //         const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-            // Set PDF options
-            const opt = {
-                margin: 0.5,
-                filename: filename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-            };
+    //         // Set PDF options
+    //         const opt = {
+    //             margin: 0.5,
+    //             filename: filename,
+    //             image: { type: 'jpeg', quality: 0.98 },
+    //             html2canvas: { scale: 2 },
+    //             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    //         };
 
-            // Generate
-            if (typeof html2pdf !== 'undefined') {
-                html2pdf().set(opt).from(element).save();
-            } else {
-                alert("Error: PDF Library not loaded.");
-            }
-        });
-    }
+    //         // Generate
+    //         if (typeof html2pdf !== 'undefined') {
+    //             html2pdf().set(opt).from(element).save();
+    //         } else {
+    //             alert("Error: PDF Library not loaded.");
+    //         }
+    //     });
+    // }
 
+   
     // ============================================
     // J. CHECKOUT ADDRESS & INFO SELECTION
     // ============================================

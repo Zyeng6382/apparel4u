@@ -1,6 +1,6 @@
 <?php
 
-include '../../_base.php'; 
+include '../../_base.php';
 
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
@@ -56,8 +56,8 @@ foreach ($img_rows as $row) $images[] = $row->image_url;
 if (empty($images)) $images[] = '../../image/testjeans.jpg';
 
 // 6. FETCH WISHLIST (FIX: This was missing!)
-$customer_id = 'CUS-025'; 
-$wishlist_arr = [];      
+$customer_id = 'CUS-025';
+$wishlist_arr = [];
 try {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
     $stmt->execute([$customer_id]);
@@ -82,8 +82,10 @@ foreach ($variants as $v) {
 }
 
 $_title = $product->name . ' | Apparel4U';
-include '../../layout/shop_header.php';
+include '../../layout/_shop-header.php';
 ?>
+
+<link rel="stylesheet" href="../../css/shop.css">
 
 <script>
     var stockData = <?php echo json_encode($stock_data); ?>;
@@ -203,7 +205,7 @@ include '../../layout/shop_header.php';
                             <span id="stockDisplay" style="font-size: 12px; color: #888; font-weight: 500;"></span>
                         </div>
                     </div>
-                    
+
                     <div class="pd-actions">
                         <button type="submit" class="btn-cart">
                             <i class="fa-solid fa-cart-plus"></i> Add To Cart

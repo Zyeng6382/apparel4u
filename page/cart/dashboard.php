@@ -1,7 +1,7 @@
 <?php
 include '../../_base.php';
 $_title = 'Home | Apparel4U';
-include '../../layout/shop_header.php';
+include '../../layout/_shop-header.php';
 
 // --- HELPER: Get Products ---
 function getProducts($_db, $col, $val, $limit = 4)
@@ -173,6 +173,8 @@ if (!$is_search_mode) {
     }
 }
 ?>
+
+<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper">
 

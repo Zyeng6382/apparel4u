@@ -7,6 +7,9 @@
     <title><?= $_title ?? 'Untitled' ?></title>
     <link rel="stylesheet" href="/Apparel4U/css/pc_reset.css">
     <link rel="stylesheet" href="/Apparel4U/css/style.css">
+    <link rel="stylesheet" href="/Apparel4U/css/shop.css">
+    <link rel="stylesheet" href="/Apparel4U/css/member.css">
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 

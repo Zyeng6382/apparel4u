@@ -1,11 +1,11 @@
 <?php
 // page/member/category.php
-include '../../_base.php'; 
+include '../../_base.php';
 
 // 1. GLOBAL SETUP (User & Wishlist)
 // A. Identify User
 $current_user = $_SESSION['user'] ?? null;
-$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025'; 
+$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025';
 
 // B. Fetch Wishlist 
 $wishlist_arr = [];
@@ -22,11 +22,11 @@ $display_title = 'Products';
 
 if (isset($_GET['audience'])) {
     $filter_col = 'audience_type';
-    $filter_val = $_GET['audience']; 
+    $filter_val = $_GET['audience'];
     $display_title = $filter_val . "'s Collection";
 } elseif (isset($_GET['cat'])) {
     $filter_col = 'category';
-    $filter_val = $_GET['cat']; 
+    $filter_val = $_GET['cat'];
     $display_title = $filter_val;
 } else {
     $filter_col = 'audience_type';
@@ -35,7 +35,7 @@ if (isset($_GET['audience'])) {
 }
 
 $_title = "$display_title | Apparel4U";
-include '../../layout/shop_header.php'; 
+include '../../layout/_shop-header.php';
 
 // 3. FETCH FROM DB
 $display_products = [];
@@ -49,9 +49,11 @@ $stmt->execute([$filter_val]);
 $display_products = $stmt->fetchAll();
 ?>
 
+<link rel="stylesheet" href="../../css/shop.css">
+
 <div class="shop-wrapper">
     <div class="shop-container" style="padding-top: 40px; min-height: 60vh;">
-        
+
         <div style="margin-bottom: 30px;">
             <a href="dashboard.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
             <span style="color: #ccc; margin: 0 10px;">/</span>
@@ -65,28 +67,28 @@ $display_products = $stmt->fetchAll();
         <?php if (!empty($display_products)): ?>
             <div class="product-grid">
                 <?php foreach ($display_products as $p): ?>
-                    
-                    <?php 
-                        $img = $p->image ? $p->image : '../../image/testjeans.jpg'; 
-                        
-                        // Heart Logic
-                        $is_fav = in_array($p->product_id, $wishlist_arr);
-                        $active_class = $is_fav ? 'active' : '';
-                        $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
-                        $icon_color   = $is_fav ? '#dc3545' : '#ccc';
+
+                    <?php
+                    $img = $p->image ? $p->image : '../../image/testjeans.jpg';
+
+                    // Heart Logic
+                    $is_fav = in_array($p->product_id, $wishlist_arr);
+                    $active_class = $is_fav ? 'active' : '';
+                    $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
+                    $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                     ?>
 
                     <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
-                        
+
                         <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
-                            <?php if($current_user_id): ?>
-                            <button class="wishlist-btn <?php echo $active_class; ?>" 
+                            <?php if ($current_user_id): ?>
+                                <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
-                                <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
-                            </button>
+                                    <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                                </button>
                             <?php endif; ?>
                         </div>
-                        
+
                         <div class="card-info">
                             <div class="card-title"><?php echo $p->name; ?></div>
                             <div class="card-price">RM <?php echo number_format($p->price, 2); ?></div>
@@ -101,7 +103,7 @@ $display_products = $stmt->fetchAll();
                 <a href="dashboard.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
             </div>
         <?php endif; ?>
-        
+
     </div>
 </div>
 
