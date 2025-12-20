@@ -19,4 +19,3 @@
 </head>
 
 <body>
-    <?php include '_sidebar.php'; ?>
