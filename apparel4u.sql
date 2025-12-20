@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 20, 2025 at 12:00 PM
+-- Generation Time: Dec 20, 2025 at 08:16 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -655,7 +655,7 @@ CREATE TABLE `product` (
   `product_id` varchar(7) NOT NULL,
   `name` varchar(50) NOT NULL,
   `product_code` varchar(5) NOT NULL,
-  `description` varchar(150) NOT NULL,
+  `description` varchar(1000) NOT NULL,
   `price` double(6,2) NOT NULL,
   `audience_type` enum('Male','Female','Kids','Baby') NOT NULL,
   `category` enum('Upperwear','Bottomwear','Dress','Romper','Hat') NOT NULL,
@@ -668,28 +668,28 @@ CREATE TABLE `product` (
 --
 
 INSERT INTO `product` (`product_id`, `name`, `product_code`, `description`, `price`, `audience_type`, `category`, `date_created`, `product_status`) VALUES
-('PDT-001', 'Summer Floral Dress', 'SFM', 'Stay cool and stylish with our Summer Floral Cotton Dress, made from soft, breathable cotton for warm days. Its vibrant floral print, gentle waistline', 56.50, 'Female', 'Dress', '2025-01-30', 'Active'),
-('PDT-002', 'Classic White Crew Neck', 'CWC', 'Essential white t-shirt made from premium organic cotton. Features a durable ribbed neckline and a relaxed fit suitable for everyday wear. A wardrobe ', 19.99, 'Female', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-003', 'Vintage Denim Jacket', 'VDJ', 'Rugged denim jacket with a vintage wash finish. Includes copper buttons and double chest pockets. Designed to layer perfectly over hoodies or tees for', 65.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-004', 'Silk Button Blouse', 'SBB', 'Elegant silk blouse with a smooth finish and pearl buttons. Perfect for office wear or formal dinners. Lightweight and breathable fabric ensures comfo', 45.50, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-001', 'Summer Floral Dress', 'SFM', 'Stay cool and stylish with our Summer Floral Cotton Dress, made from soft, breathable cotton for warm days. Its vibrant floral print, gentle waistline, and flowy skirt create a flattering, feminine look. Perfect for picnics, strolls, or casual outings, this easy-to-wear dress is a light, comfortable seasonal essential.', 56.50, 'Female', 'Dress', '2025-01-30', 'Active'),
+('PDT-002', 'Classic White Crew Neck', 'CWC', 'Essential white t-shirt made from premium organic cotton. Features a durable ribbed neckline and a relaxed fit suitable for everyday wear. A wardrobe staple that pairs with everything.', 19.99, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-003', 'Vintage Denim Jacket', 'VDJ', 'Rugged denim jacket with a vintage wash finish. Includes copper buttons and double chest pockets. Designed to layer perfectly over hoodies or tees for a timeless look.', 65.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-004', 'Silk Button Blouse', 'SBB', 'Elegant silk blouse with a smooth finish and pearl buttons. Perfect for office wear or formal dinners. Lightweight and breathable fabric ensures comfort all day.', 45.50, 'Female', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-005', 'Urban Graphic Hoodie', 'UGH', 'Streetwear inspired hoodie featuring bold back graphics and a kangaroo pocket. Made from heavy fleece blend to keep you warm during chilly evenings.', 55.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-006', 'Linen Resort Shirt', 'LRS', 'Breathable linen shirt with a camp collar. Ideal for tropical vacations or summer parties. The relaxed fit allows for maximum airflow.', 38.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-007', 'Long Sleeve Crop Top', 'LSCT', 'Stretch-fit ribbed crop top with a scoop neckline. Great for layering or athletic activities. The fabric wicks moisture and moves with you.', 15.00, 'Female', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-008', 'Slim Fit Chinos', 'SFC', 'Tailored chino trousers offering a sleek silhouette without sacrificing comfort. Made with elastane for stretch. Ideal for smart-casual office environ', 40.00, 'Male', 'Bottomwear', '2025-01-30', 'Active'),
+('PDT-008', 'Slim Fit Chinos', 'SFC', 'Tailored chino trousers offering a sleek silhouette without sacrificing comfort. Made with elastane for stretch. Ideal for smart-casual office environments.', 40.00, 'Male', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-009', 'Distressed Denim Shorts', 'DDS', 'Casual denim shorts with frayed hems and distressed detailing. Classic 5-pocket styling. Perfect for beach days and summer festivals.', 28.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-010', 'Pleated Midi Skirt', 'PMS', 'Flowy midi skirt with permanent pleats. Features an elastic waistband for comfort. Elegant enough for work but casual enough for weekend brunches.', 32.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-011', 'Evening Classy Maxi', 'ECM', 'Luxurious velvet maxi dress with a side slit. Soft to the touch and drapes beautifully for formal occasions.', 85.00, 'Female', 'Dress', '2025-01-30', 'Active'),
 ('PDT-012', 'Casual Wrap Dress', 'CWD', 'Flattering wrap dress with a floral print and tie-waist. Long flutter sleeves make it perfect for spring afternoons.', 45.00, 'Female', 'Dress', '2025-01-30', 'Active'),
 ('PDT-013', 'Utility Denim Romper', 'UDR', 'Short sleeve denim romper with a belted waist and button-down front. Durable yet stylish, suitable for casual day trips.', 52.00, 'Female', 'Romper', '2025-01-30', 'Active'),
-('PDT-014', 'Baby Bear Embroidery Pocket', 'BBEP', 'This cozy Romper offers a relaxed fit and features a unique baby bear embroidery on the chest pocket. Easy button closures and soft breathable fabric ', 25.00, 'Baby', 'Romper', '2025-01-30', 'Active'),
-('PDT-015', 'Round Neck Long Sleeve', 'RNLS', 'Keep your baby cozy in this Round Neck Long Sleeve Dress. Crafted from soft, breathable fabric gentle on delicate skin. Features a relaxed fit for eas', 44.00, 'Baby', 'Dress', '2025-01-30', 'Active'),
+('PDT-014', 'Baby Bear Embroidery Pocket', 'BBEP', 'This cozy Romper offers a relaxed fit and features a unique baby bear embroidery on the chest pocket. Easy button closures and soft breathable fabric make it an essential, cute outfit.', 25.00, 'Baby', 'Romper', '2025-01-30', 'Active'),
+('PDT-015', 'Round Neck Long Sleeve', 'RNLS', 'Keep your baby cozy in this Round Neck Long Sleeve Dress. Crafted from soft, breathable fabric gentle on delicate skin. Features a relaxed fit for easy movement and changing. Perfect for cooler days.', 44.00, 'Baby', 'Dress', '2025-01-30', 'Active'),
 ('PDT-016', 'Classic Wool Fedora', 'CWF', 'Timeless structured fedora made from wool felt. Adds a sharp, polished touch to any autumn or winter outfit.', 35.00, 'Female', 'Hat', '2025-01-30', 'Active'),
-('PDT-017', 'Reversible Bear Wool Hat', 'RBW', 'Keep your baby warm with this Reversible Bear Wool Hat. Made from soft, cozy wool with adorable bear ears. The reversible design offers two cute looks', 20.00, 'Baby', 'Hat', '2025-01-30', 'Active'),
-('PDT-018', 'Oversized Knit Cardigan', 'OKC', 'Wrap yourself in comfort with our Oversized Knit Cardigan. Made from a soft wool blend, it features dropped shoulders and large buttons for a relaxed,', 48.00, 'Female', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-019', 'Classic Pique Polo', 'CPP', 'Upgrade your casual wardrobe with this Classic Pique Polo. Crafted from breathable cotton mesh, it features a structured collar and a regular fit. Ver', 24.50, 'Male', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-020', 'Soft Cotton Leggings', 'SCL', 'Keep your little one comfortable in these Soft Cotton Leggings. Featuring a gentle elastic waistband and stretchy fabric that moves with your baby. Id', 12.00, 'Baby', 'Bottomwear', '2025-01-30', 'Inactive'),
-('PDT-021', 'Dino Graphic Tee', 'DGT', 'Spark imagination with our Dino Graphic Tee. Made from durable, soft cotton that withstands rough play. Features a fun, colorful dinosaur print that k', 18.00, 'Kids', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-022', 'Denim Pinafore Dress', 'DPD', 'Adorable Denim Pinafore Dress with adjustable straps and metal buckles. Designed for durability and style, it pairs perfectly with a long-sleeve tee o', 30.00, 'Kids', 'Dress', '2025-01-30', 'Inactive');
+('PDT-017', 'Reversible Bear Wool Hat', 'RBW', 'Keep your baby warm with this Reversible Bear Wool Hat. Made from soft, cozy wool with adorable bear ears. The reversible design offers two cute looks in one. Gentle on skin and perfect for chilly outdoor adventures.', 20.00, 'Baby', 'Hat', '2025-01-30', 'Active'),
+('PDT-018', 'Oversized Knit Cardigan', 'OKC', 'Wrap yourself in comfort with our Oversized Knit Cardigan. Made from a soft wool blend, it features dropped shoulders and large buttons for a relaxed, cozy look. Perfect for layering over tees or dresses on cooler days.', 48.00, 'Female', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-019', 'Classic Pique Polo', 'CPP', 'Upgrade your casual wardrobe with this Classic Pique Polo. Crafted from breathable cotton mesh, it features a structured collar and a regular fit. Versatile enough for the golf course or weekend brunch.', 24.50, 'Male', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-020', 'Soft Cotton Leggings', 'SCL', 'Keep your little one comfortable in these Soft Cotton Leggings. Featuring a gentle elastic waistband and stretchy fabric that moves with your baby. Ideal for crawling, playing, or napping.', 12.00, 'Baby', 'Bottomwear', '2025-01-30', 'Inactive'),
+('PDT-021', 'Dino Graphic Tee', 'DGT', 'Spark imagination with our Dino Graphic Tee. Made from durable, soft cotton that withstands rough play. Features a fun, colorful dinosaur print that kids will love wearing to school or the park.', 18.00, 'Kids', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-022', 'Denim Pinafore Dress', 'DPD', 'Adorable Denim Pinafore Dress with adjustable straps and metal buckles. Designed for durability and style, it pairs perfectly with a long-sleeve tee or sweater. Features front pockets for storing little treasures.', 30.00, 'Kids', 'Dress', '2025-01-30', 'Inactive');
 
 -- --------------------------------------------------------
 
