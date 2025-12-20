@@ -25,10 +25,10 @@
                 <ul>
                     <li><a href="../cart/dashboard.php">Home</a></li>
 
-                    <li><a href="../cart/category.php?audience=Female">Female</a></li>
-                    <li><a href="../cart/category.php?audience=Male">Male</a></li>
-                    <li><a href="../cart/category.php?audience=Kids">Kids</a></li>
-                    <li><a href="../cart/category.php?audience=Baby">Baby</a></li>
+                    <li><a href="../product/category.php?audience=Female">Female</a></li>
+                    <li><a href="../product/category.php?audience=Male">Male</a></li>
+                    <li><a href="../product/category.php?audience=Kids">Kids</a></li>
+                    <li><a href="../product/category.php?audience=Baby">Baby</a></li>
 
                 </ul>
             </nav>

@@ -224,7 +224,7 @@ include '../../layout/_shop-header.php';
                                     <img src="<?php echo $row['image']; ?>" alt="img" class="cart-thumb" style="<?php echo $is_oos ? 'filter:grayscale(100%);' : ''; ?>">
 
                                     <div class="cart-details">
-                                        <a href="product_detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
+                                        <a href="/product/product_detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
                                             <?php echo $row['name']; ?>
                                         </a>
 

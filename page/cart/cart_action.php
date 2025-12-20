@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
         <?php
         exit();
     } else {
-        header("Location: product_detail.php?id=$product_id&status=success");
+        header("Location: ../product/product_detail.php?id=$product_id&status=success");
         exit();
     }
 }

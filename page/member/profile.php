@@ -370,7 +370,7 @@ include '../../layout/_shop-header.php';
                                     <button type="button" id="sendOtpBtn" class="btn-verify" style="display: none;">Verify</button>
                                 </div>
 
-                                <div id="otpContainer" style="display: none; margin-top: 10px;">
+                                <div id="otpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
                                     <label style="font-size: 0.9em; color: #666;">Enter 6-digit code:</label>
                                     <div style="display: flex; gap: 10px;">
                                         <input type="text" id="otpInput" class="form-input" placeholder="123456" maxlength="6" style="width: 120px;">
@@ -551,8 +551,6 @@ include '../../layout/_shop-header.php';
                 </div>
             </div>
 
-
-
             <section id="wishlist" class="content-section">
                 <h2 class="section-title">My Wishlist</h2>
 
@@ -569,7 +567,7 @@ include '../../layout/_shop-header.php';
                             $display_style = ($i > 3) ? 'display: none;' : '';
                             $extra_class   = ($i > 3) ? 'extra-wishlist-item' : '';
                         ?>
-                            <a href="product_detail.php?id=<?php echo $p->product_id; ?>"
+                            <a href="../product/product_detail.php?id=<?php echo $p->product_id; ?>"
                                 class="product-card <?php echo $extra_class; ?>"
                                 style="<?php echo $display_style; ?> transition: opacity 0.3s ease;">
 

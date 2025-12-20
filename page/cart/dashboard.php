@@ -3,6 +3,7 @@ include '../../_base.php';
 $_title = 'Home | Apparel4U';
 include '../../layout/_shop-header.php';
 
+
 // --- HELPER: Get Products ---
 function getProducts($_db, $col, $val, $limit = 4)
 {
@@ -138,22 +139,22 @@ if (!$is_search_mode) {
     $sections = [
         'Female' => [
             'title' => 'Female Apparel',
-            'link' => 'category.php?audience=Female',
+            'link' => '../product/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
-            'link' => 'category.php?audience=Male',
+            'link' => '../product/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
-            'link' => 'category.php?audience=Kids',
+            'link' => '../product/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
-            'link' => 'category.php?audience=Baby',
+            'link' => '../product/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
     ];
@@ -190,13 +191,12 @@ if (!$is_search_mode) {
                     <?php foreach ($search_results as $p): ?>
                         <?php
                         $img = $p->image ? $p->image : '../../image/testjeans.jpg';
-                        // Heart Logic Now Works because $wishlist_arr is defined globally
                         $is_fav = in_array($p->product_id, $wishlist_arr);
                         $active_class = $is_fav ? 'active' : '';
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../product/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
@@ -240,11 +240,11 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../product/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <?php if ($current_user_id): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
-                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
+                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this, 'wishlist_handler.php')">
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                     </button>
                                 <?php endif; ?>

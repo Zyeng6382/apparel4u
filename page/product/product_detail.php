@@ -97,7 +97,7 @@ include '../../layout/_shop-header.php';
     <div class="shop-container" style="padding: 20px 0; font-size: 14px; color: #666;">
         <a href="dashboard.php" style="color: #666; text-decoration:none;">Home</a>
         <span style="margin: 0 5px;">&gt;</span>
-        <a href="category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
+        <a href="/product/category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
             <?php echo $product->audience_type; ?>
         </a>
         <span style="margin: 0 5px;">&gt;</span>
@@ -136,7 +136,7 @@ include '../../layout/_shop-header.php';
 
                     <button class="wishlist-btn <?php echo $active_class; ?>"
                         style="position:relative; top:0; right:0; background:#f9f9f9;"
-                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this)">
+                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../member/wishlist_handler.php')">
                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                     </button>
                 </div>

@@ -57,7 +57,7 @@ include '../../layout/_shop-header.php';
                             <label style="font-size: 12px; font-weight: bold;">TNG Phone Number</label>
                             <input type="text" class="co-input" placeholder="012-3456789" required>
                         </div>
-                        <div class="form-group" style="text-align: left;">
+                        <div class="form-group" style="text-align: left;  margin-bottom: 15px;">
                             <label style="font-size: 12px; font-weight: bold;">6-Digit PIN</label>
                             <input type="password" id="tng-pin" class="co-input" maxlength="6" pattern="\d{6}" placeholder="******" style="letter-spacing: 5px; font-size: 18px; text-align: center;" required>
                         </div>

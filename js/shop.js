@@ -43,7 +43,7 @@ function getSortParams() {
 function changeQty(prodId, mode, currentQty = 999) {
     if (mode === 'minus' && currentQty <= 1) {
         if (!confirm("Are you sure you want to remove this item from your cart?")) {
-            return; 
+            return;
         }
     }
 
@@ -57,16 +57,16 @@ function changeQty(prodId, mode, currentQty = 999) {
 function updateCartVariant(oldKey, uniqueId) {
     // 1. 根据传入的 uniqueId 找到对应的 dropdown
     var colorSelect = document.getElementById('color-' + uniqueId);
-    var sizeSelect  = document.getElementById('size-' + uniqueId);
+    var sizeSelect = document.getElementById('size-' + uniqueId);
 
     // 2. 获取用户当前选中的值
     var newColor = colorSelect.value;
-    var newSize  = sizeSelect.value;
+    var newSize = sizeSelect.value;
 
     // 3. 构建 URL 参数 (这里替代了 reloadWithState，因为我不确定你那个函数内部逻辑是否完整)
     // 我们直接用原生 JS 操作 URL，最稳妥
     var currentUrl = new URL(window.location.href);
-    
+
     // 设置 PHP 需要的参数
     currentUrl.searchParams.set('mode', 'update_variant');
     currentUrl.searchParams.set('key', oldKey);
@@ -84,12 +84,12 @@ function updateCartVariant(oldKey, uniqueId) {
 //     var newQty = parseInt(currentQty);
 //     if (action === 'plus') newQty++;
 //     if (action === 'minus' && newQty > 1) newQty--;
-    
+
 //     var currentUrl = new URL(window.location.href);
 //     currentUrl.searchParams.set('mode', 'update_qty'); // 确保后端有这个 mode
 //     currentUrl.searchParams.set('key', key);
 //     currentUrl.searchParams.set('qty', newQty);
-    
+
 //     window.location.href = currentUrl.toString();
 // }
 
@@ -229,21 +229,21 @@ document.addEventListener("DOMContentLoaded", function () {
         if (selectedColor && selectedSize) {
             // Create Key (e.g. "Red_M")
             const key = selectedColor.value + '_' + selectedSize.value;
-            
+
             if (typeof stockData !== 'undefined' && stockData[key] !== undefined) {
                 const limit = parseInt(stockData[key]);
-                
+
                 // Update Text
                 if (limit > 0) {
                     stockDisplay.innerText = limit + " pieces available";
                     stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888"; // Orange if low
-                    
+
                     // Enable Buttons
-                    if(addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
-                    if(buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
-                    
+                    if (addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
+                    if (buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
+
                     // Set Max Limit on Input
-                    if(qtyInput) {
+                    if (qtyInput) {
                         qtyInput.setAttribute('data-max', limit);
                         if (parseInt(qtyInput.value) > limit) qtyInput.value = limit;
                     }
@@ -251,16 +251,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     // OUT OF STOCK
                     stockDisplay.innerText = "Out of Stock";
                     stockDisplay.style.color = "#dc3545";
-                    
+
                     // Disable Buttons
-                    if(addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
-                    if(buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
-                    
-                    if(qtyInput) qtyInput.value = 0;
+                    if (addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
+                    if (buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
+
+                    if (qtyInput) qtyInput.value = 0;
                 }
             }
         } else {
-            if(stockDisplay) stockDisplay.innerText = "";
+            if (stockDisplay) stockDisplay.innerText = "";
         }
     }
 
@@ -269,18 +269,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (sizeInputs.length > 0) sizeInputs.forEach(input => input.addEventListener('change', checkStock));
 
     // OVERRIDE: Update Qty Logic to Check Limit
-    window.updateDetailQty = function(change) {
+    window.updateDetailQty = function (change) {
         const input = document.getElementById('qtyInput');
         if (input) {
             let val = parseInt(input.value) || 1;
             const max = parseInt(input.getAttribute('data-max')) || 999;
-            
+
             // Allow going to 0 only if max is 0 (OOS)
             if (max === 0) return;
 
             val += change;
             if (val < 1) val = 1;
-            
+
             if (val > max) {
                 val = max;
                 alert("Sorry, only " + max + " units available.");
@@ -444,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
     //     });
     // }
 
-   
+
     // ============================================
     // J. CHECKOUT ADDRESS & INFO SELECTION
     // ============================================
@@ -561,8 +561,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const fileInput = document.getElementById("vsFileInput");
 
         // Reset to original state
-        if (scanAnim) scanAnim.style.display = 'none';      
-        if (initialContent) initialContent.style.display = 'block'; 
+        if (scanAnim) scanAnim.style.display = 'none';
+        if (initialContent) initialContent.style.display = 'block';
         if (fileInput) fileInput.value = '';
     }
 
@@ -598,32 +598,41 @@ document.addEventListener("DOMContentLoaded", function () {
     // 4. Handle Upload & "Scan"
     function handleImageUpload(file) {
 
-        const initialContent = document.getElementById("vsInitialContent");
-        const scanAnim = document.getElementById("vsScanning");
-
-        if (initialContent) initialContent.style.display = 'none';
-        if (scanAnim) scanAnim.style.display = 'block';
-
-        // Prepare AJAX
-        const formData = new FormData();
-        formData.append('image', file);
-
         setTimeout(() => {
+            // 1. Check if the path is actually correct. Relative paths like ../../ are often the cause of 404s.
+            // Try using an absolute path temporarily to test, e.g., '/page/member/search_image_handler.php'
             fetch('../../page/member/search_image_handler.php', {
                 method: 'POST',
                 body: formData
             })
-                .then(response => response.json())
+                .then(async response => {
+                    // 2. Check if the server actually responded with OK (200)
+                    if (!response.ok) {
+                        throw new Error(`Server Error: ${response.status} ${response.statusText}`);
+                    }
+
+                    // 3. get the text first to check if it's valid JSON
+                    const text = await response.text();
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        console.error("Server returned non-JSON response:", text);
+                        throw new Error("Invalid JSON response from server");
+                    }
+                })
                 .then(data => {
                     if (data.status === 'success') {
-                        window.location.href = 'dashboard.php?q=' + encodeURIComponent(data.keyword);
+                        // CHANGED: We now expect 'ids' (e.g., "10,15,20") instead of 'keyword'
+                        // This matches your PHP condition: if (isset($_GET['img_search'])...)
+                        window.location.href = 'dashboard.php?img_search=' + encodeURIComponent(data.ids);
                     } else {
+                        alert("Search failed: " + (data.message || "Unknown error"));
                         resetModal();
                     }
                 })
                 .catch(error => {
-                    console.error('Error:', error);
-                    alert("An error occurred during scanning.");
+                    console.error('Fetch error:', error);
+                    alert("An error occurred: " + error.message);
                     resetModal();
                 });
         }, 1500);
@@ -633,7 +642,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // ============================================
 // 5. WISHLIST LOGIC
 // ============================================
-window.toggleWishlistVisibility = function(btn) {
+window.toggleWishlistVisibility = function (btn) {
     const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
     const isExpanded = btn.getAttribute('data-expanded') === 'true';
 
@@ -652,8 +661,9 @@ window.toggleWishlistVisibility = function(btn) {
         btn.setAttribute('data-expanded', 'true');
     }
 };
-window.toggleWishlist = function(e, productId, btnElement) {
-    if(e) {
+
+window.toggleWishlist = function (e, productId, btnElement, handlerPath) {
+    if (e) {
         e.preventDefault();
         e.stopPropagation();
     }
@@ -678,29 +688,30 @@ window.toggleWishlist = function(e, productId, btnElement) {
     const formData = new FormData();
     formData.append('product_id', productId);
 
-    // Adjust path if needed, but relative path should work from page/member/
-    fetch('wishlist_handler.php', {
+    const finalPath = handlerPath || '../cart/wishlist_handler.php';
+
+    fetch(finalPath, {
         method: 'POST',
         body: formData
     })
     .then(response => response.json())
     .catch(error => console.error('Wishlist Error:', error));
-    
-    return false; // Extra safety
+
+    return false;
 };
 
-window.showAllWishlist = function() {
+window.showAllWishlist = function () {
     // 1. Find all hidden items
     const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
-    
+
     // 2. Reveal them
     hiddenItems.forEach(item => {
-        item.style.display = ''; 
-        item.style.opacity = '0'; 
-        setTimeout(() => item.style.opacity = '1', 50); 
+        item.style.display = '';
+        item.style.opacity = '0';
+        setTimeout(() => item.style.opacity = '1', 50);
     });
 
     // 3. Hide the "See All" button
     const btn = document.getElementById('seeAllWishlistBtn');
-    if(btn) btn.style.display = 'none';
+    if (btn) btn.style.display = 'none';
 };
