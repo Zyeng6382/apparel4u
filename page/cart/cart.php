@@ -11,33 +11,42 @@ if (!$first_load) {
 // 2. HANDLE UPDATES
 if (isset($_GET['mode'])) {
     $mode = $_GET['mode'];
+
+    // A. Quantity / Delete
     if (isset($_GET['update_id']) && ($mode == 'plus' || $mode == 'minus' || $mode == 'delete')) {
-        $key = $_GET['update_id'];
+        // ★★★ 加上 urldecode，确保能读懂 JS 传过来的加密 Key ★★★
+        $key = urldecode($_GET['update_id']);
+
         if (isset($_SESSION['cart'][$key])) {
-            if ($mode == 'plus') $_SESSION['cart'][$key]['qty']++;
-            elseif ($mode == 'minus') {
+            if ($mode == 'plus') {
+                $_SESSION['cart'][$key]['qty']++;
+            } elseif ($mode == 'minus') {
                 $_SESSION['cart'][$key]['qty']--;
                 if ($_SESSION['cart'][$key]['qty'] <= 0) unset($_SESSION['cart'][$key]);
-            } elseif ($mode == 'delete') unset($_SESSION['cart'][$key]);
+            } elseif ($mode == 'delete') {
+                unset($_SESSION['cart'][$key]);
+            }
         }
     }
-    // Variant Update
+
+    // B. Variant Update
     if ($mode == 'update_variant' && isset($_GET['key'])) {
-        $old_key = $_GET['key'];
-        $new_color = $_GET['new_color'];
-        $new_size = $_GET['new_size'];
+        // Decode the parameters sent by JS
+        $old_key   = urldecode($_GET['key']);
+        $new_color = urldecode($_GET['new_color']);
+        $new_size  = urldecode($_GET['new_size']);
+
         if (isset($_SESSION['cart'][$old_key])) {
             $item = $_SESSION['cart'][$old_key];
             $prod_id = $item['product_id'];
+
+            // Create new key
             $new_key = $prod_id . '_' . $new_color . '_' . $new_size;
+
+            // Remove old item
             unset($_SESSION['cart'][$old_key]);
 
-            if (in_array($old_key, $selected_keys_arr)) {
-                $key_index = array_search($old_key, $selected_keys_arr);
-                unset($selected_keys_arr[$key_index]);
-                $selected_keys_arr[] = $new_key;
-            }
-
+            // Add or Merge new item
             if (isset($_SESSION['cart'][$new_key])) {
                 $_SESSION['cart'][$new_key]['qty'] += $item['qty'];
             } else {
@@ -48,8 +57,16 @@ if (isset($_GET['mode'])) {
         }
     }
 
-    $redirect_url = "cart.php?selected=" . implode(',', $selected_keys_arr);
-    if (isset($_GET['sort'])) $redirect_url .= "&sort=" . $_GET['sort'] . "&dir=" . $_GET['dir'];
+
+    // Maintain sorting parameters after update
+    $redirect_url = "cart.php";
+    $params = [];
+    if (!empty($selected_keys_arr)) $params[] = "selected=" . implode(',', $selected_keys_arr);
+    if (isset($_GET['sort'])) $params[] = "sort=" . $_GET['sort'];
+    if (isset($_GET['dir']))  $params[] = "dir=" . $_GET['dir'];
+
+    if (!empty($params)) $redirect_url .= "?" . implode('&', $params);
+
     header("Location: " . $redirect_url);
     exit();
 }
@@ -82,7 +99,6 @@ foreach ($cart_items as $key => $item) {
 
     // Separate into lists
     if ($current_stock > 0) {
-        // Auto-adjust if user has more in cart than available
         if ($item['qty'] > $current_stock) {
             $item['qty'] = $current_stock;
             $_SESSION['cart'][$key]['qty'] = $current_stock;
@@ -96,12 +112,11 @@ foreach ($cart_items as $key => $item) {
 // Merge: Available first, then OOS at bottom
 $final_cart_display = $available_list + $oos_list;
 
-// Sorting Logic (Only for available items ideally, but we apply to full list for simplicity)
+// Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
 $sort_dir = isset($_GET['dir']) ? $_GET['dir'] : '';
 if ($sort_col && !empty($final_cart_display)) {
     uasort($final_cart_display, function ($a, $b) use ($sort_col, $sort_dir) {
-        // Sort logic (unchanged)
         if ($sort_col == 'total') {
             $valA = $a['price'] * $a['qty'];
             $valB = $b['price'] * $b['qty'];
@@ -123,8 +138,9 @@ function is_active_sort($col, $dir)
 }
 
 $_title = 'Shopping Cart | Apparel4U';
-include '../../layout/shop_header.php';
+include '../../layout/_shop-header.php';
 ?>
+<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; min-height: 80vh; padding-bottom: 50px;">
     <div class="shop-container" style="padding-top: 30px;">
@@ -142,9 +158,29 @@ include '../../layout/shop_header.php';
                             <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this)">
                             <span>Product</span>
                         </div>
-                        <div class="col-price header-sortable">Unit Price</div>
-                        <div class="col-qty header-sortable">Quantity</div>
-                        <div class="col-total header-sortable">Total</div>
+                        <div class="col-price header-sortable">
+                            Unit Price
+                            <div class="sort-controls">
+                                <a href="cart.php?sort=price&dir=asc" class="sort-btn <?php echo is_active_sort('price', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
+                                <a href="cart.php?sort=price&dir=desc" class="sort-btn <?php echo is_active_sort('price', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="col-qty header-sortable">
+                            Quantity
+                            <div class="sort-controls">
+                                <a href="cart.php?sort=qty&dir=asc" class="sort-btn <?php echo is_active_sort('qty', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
+                                <a href="cart.php?sort=qty&dir=desc" class="sort-btn <?php echo is_active_sort('qty', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="col-total header-sortable">
+                            Total Price
+                            <div class="sort-controls">
+                                <a href="cart.php?sort=total&dir=asc" class="sort-btn <?php echo is_active_sort('total', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
+                                <a href="cart.php?sort=total&dir=desc" class="sort-btn <?php echo is_active_sort('total', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                            </div>
+                        </div>
                         <div class="col-action">Actions</div>
                     </div>
 
@@ -152,32 +188,74 @@ include '../../layout/shop_header.php';
                         <?php foreach ($final_cart_display as $key => $row):
                             $subtotal = $row['price'] * $row['qty'];
                             $is_oos = ($row['real_stock'] <= 0);
-
-                            // If OOS, disable checkbox and remove 'checked'
                             $is_checked = (!$is_oos && ($first_load || in_array($key, $selected_keys_arr))) ? 'checked' : '';
-                            $disabled_attr = $is_oos ? 'disabled' : '';
-                            $row_style = $is_oos ? 'opacity: 0.6; background: #fafafa; border: 1px dashed #ddd;' : '';
+
+                            // --- FETCH VARIANTS FROM DB ---
+                            $pid = $row['product_id'];
+
+                            // 1. Generate a Safe ID (MD5) to prevent issues with spaces in $key
+                            $safe_dom_id = md5($key);
+
+                            // 2. Fetch Colors
+                            $color_sql = "SELECT DISTINCT pc.color_name FROM product_variant pv
+                                          JOIN product_color pc ON pv.color_id = pc.color_id
+                                          WHERE pv.product_id = ? ORDER BY pc.color_name ASC";
+                            $stmt = $_db->prepare($color_sql);
+                            $stmt->execute([$pid]);
+                            $db_colors = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                            // 3. Fetch Sizes
+                            $size_sql = "SELECT DISTINCT size FROM product_variant 
+                                         WHERE product_id = ? 
+                                         ORDER BY FIELD(size, 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')";
+                            $stmt = $_db->prepare($size_sql);
+                            $stmt->execute([$pid]);
+                            $db_sizes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         ?>
-                            <div class="cart-item-row" style="<?php echo $row_style; ?>">
+                            <div class="cart-item-row" style="<?php echo $is_oos ? 'opacity: 0.6; background: #fafafa;' : ''; ?>">
                                 <div class="col-product product-flex">
                                     <input type="checkbox" name="selected_keys[]" value="<?php echo $key; ?>"
                                         class="item-select item-checkbox"
                                         data-price="<?php echo (float)$subtotal; ?>"
                                         <?php echo $is_checked; ?>
-                                        <?php echo $disabled_attr; ?>
+                                        <?php echo $is_oos ? 'disabled' : ''; ?>
                                         onchange="updateTotal()">
 
                                     <img src="<?php echo $row['image']; ?>" alt="img" class="cart-thumb" style="<?php echo $is_oos ? 'filter:grayscale(100%);' : ''; ?>">
 
                                     <div class="cart-details">
-                                        <a href="product_detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name"><?php echo $row['name']; ?></a>
-                                        <div class="cart-variant">Color: <?php echo $row['color']; ?>, Size: <?php echo $row['size']; ?></div>
+                                        <a href="product_detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
+                                            <?php echo $row['name']; ?>
+                                        </a>
+
+                                        <div class="variant-edit-group">
+                                            <select class="var-select"
+                                                id="color-<?php echo $safe_dom_id; ?>"
+                                                onchange="updateCartVariant('<?php echo $key; ?>', '<?php echo $safe_dom_id; ?>')">
+                                                <?php foreach ($db_colors as $c): ?>
+                                                    <option value="<?php echo $c['color_name']; ?>" <?php if ($row['color'] == $c['color_name']) echo 'selected'; ?>>
+                                                        <?php echo $c['color_name']; ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+
+                                            <select class="var-select"
+                                                id="size-<?php echo $safe_dom_id; ?>"
+                                                onchange="updateCartVariant('<?php echo $key; ?>', '<?php echo $safe_dom_id; ?>')">
+                                                <?php foreach ($db_sizes as $s): ?>
+                                                    <option value="<?php echo $s['size']; ?>" <?php if ($row['size'] == $s['size']) echo 'selected'; ?>>
+                                                        <?php echo $s['size']; ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
 
                                         <?php if ($is_oos): ?>
                                             <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">OUT OF STOCK</div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
+
                                 <div class="col-price">RM <?php echo number_format($row['price'], 2); ?></div>
                                 <div class="col-qty">
                                     <?php if ($is_oos): ?>
@@ -226,4 +304,5 @@ include '../../layout/shop_header.php';
         </form>
     </div>
 </div>
+
 <?php include '../../layout/_foot.php'; ?>

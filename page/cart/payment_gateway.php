@@ -1,6 +1,6 @@
 <?php
 // page/member/payment_gateway.php
-include '../../_base.php'; 
+include '../../_base.php';
 
 // 1. RECEIVE DATA FROM CHECKOUT
 // If user tries to access this page directly without submitting the form, redirect them.
@@ -15,22 +15,24 @@ $method = $_POST['payment_method'] ?? 'COD'; // Get the method (STRIPE, TNG, BAN
 
 // 3. DETERMINE NEXT ACTION
 // If Stripe, go to stripe_init.php. For others, go straight to place_order.php
-$form_action = ($method === 'STRIPE') ? 'stripe_init.php' : 'place_order.php'; 
+$form_action = ($method === 'STRIPE') ? 'stripe_init.php' : 'place_order.php';
 
 $_title = 'Payment Gateway | Apparel4U';
-include '../../layout/shop_header.php';
+include '../../layout/_shop-header.php';
 ?>
+
+<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
     <div class="shop-container" style="padding-top: 50px; max-width: 600px;">
-        
+
         <div class="checkout-card" style="text-align: center; padding: 40px;">
-            
+
             <h2 style="margin-bottom: 10px; color: #5e3f44;">Complete Your Payment</h2>
             <p style="color: #777; margin-bottom: 30px;">Total Amount: <strong style="color:#333; font-size:18px;">RM <?php echo number_format($_POST['final_total'] ?? 0, 2); ?></strong></p>
 
             <form action="<?php echo $form_action; ?>" method="POST" id="paymentForm">
-                
+
                 <?php foreach ($post_data as $key => $val): ?>
                     <input type="hidden" name="<?php echo htmlspecialchars($key); ?>" value="<?php echo htmlspecialchars($val); ?>">
                 <?php endforeach; ?>

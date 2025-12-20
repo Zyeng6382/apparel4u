@@ -1,10 +1,14 @@
 <?php
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Database setup
 $_db = new PDO('mysql:dbname=apparel4u', 'root', '', [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION 
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
 ]);
 
 // Redirect to URL
