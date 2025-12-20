@@ -1,9 +1,22 @@
 <?php
+require '../../_base.php';
+require 'functions.php';
+include '../../layout/_head.php';
+
 $currentPage = 'products';
 $_title = 'Product Management';
-require '../../_base.php';
-include '../../layout/_head.php';
+
+$products = get_all_products();
+$colors   = get_all_colors();
+
+$jsonProducts = json_encode($products);
+$jsonColors   = json_encode($colors);
 ?>
+
+<script>
+    window.dbProducts = <?php echo $jsonProducts; ?>;
+    window.dbColors = <?php echo $jsonColors; ?>;
+</script>
 
 <div class="main">
     <?php include '../../layout/_admin-header.php'; ?>
@@ -15,8 +28,8 @@ include '../../layout/_head.php';
                 <label>Audience</label>
                 <select id="filterAudience">
                     <option value="">All</option>
-                    <option value="Women">Women</option>
-                    <option value="Men">Men</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
                     <option value="Kids">Kids</option>
                     <option value="Baby">Baby</option>
                 </select>
@@ -26,7 +39,7 @@ include '../../layout/_head.php';
                 <label>Category</label>
                 <select id="filterCategory">
                     <option value="">All</option>
-                    <option value="Topwear">Topwear</option>
+                    <option value="Upperwear">Upperwear</option>
                     <option value="Bottomwear">Bottomwear</option>
                     <option value="Dress">Dress</option>
                     <option value="Romper">Romper</option>
@@ -55,6 +68,26 @@ include '../../layout/_head.php';
                 </select>
             </div>
 
+            <div class="filter-box">
+                <label>Stock</label>
+                <select id="filterStock">
+                    <option value="">All</option>
+                    <option value="Alert">Alert</option>
+                    <option value="Attention">Attention</option>
+                    <option value="Stocked">Stocked</option>
+                </select>
+            </div>
+
+            <div class="filter-box">
+                <label>Status</label>
+                <select id="filterStatus">
+                    <option value="">All</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                </select>
+            </div>
+
             <div style="flex: 1;"></div>
 
             <div class="item-count" style="margin-right: 15px; margin-top: 15px; align-self: center;">
@@ -67,7 +100,6 @@ include '../../layout/_head.php';
         <div class="collapsible-container">
             <button type="button" class="collapsible">Stock Alerts</button>
             <div class="content">
-                <p>Lorem ipsum...</p>
             </div>
         </div>
 

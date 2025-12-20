@@ -1,0 +1,139 @@
+/* --- Layout --- */
+.add-product-container {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    flex: 1;
+}
+
+/* --- Form Groups --- */
+.form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #444;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.input-group input {
+    flex: 1;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    justify-content: flex-end;
+}
+
+/* --- Image Upload Box --- */
+/* 1. Default State */
+.image-upload-box {
+    width: 100%;
+    min-height: 250px;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    background-color: #fafafa;
+    cursor: pointer;
+    overflow: hidden;
+    margin-bottom: 25px;
+    transition: 0.3s;
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-upload-box:hover {
+    border-color: #007bff;
+    background-color: #f0f8ff;
+}
+
+/* 2. Active State (Grid) */
+.image-upload-box.has-images {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    aspect-ratio: 1 / 1; 
+    width: 100%;
+    height: auto;
+}
+
+/* LAYOUT 1: Single Image */
+.image-upload-box.layout-1 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+}
+
+/* LAYOUT 2: Two Images */
+.image-upload-box.layout-2 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+}
+
+/* LAYOUT 3 & 4 */
+.image-upload-box.layout-3,
+.image-upload-box.layout-4 {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+}
+
+/* Common Slice Styles */
+.preview-slice {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background-color: #eee;
+    border-radius: 2px;
+}
+
+.preview-slice img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-upload-box input[type="file"] {
+    display: none;
+}
+
+.upload-placeholder {
+    text-align: center;
+    color: #999;
+    pointer-events: none; 
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+    display: block;
+    color: #ccc;
+}
+
+/* RESPONSIVE: Add Product Page */
+@media (max-width: 768px) {
+    .add-product-container {
+        flex-direction: column;
+    }
+}
