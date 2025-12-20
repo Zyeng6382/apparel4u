@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 19, 2025 at 06:18 PM
+-- Generation Time: Dec 20, 2025 at 12:00 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -201,7 +201,7 @@ CREATE TABLE `customer` (
   `contact_no` varchar(12) NOT NULL,
   `password` varchar(255) NOT NULL,
   `status` enum('Active','Inactive') NOT NULL,
-  `membership_lvl` enum('Bronze','Gold','Diamond') NOT NULL,
+  `membership_lvl` enum('Bronze','Silver','Gold','Diamond') NOT NULL,
   `profile_pic` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -295,13 +295,73 @@ CREATE TABLE `customer_verifications` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `customer_voucher`
+--
+
+CREATE TABLE `customer_voucher` (
+  `voucher_id` int(11) NOT NULL,
+  `customer_id` varchar(7) NOT NULL,
+  `is_use` tinyint(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `customer_voucher`
+--
+
+INSERT INTO `customer_voucher` (`voucher_id`, `customer_id`, `is_use`) VALUES
+(1, 'CUS-003', 0),
+(1, 'CUS-005', 0),
+(1, 'CUS-007', 0),
+(1, 'CUS-014', 0),
+(1, 'CUS-019', 0),
+(1, 'CUS-021', 0),
+(1, 'CUS-023', 0),
+(1, 'CUS-025', 0),
+(3, 'CUS-002', 0),
+(3, 'CUS-004', 0),
+(3, 'CUS-011', 0),
+(3, 'CUS-012', 0),
+(3, 'CUS-013', 0),
+(3, 'CUS-015', 0),
+(3, 'CUS-018', 0),
+(3, 'CUS-020', 0),
+(3, 'CUS-024', 0),
+(4, 'CUS-001', 0),
+(4, 'CUS-006', 0),
+(4, 'CUS-008', 0),
+(4, 'CUS-009', 0),
+(4, 'CUS-010', 0),
+(4, 'CUS-016', 0),
+(4, 'CUS-017', 0),
+(4, 'CUS-022', 0),
+(6, 'CUS-002', 0),
+(6, 'CUS-004', 0),
+(6, 'CUS-011', 0),
+(6, 'CUS-012', 0),
+(6, 'CUS-013', 0),
+(6, 'CUS-015', 0),
+(6, 'CUS-018', 0),
+(6, 'CUS-020', 0),
+(6, 'CUS-024', 0),
+(7, 'CUS-001', 0),
+(7, 'CUS-006', 0),
+(7, 'CUS-008', 0),
+(7, 'CUS-009', 0),
+(7, 'CUS-010', 0),
+(7, 'CUS-016', 0),
+(7, 'CUS-017', 0),
+(7, 'CUS-022', 0);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `delivery`
 --
 
 CREATE TABLE `delivery` (
   `delivery_id` varchar(7) NOT NULL,
   `delivery_date` date NOT NULL,
-  `status` enum('Preparing','Shipping','Completed','Returned','Cancelled') NOT NULL,
+  `status` enum('Preparing','Shipping','Completed','Cancelled') NOT NULL,
   `admin_id` varchar(7) NOT NULL,
   `order_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -317,7 +377,7 @@ INSERT INTO `delivery` (`delivery_id`, `delivery_date`, `status`, `admin_id`, `o
 ('DEL-004', '2025-11-27', 'Completed', 'ADMN-01', 'ORD-004'),
 ('DEL-005', '2025-11-26', 'Completed', 'ADMN-02', 'ORD-005'),
 ('DEL-006', '2025-11-26', 'Completed', 'ADMN-02', 'ORD-006'),
-('DEL-007', '2025-11-27', 'Returned', 'ADMN-01', 'ORD-007'),
+('DEL-007', '2025-11-27', 'Completed', 'ADMN-01', 'ORD-007'),
 ('DEL-008', '2025-12-01', 'Completed', 'ADMN-01', 'ORD-008'),
 ('DEL-009', '2025-12-03', 'Completed', 'ADMN-02', 'ORD-009'),
 ('DEL-010', '2025-12-05', 'Completed', 'ADMN-02', 'ORD-010'),
@@ -334,7 +394,6 @@ INSERT INTO `delivery` (`delivery_id`, `delivery_date`, `status`, `admin_id`, `o
 CREATE TABLE `e_invoice` (
   `invoice_id` varchar(7) NOT NULL,
   `balance` double(6,2) NOT NULL,
-  `invoice_url` varchar(150) NOT NULL,
   `payment_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -342,20 +401,20 @@ CREATE TABLE `e_invoice` (
 -- Dumping data for table `e_invoice`
 --
 
-INSERT INTO `e_invoice` (`invoice_id`, `balance`, `invoice_url`, `payment_id`) VALUES
-('INV-001', 96.48, '/Apparel4U/file/invoice/INV-001.pdf', 'PAY-001'),
-('INV-002', 65.00, '/Apparel4U/file/invoice/INV-002.pdf', 'PAY-002'),
-('INV-003', 93.00, '/Apparel4U/file/invoice/INV-003.pdf', 'PAY-003'),
-('INV-004', 15.00, '/Apparel4U/file/invoice/INV-004.pdf', 'PAY-004'),
-('INV-005', 40.00, '/Apparel4U/file/invoice/INV-005.pdf', 'PAY-005'),
-('INV-006', 56.00, '/Apparel4U/file/invoice/INV-006.pdf', 'PAY-006'),
-('INV-007', 32.00, '/Apparel4U/file/invoice/INV-007.pdf', 'PAY-007'),
-('INV-008', 85.00, '/Apparel4U/file/invoice/INV-008.pdf', 'PAY-008'),
-('INV-009', 45.00, '/Apparel4U/file/invoice/INV-009.pdf', 'PAY-009'),
-('INV-010', 52.00, '/Apparel4U/file/invoice/INV-010.pdf', 'PAY-010'),
-('INV-011', 75.00, '/Apparel4U/file/invoice/INV-011.pdf', 'PAY-011'),
-('INV-012', 44.00, '/Apparel4U/file/invoice/INV-012.pdf', 'PAY-012'),
-('INV-013', 35.00, '/Apparel4U/file/invoice/INV-013.pdf', 'PAY-013');
+INSERT INTO `e_invoice` (`invoice_id`, `balance`, `payment_id`) VALUES
+('INV-001', 96.48, 'PAY-001'),
+('INV-002', 65.00, 'PAY-002'),
+('INV-003', 93.00, 'PAY-003'),
+('INV-004', 15.00, 'PAY-004'),
+('INV-005', 40.00, 'PAY-005'),
+('INV-006', 56.00, 'PAY-006'),
+('INV-007', 32.00, 'PAY-007'),
+('INV-008', 85.00, 'PAY-008'),
+('INV-009', 45.00, 'PAY-009'),
+('INV-010', 52.00, 'PAY-010'),
+('INV-011', 75.00, 'PAY-011'),
+('INV-012', 44.00, 'PAY-012'),
+('INV-013', 35.00, 'PAY-013');
 
 -- --------------------------------------------------------
 
@@ -827,6 +886,75 @@ INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `prod
 ('VAR-139', 'DPD-NAVY-M', 35, 'M', 'PDT-022', 'COL-005'),
 ('VAR-140', 'DPD-NAVY-L', 35, 'L', 'PDT-022', 'COL-005');
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `voucher`
+--
+
+CREATE TABLE `voucher` (
+  `voucher_id` int(11) NOT NULL,
+  `voucher_type` enum('Cash','Percentage-Off') NOT NULL,
+  `discount_value` double(6,2) NOT NULL,
+  `minimum_spend` double(6,2) NOT NULL,
+  `required_lvl` enum('Bronze','Silver','Gold','Diamond') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `voucher`
+--
+
+INSERT INTO `voucher` (`voucher_id`, `voucher_type`, `discount_value`, `minimum_spend`, `required_lvl`) VALUES
+(1, 'Cash', 5.00, 40.00, 'Bronze'),
+(2, 'Cash', 10.00, 40.00, 'Silver'),
+(3, 'Cash', 15.00, 40.00, 'Gold'),
+(4, 'Cash', 20.00, 40.00, 'Diamond'),
+(5, 'Percentage-Off', 0.05, 40.00, 'Silver'),
+(6, 'Percentage-Off', 0.10, 40.00, 'Gold'),
+(7, 'Percentage-Off', 0.15, 40.00, 'Diamond');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wishlist`
+--
+
+CREATE TABLE `wishlist` (
+  `wishlist_id` int(11) NOT NULL,
+  `created_at` date NOT NULL DEFAULT current_timestamp(),
+  `customer_id` varchar(7) NOT NULL,
+  `product_id` varchar(7) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `wishlist`
+--
+
+INSERT INTO `wishlist` (`wishlist_id`, `created_at`, `customer_id`, `product_id`) VALUES
+(1, '2025-11-20', 'CUS-001', 'PDT-011'),
+(2, '2025-11-20', 'CUS-001', 'PDT-012'),
+(3, '2025-11-25', 'CUS-001', 'PDT-004'),
+(4, '2025-11-28', 'CUS-002', 'PDT-016'),
+(5, '2025-12-01', 'CUS-003', 'PDT-001'),
+(6, '2025-12-02', 'CUS-003', 'PDT-007'),
+(7, '2025-12-02', 'CUS-004', 'PDT-010'),
+(8, '2025-12-05', 'CUS-007', 'PDT-005'),
+(9, '2025-12-06', 'CUS-007', 'PDT-003'),
+(10, '2025-12-08', 'CUS-009', 'PDT-013'),
+(11, '2025-12-09', 'CUS-010', 'PDT-008'),
+(12, '2025-12-10', 'CUS-012', 'PDT-020'),
+(13, '2025-12-11', 'CUS-013', 'PDT-021'),
+(14, '2025-12-12', 'CUS-014', 'PDT-006'),
+(15, '2025-12-14', 'CUS-014', 'PDT-002'),
+(16, '2025-12-15', 'CUS-017', 'PDT-019'),
+(17, '2025-12-16', 'CUS-020', 'PDT-014'),
+(18, '2025-12-16', 'CUS-020', 'PDT-017'),
+(19, '2025-12-17', 'CUS-021', 'PDT-005'),
+(20, '2025-12-18', 'CUS-022', 'PDT-009'),
+(21, '2025-12-19', 'CUS-023', 'PDT-021'),
+(22, '2025-12-19', 'CUS-024', 'PDT-003'),
+(23, '2025-12-20', 'CUS-025', 'PDT-008');
+
 --
 -- Indexes for dumped tables
 --
@@ -875,6 +1003,13 @@ ALTER TABLE `customer_address`
 --
 ALTER TABLE `customer_verifications`
   ADD PRIMARY KEY (`customer_id`);
+
+--
+-- Indexes for table `customer_voucher`
+--
+ALTER TABLE `customer_voucher`
+  ADD PRIMARY KEY (`voucher_id`,`customer_id`),
+  ADD KEY `customer_id` (`customer_id`);
 
 --
 -- Indexes for table `delivery`
@@ -947,6 +1082,20 @@ ALTER TABLE `product_variant`
   ADD KEY `color_id` (`color_id`);
 
 --
+-- Indexes for table `voucher`
+--
+ALTER TABLE `voucher`
+  ADD PRIMARY KEY (`voucher_id`);
+
+--
+-- Indexes for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  ADD PRIMARY KEY (`wishlist_id`),
+  ADD KEY `customer_id` (`customer_id`),
+  ADD KEY `product_id` (`product_id`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -955,6 +1104,18 @@ ALTER TABLE `product_variant`
 --
 ALTER TABLE `password_resets`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `voucher`
+--
+ALTER TABLE `voucher`
+  MODIFY `voucher_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  MODIFY `wishlist_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- Constraints for dumped tables
@@ -985,6 +1146,13 @@ ALTER TABLE `customer_address`
 --
 ALTER TABLE `customer_verifications`
   ADD CONSTRAINT `customer_verifications_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`);
+
+--
+-- Constraints for table `customer_voucher`
+--
+ALTER TABLE `customer_voucher`
+  ADD CONSTRAINT `customer_voucher_ibfk_1` FOREIGN KEY (`voucher_id`) REFERENCES `voucher` (`voucher_id`),
+  ADD CONSTRAINT `customer_voucher_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`);
 
 --
 -- Constraints for table `delivery`
@@ -1031,6 +1199,13 @@ ALTER TABLE `payment`
 ALTER TABLE `product_variant`
   ADD CONSTRAINT `product_variant_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`),
   ADD CONSTRAINT `product_variant_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `product_color` (`color_id`);
+
+--
+-- Constraints for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  ADD CONSTRAINT `wishlist_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`),
+  ADD CONSTRAINT `wishlist_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
