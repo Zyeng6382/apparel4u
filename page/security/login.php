@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($admin && password_verify($password, $admin->password)) {
                 $user = $admin;
                 $role = 'Admin';
-                $redirect_url = '/Apparel4U/page/admin/dashboard.php';
+                $redirect_url = '/Apparel4U/page/products/dashboard.php';
             }
 
             // 2️⃣ Check CUSTOMER only if admin login failed

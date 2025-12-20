@@ -36,3 +36,26 @@ function auth($role = null)
 
     return $_SESSION['role'];
 }
+
+// Generate new ID with prefix
+function generate_new_id($table, $column, $prefix)
+{
+    global $_db;
+    $totalLength = 7;
+
+    $sql = "SELECT MAX($column) as max_id FROM $table WHERE $column LIKE '$prefix%'";
+    $stmt = $_db->query($sql);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    $max_id = $row['max_id'];
+
+    if (!$max_id) {
+        $padLength = $totalLength - strlen($prefix);
+        return $prefix . str_pad('1', $padLength, '0', STR_PAD_LEFT);
+    }
+
+    $numberPart = substr($max_id, strlen($prefix));
+    $val = intval($numberPart);
+    $padLength = $totalLength - strlen($prefix);
+
+    return $prefix . str_pad($val + 1, $padLength, '0', STR_PAD_LEFT);
+}
