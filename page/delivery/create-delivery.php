@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Auto-create delivery records for orders without delivery
  * Delivery status: Preparing
@@ -66,7 +67,6 @@ try {
     }
 
     echo "✅ $count delivery record(s) created successfully.";
-
 } catch (PDOException $e) {
     echo "❌ Error: " . $e->getMessage();
 }

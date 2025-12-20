@@ -20,7 +20,7 @@ $stmt = $_db->prepare("
     WHERE c.customer_id = ?
     ORDER BY d.delivery_date ASC
     ");
-    // AND d.status IN ('Preparing','Shipping')
+// AND d.status IN ('Preparing','Shipping')
 
 $stmt->execute([$customerId]);
 $deliveries = $stmt->fetchAll();
@@ -47,108 +47,108 @@ if ($deliveries) {
 ?>
 
 <style>
-body{
-    background:#f5f7fb;
-    font-family:Arial, sans-serif;
-}
+    body {
+        background: #f5f7fb;
+        font-family: Arial, sans-serif;
+    }
 
-.container{
-    max-width:1100px;
-    margin:40px auto;
-}
+    .container {
+        max-width: 1100px;
+        margin: 40px auto;
+    }
 
-h1{
-    margin-bottom:25px;
-    color:#333;
-}
+    h1 {
+        margin-bottom: 25px;
+        color: #333;
+    }
 
-.card{
-    background:#fff;
-    border-radius:14px;
-    padding:22px 26px;
-    margin-bottom:28px;
-    box-shadow:0 10px 25px rgba(0,0,0,.08);
-    transition:.25s;
-}
+    .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px 26px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+        transition: .25s;
+    }
 
-.card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 14px 32px rgba(0,0,0,.12);
-}
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, .12);
+    }
 
-.header{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:20px;
-}
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
 
-.header strong{
-    font-size:18px;
-    color:#222;
-}
+    .header strong {
+        font-size: 18px;
+        color: #222;
+    }
 
-.info{
-    line-height:1.6;
-    font-size:14px;
-    color:#555;
-}
+    .info {
+        line-height: 1.6;
+        font-size: 14px;
+        color: #555;
+    }
 
-.badge{
-    padding:7px 18px;
-    border-radius:30px;
-    font-size:13px;
-    font-weight:600;
-    white-space:nowrap;
-}
+    .badge {
+        padding: 7px 18px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
 
-/* STATUS COLORS */
-.badge[data-status="Preparing"]{
-    background:#fff3cd;
-    color:#856404;
-}
+    /* STATUS COLORS */
+    .badge[data-status="Preparing"] {
+        background: #fff3cd;
+        color: #856404;
+    }
 
-.badge[data-status="Shipping"]{
-    background:#cce5ff;
-    color:#004085;
-}
+    .badge[data-status="Shipping"] {
+        background: #cce5ff;
+        color: #004085;
+    }
 
-/* TABLE */
-.table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:18px;
-    font-size:14px;
-}
+    /* TABLE */
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 18px;
+        font-size: 14px;
+    }
 
-.table th{
-    background:#f8f9fb;
-    padding:12px 10px;
-    text-align:left;
-    font-weight:600;
-    color:#444;
-    border-bottom:1px solid #e0e0e0;
-}
+    .table th {
+        background: #f8f9fb;
+        padding: 12px 10px;
+        text-align: left;
+        font-weight: 600;
+        color: #444;
+        border-bottom: 1px solid #e0e0e0;
+    }
 
-.table td{
-    padding:12px 10px;
-    border-bottom:1px solid #eee;
-    color:#555;
-}
+    .table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+    }
 
-.table tr:last-child td{
-    border-bottom:none;
-}
+    .table tr:last-child td {
+        border-bottom: none;
+    }
 
-/* EMPTY STATE */
-.empty{
-    background:#fff;
-    padding:40px;
-    border-radius:14px;
-    text-align:center;
-    color:#777;
-    box-shadow:0 10px 25px rgba(0,0,0,.08);
-}
+    /* EMPTY STATE */
+    .empty {
+        background: #fff;
+        padding: 40px;
+        border-radius: 14px;
+        text-align: center;
+        color: #777;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+    }
 </style>
 
 <div class="container">
