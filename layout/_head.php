@@ -7,6 +7,8 @@
     <title><?= $_title ?? 'Untitled' ?></title>
     <link rel="stylesheet" href="/Apparel4U/css/pc_reset.css">
     <link rel="stylesheet" href="/Apparel4U/css/style.css">
+    <link rel="stylesheet" href="/Apparel4U/css/shop.css">
+    <link rel="stylesheet" href="/Apparel4U/css/member.css">
     <?php
     $currentScript = basename($_SERVER['PHP_SELF']);
     ?>

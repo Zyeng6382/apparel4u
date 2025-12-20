@@ -247,5 +247,3 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled'], 'Shipping' => ['Complet
             });
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>

@@ -10,7 +10,6 @@ include '../../layout/_head.php';
 $customerId = 'CUS-001'; // must exist in cart.customer_id
 
 /* ================= MODEL ================= */
-
 $stmt = $_db->prepare("
     SELECT d.delivery_id, d.delivery_date, d.status,
            o.order_id, o.total_amount
@@ -19,19 +18,15 @@ $stmt = $_db->prepare("
     INNER JOIN cart c ON o.cart_id = c.cart_id
     WHERE c.customer_id = ?
     ORDER BY d.delivery_date ASC
-    ");
-// AND d.status IN ('Preparing','Shipping')
-
+");
 $stmt->execute([$customerId]);
 $deliveries = $stmt->fetchAll();
 
 /* ===== N+1 FIX ===== */
 $orderItems = [];
-
 if ($deliveries) {
     $orderIds = array_column($deliveries, 'order_id');
     $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
-
     $itemStmt = $_db->prepare("
         SELECT oi.order_id, p.name, oi.order_qty, p.price
         FROM order_item oi
@@ -39,7 +34,6 @@ if ($deliveries) {
         WHERE oi.order_id IN ($placeholders)
     ");
     $itemStmt->execute($orderIds);
-
     foreach ($itemStmt as $item) {
         $orderItems[$item->order_id][] = $item;
     }
@@ -47,14 +41,14 @@ if ($deliveries) {
 ?>
 
 <style>
+    /* ==== KEEP ALL YOUR ORIGINAL STYLES ==== */
     body {
         background: #f5f7fb;
         font-family: Arial, sans-serif;
     }
 
     .container {
-        max-width: 1100px;
-        margin: 40px auto;
+        margin: auto;
     }
 
     h1 {
@@ -76,13 +70,6 @@ if ($deliveries) {
         box-shadow: 0 14px 32px rgba(0, 0, 0, .12);
     }
 
-    .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 20px;
-    }
-
     .header strong {
         font-size: 18px;
         color: #222;
@@ -102,7 +89,6 @@ if ($deliveries) {
         white-space: nowrap;
     }
 
-    /* STATUS COLORS */
     .badge[data-status="Preparing"] {
         background: #fff3cd;
         color: #856404;
@@ -113,7 +99,16 @@ if ($deliveries) {
         color: #004085;
     }
 
-    /* TABLE */
+    .badge[data-status="Completed"] {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge[data-status="Cancelled"] {
+        background: #f8f9fa;
+        color: #6c757d;
+    }
+
     .table {
         width: 100%;
         border-collapse: collapse;
@@ -140,7 +135,6 @@ if ($deliveries) {
         border-bottom: none;
     }
 
-    /* EMPTY STATE */
     .empty {
         background: #fff;
         padding: 40px;
@@ -148,6 +142,23 @@ if ($deliveries) {
         text-align: center;
         color: #777;
         box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+    }
+
+    /* CANCEL BUTTON */
+    .cancel-btn {
+        background: #dc3545;
+        color: #fff;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 12px;
+        font-size: 13px;
+    }
+
+    .cancel-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
     }
 </style>
 
@@ -162,7 +173,7 @@ if ($deliveries) {
     <?php endif; ?>
 
     <?php foreach ($deliveries as $d): ?>
-        <div class="card">
+        <div class="card" id="card-<?= $d->delivery_id ?>">
             <div class="header">
                 <div class="info">
                     <strong>Delivery #<?= htmlspecialchars($d->delivery_id) ?></strong><br>
@@ -174,6 +185,12 @@ if ($deliveries) {
                 <span class="badge" data-status="<?= htmlspecialchars($d->status) ?>">
                     <?= htmlspecialchars($d->status) ?>
                 </span>
+
+                <?php if ($d->status === 'Preparing'): ?>
+                    <button class="cancel-btn" onclick="cancelDelivery('<?= $d->delivery_id ?>')">
+                        Cancel Delivery
+                    </button>
+                <?php endif; ?>
             </div>
 
             <table class="table">
@@ -193,6 +210,29 @@ if ($deliveries) {
             </table>
         </div>
     <?php endforeach; ?>
+    <?php include '../../layout/_foot.php'; ?>
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+<script>
+    function cancelDelivery(deliveryId) {
+        if (!confirm('Are you sure you want to cancel this delivery?')) return;
+
+        fetch('cancel-delivery.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'delivery_id=' + encodeURIComponent(deliveryId)
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                if (data.success) {
+                    // Optionally remove the card from UI
+                    const card = document.getElementById('card-' + deliveryId);
+                    if (card) card.remove();
+                }
+            })
+            .catch(() => alert('Network error'));
+    }
+</script>

@@ -4,8 +4,6 @@ $_title = 'Member Detail';
 require '../../_base.php';
 include '../../layout/_head.php';
 
-session_start();
-
 /* =========================
    CSRF TOKEN
    ========================= */
@@ -284,5 +282,3 @@ if (!$member) {
             .finally(() => btn.disabled = false);
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>

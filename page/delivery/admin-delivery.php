@@ -1,16 +1,8 @@
 <?php
 $currentPage = 'admin-delivery';
-$_title = 'Admin Delivery | Apparel4U';
+$_title = 'Admin Delivery';
 require '../../_base.php';
 include '../../layout/_head.php';
-
-session_start();
-
-// Temporary admin (for development)
-if (!isset($_SESSION['admin_id'])) {
-    $_SESSION['admin_id'] = 'ADMN-01';
-    $_SESSION['admin_name'] = 'Admin';
-}
 
 /* ================= SEARCH ================= */
 $search = $_GET['search'] ?? '';
@@ -66,8 +58,7 @@ if ($search) {
     .admin-table th,
     .admin-table td {
         border: 1px solid #ddd;
-        padding: 12px;
-        text-align: left
+        padding: 12px
     }
 
     .admin-table th {
@@ -89,34 +80,17 @@ if ($search) {
         font-weight: bold
     }
 
-    .status-returned {
-        color: #721c24;
-        font-weight: bold
-    }
-
     .status-cancelled {
         color: #6c757d;
         font-weight: bold
     }
 
-    .search-box {
-        margin-bottom: 20px;
-        padding: 10px;
-        width: 300px;
-        border-radius: 5px;
-        border: 1px solid #ccc
-    }
-
     .view-btn {
-        text-decoration: none;
         background: #5e3f44;
         color: #fff;
         padding: 6px 12px;
-        border-radius: 4px
-    }
-
-    .view-btn:hover {
-        background: #3e2f34
+        border-radius: 4px;
+        text-decoration: none
     }
 </style>
 
@@ -127,7 +101,9 @@ if ($search) {
         <h2>Delivery Management</h2>
 
         <form method="get">
-            <input type="text" name="search" class="search-box" placeholder="Search delivery, order or customer" value="<?= htmlspecialchars($search) ?>">
+            <input type="text" name="search" class="search-box"
+                placeholder="Search delivery, order or customer"
+                value="<?= htmlspecialchars($search) ?>">
             <button type="submit" class="btn-small">Search</button>
         </form>
 
@@ -141,30 +117,35 @@ if ($search) {
                 <th>Action</th>
             </tr>
 
-            <?php if ($deliveries): ?>
-                <?php foreach ($deliveries as $d): ?>
+            <?php if ($deliveries): foreach ($deliveries as $d): ?>
                     <tr>
                         <td><?= htmlspecialchars($d->delivery_id) ?></td>
                         <td><?= htmlspecialchars($d->order_id ?? '—') ?></td>
                         <td><?= htmlspecialchars(trim(($d->first_name ?? '') . ' ' . ($d->last_name ?? ''))) ?: '—' ?></td>
                         <td><?= htmlspecialchars($d->delivery_date ?? '—') ?></td>
-                        <td class="status-<?= strtolower($d->status) ?>"><?= htmlspecialchars($d->status) ?></td>
+
+                        <?php $status = strtolower(trim($d->status)); ?>
+                        <td class="status-<?= $status ?>">
+                            <?= htmlspecialchars($d->status) ?>
+                        </td>
+
                         <td>
                             <?php if ($d->order_id): ?>
-                                <a href="delivery-order-details.php?order_id=<?= $d->order_id ?>" class="view-btn">View</a>
+                                <a href="delivery-order-details.php?order_id=<?= $d->order_id ?>"
+                                    class="view-btn">View</a>
                             <?php else: ?>
                                 —
                             <?php endif; ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
+                <?php endforeach;
+            else: ?>
                 <tr>
-                    <td colspan="6" style="text-align:center;color:#777">No deliveries found</td>
+                    <td colspan="6" style="text-align:center;color:#777">
+                        No deliveries found
+                    </td>
                 </tr>
             <?php endif; ?>
         </table>
     </div>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>

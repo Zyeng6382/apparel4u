@@ -4,8 +4,6 @@ $_title = 'Member Listing';
 require '../../_base.php';
 include '../../layout/_head.php';
 
-session_start();
-
 // Temporary hardcoded admin for development
 if (!isset($_SESSION['admin_id'])) {
     $_SESSION['admin_id'] = "ADMN-01";       // dummy admin ID
@@ -106,6 +104,5 @@ if ($search) {
             <?php endforeach; ?>
         </table>
     </div>
+    <?php include '../../layout/_foot.php'; ?>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>
