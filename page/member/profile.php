@@ -40,25 +40,8 @@
     }
 </style>
 <?php
-$memberLevels = ['Bronze', 'Silver', 'Gold', 'Diamond'];
-
-$memberPrices = [
-    'Bronze' => 0,
-    'Silver' => 80,
-    'Gold' => 150,
-    'Diamond' => 200
-];
-
-$memberBenefits = [
-    'Bronze' => 'RM5 OFF Voucher',
-    'Silver' => 'RM10 OFF + 5% Discount',
-    'Gold' => 'RM15 OFF + 10% Discount',
-    'Diamond' => 'RM20 OFF + 15% Discount'
-];
-
-$currentLevel = $user->membership_lvl;
-
-
+// --- 1. MOCK LOGIN  ---
+$current_user_id = 'CUS-006';
 
 // Calculate upgrade cost
 function calculateUpgradeCost($current, $target, $levels, $prices)
@@ -77,11 +60,6 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
 <?php
 
 include '../../_base.php';
-
-// --- 1. MOCK LOGIN (Demo User: Jun Wei Goh) ---
-$current_user_id = 'CUS-025';
-
-
 
 // Handle Profile Update
 // $update_msg = '';
@@ -114,8 +92,6 @@ $current_user_id = 'CUS-025';
 //         $update_msg = "Please fill in all required fields.";
 //     }
 // }
-
-
 
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
@@ -276,7 +252,7 @@ include '../../layout/_shop-header.php';
                 <a href="#info" onclick="scrollToSection('info')"><i class="fa-regular fa-user"></i> My Details</a>
                 <a href="#address" onclick="scrollToSection('address')"><i class="fa-solid fa-location-dot"></i> Address Book</a>
                 <a href="#wishlist" onclick="scrollToSection('wishlist')"><i class="fa-solid fa-heart"></i> My Wishlist</a>
-                <a href="customer-delivery.php">
+                <a href="../delivery/customer-delivery.php">
                     <i class="fa-solid fa-box-open"></i> View All Orders
                 </a>
 
@@ -631,8 +607,6 @@ include '../../layout/_shop-header.php';
                 </div>
             </div>
 
-
-
             <section id="wishlist" class="content-section">
                 <h2 class="section-title">My Wishlist</h2>
 
@@ -754,13 +728,7 @@ include '../../layout/_shop-header.php';
             <section id="delivery" class="content-section">
                 <h2 class="section-title">Order Delivery</h2>
 
-                <div style="
-        background:#f9f9f9;
-        border:1px dashed #ddd;
-        padding:30px;
-        text-align:center;
-        border-radius:8px;
-    ">
+                <div style="background:#f9f9f9; border:1px dashed #ddd; padding:30px; text-align:center; border-radius:8px">
                     <i class="fa-solid fa-box-open" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
 
                     <p style="color:#777; margin-bottom:20px;">
@@ -773,13 +741,72 @@ include '../../layout/_shop-header.php';
                 </div>
             </section>
 
-
             <section id="member" class="content-section">
                 <h2 class="section-title">Membership</h2>
 
+                <?php
+                /* ================= MEMBERSHIP CONFIG ================= */
+                $memberLevels = ['Bronze', 'Silver', 'Gold', 'Diamond'];
+
+                $memberPrices = [
+                    'Bronze'  => 0,
+                    'Silver'  => 80,
+                    'Gold'    => 150,
+                    'Diamond' => 200
+                ];
+
+                $memberBenefits = [
+                    'Bronze'  => 'RM5 OFF Voucher',
+                    'Silver'  => 'RM10 OFF + 5% Discount',
+                    'Gold'    => 'RM15 OFF + 10% Discount',
+                    'Diamond' => 'RM20 OFF + 15% Discount'
+                ];
+
+                /* ================= GET CURRENT LEVEL FROM DB ================= */
+                $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
+                $stmt->execute([$current_user_id]);
+                $currentLevel = $stmt->fetchColumn();
+
+                /* ================= UPGRADE COST FUNCTION ================= */
+                function upgradeCost($from, $to, $levels, $prices)
+                {
+                    $cost = 0;
+                    $fromIndex = array_search($from, $levels);
+                    $toIndex   = array_search($to, $levels);
+
+                    for ($i = $fromIndex + 1; $i <= $toIndex; $i++) {
+                        $cost += $prices[$levels[$i]];
+                    }
+                    return $cost;
+                }
+
+                /* ================= HANDLE UPGRADE ================= */
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upgrade_level'])) {
+
+                    $targetLevel = $_POST['upgrade_level'];
+
+                    $currentIndex = array_search($currentLevel, $memberLevels);
+                    $targetIndex  = array_search($targetLevel, $memberLevels);
+
+                    // Safety check: only allow upgrade
+                    if ($targetIndex > $currentIndex) {
+
+                        $stmt = $_db->prepare("
+                UPDATE customer 
+                SET membership_lvl = ?
+                WHERE customer_id = ?
+            ");
+                        $stmt->execute([$targetLevel, $current_user_id]);
+
+                        // Refresh value after update
+                        $currentLevel = $targetLevel;
+                    }
+                }
+                ?>
+
                 <div class="profile-card">
 
-                    <div style="margin-bottom: 20px;">
+                    <div style="margin-bottom:20px;">
                         <strong>Current Level:</strong>
                         <span class="status-badge status-<?php echo strtolower($currentLevel); ?>">
                             <?php echo $currentLevel; ?>
@@ -787,38 +814,64 @@ include '../../layout/_shop-header.php';
                     </div>
 
                     <div class="member-grid">
-                        <?php foreach ($memberLevels as $level):
-                            $isCurrent   = ($level === $currentLevel);
-                            $canUpgrade  = array_search($level, $memberLevels) > array_search($currentLevel, $memberLevels);
-                            $price       = calculateUpgradeCost($currentLevel, $level, $memberLevels, $memberPrices);
-                        ?>
+
+                        <?php foreach ($memberLevels as $level): ?>
+
+                            <?php
+                            $currentIndex = array_search($currentLevel, $memberLevels);
+                            $levelIndex   = array_search($level, $memberLevels);
+
+                            $isCurrent  = ($level === $currentLevel);
+                            $canUpgrade = ($levelIndex > $currentIndex);
+                            $price      = upgradeCost($currentLevel, $level, $memberLevels, $memberPrices);
+                            ?>
+
                             <div class="member-card <?php echo $isCurrent ? 'active' : ''; ?>">
                                 <h3><?php echo $level; ?></h3>
-                                <p class="member-benefit"><?php echo $memberBenefits[$level]; ?></p>
+
+                                <p class="member-benefit">
+                                    <?php echo $memberBenefits[$level]; ?>
+                                </p>
 
                                 <?php if ($isCurrent): ?>
+
                                     <span class="current-label">Current</span>
 
                                 <?php elseif ($canUpgrade): ?>
-                                    <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo $price; ?></strong></p>
-                                    <form method="POST" onsubmit="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">
+
+                                    <p class="upgrade-price">
+                                        Upgrade Cost: <strong>RM <?php echo $price; ?></strong>
+                                    </p>
+
+                                    <form method="POST"
+                                        onsubmit="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">
                                         <input type="hidden" name="upgrade_level" value="<?php echo $level; ?>">
                                         <button class="btn btn-primary btn-sm">Upgrade</button>
                                     </form>
 
                                 <?php else: ?>
-                                    <span class="disabled-label">Unavailable</span>
+
+                                    <p class="upgrade-price">Not Available</p>
+                                    <button class="btn btn-secondary btn-sm" disabled
+                                        style="opacity:0.6; cursor:not-allowed;">
+                                        Upgrade
+                                    </button>
+
                                 <?php endif; ?>
+
                             </div>
+
                         <?php endforeach; ?>
+
                     </div>
 
                     <p style="margin-top:20px; font-size:13px; color:#777;">
-                        • Monthly vouchers are issued automatically.<br>
-                        • Each voucher can be used once only.<br>
-                        • Membership downgrade is not allowed.<br>
-                        • Once upgraded, Forever member.
+                        • Membership upgrade is permanent<br>
+                        • Downgrade is not allowed<br>
+                        • Vouchers are issued monthly<br>
+                        • Benefits apply immediately after upgrade
                     </p>
+
                 </div>
             </section>
 
