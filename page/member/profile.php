@@ -61,38 +61,6 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
 
 include '../../_base.php';
 
-// Handle Profile Update
-// $update_msg = '';
-// if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-//     // 1. Get data from form
-//     $u_fname   = trim($_POST['first_name']);
-//     $u_lname   = trim($_POST['last_name']);
-//     $u_email   = trim($_POST['email']);
-//     $u_phone   = trim($_POST['contact_no']);
-
-//     // 2. Simple Validation (Optional: Add regex for email/phone here)
-//     if ($u_fname && $u_lname && $u_email && $u_phone) {
-//         try {
-//             // 3. Update Database
-//             $sql = "UPDATE customer SET 
-//                     first_name = ?, 
-//                     last_name = ?, 
-//                     email = ?, 
-//                     contact_no = ? 
-//                     WHERE customer_id = ?";
-
-//             $stmt = $_db->prepare($sql);
-//             $stmt->execute([$u_fname, $u_lname, $u_email, $u_phone, $current_user_id]);
-
-//             $update_msg = "Profile updated successfully!";
-//         } catch (Exception $e) {
-//             $update_msg = "Error updating profile: " . $e->getMessage();
-//         }
-//     } else {
-//         $update_msg = "Please fill in all required fields.";
-//     }
-// }
-
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
@@ -264,100 +232,6 @@ include '../../layout/_shop-header.php';
         </aside>
 
         <main class="profile-content">
-
-            <!-- <section id="info" class="content-section">
-
-                <?php //if (!empty($update_msg)): 
-                ?>
-                    <div class="alert-success">
-                        <i class="fa-solid fa-check-circle"></i> <?php echo $update_msg; ?>
-                    </div>
-                <?php //endif; 
-                ?>
-
-                <div id="headerActions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-                    <h2 class="section-title" style="margin-bottom: 0; border:none;">Personal Information</h2>
-
-                    <button type="button" class="btn-edit-profile" onclick="toggleEdit(true)">
-                        <i class="fa-solid fa-pen"></i> Edit Profile
-                    </button>
-
-                    <div class="action-buttons">
-                        <button type="button" class="btn-cancel-edit" onclick="toggleEdit(false)">Cancel</button>
-                        <button type="submit" form="profileForm" class="btn-save">Save</button>
-                    </div>
-                </div>
-
-                <form id="profileForm" method="POST" action="#info">
-                    <input type="hidden" name="update_profile" value="1">
-
-                    <div id="personalInfoGrid" class="info-grid">
-
-                        <div class="info-box">
-                            <label>First Name</label>
-                            <div class="field-container">
-                                <span class="view-text"><?php //echo htmlspecialchars($user->first_name); 
-                                                        ?></span>
-                                <input type="hidden" name="first_name" class="edit-input"
-                                    value="<?php //echo htmlspecialchars($user->first_name); 
-                                            ?>" required>
-                            </div>
-                        </div>
-
-                        <div class="info-box">
-                            <label>Last Name</label>
-                            <div class="field-container">
-                                <span class="view-text"><?php //echo htmlspecialchars($user->last_name); 
-                                                        ?></span>
-                                <input type="text" name="last_name" class="edit-input"
-                                    value="<?php //echo htmlspecialchars($user->last_name); 
-                                            ?>" required>
-                            </div>
-                        </div>
-
-                        <div class="info-box">
-                            <label>Email Address</label>
-                            <div class="field-container">
-                                <span class="view-text"><?php //echo htmlspecialchars($user->email); 
-                                                        ?></span>
-                                <input type="email" name="email" class="edit-input"
-                                    value="<?php //echo htmlspecialchars($user->email); 
-                                            ?>" required>
-                            </div>
-                        </div>
-
-                        <div class="info-box">
-                            <label>Phone Number</label>
-                            <div class="field-container">
-                                <span class="view-text"><?php //echo htmlspecialchars($user->contact_no); 
-                                                        ?></span>
-                                <input type="text" name="contact_no" class="edit-input"
-                                    value="<?php //echo htmlspecialchars($user->contact_no); 
-                                            ?>" required>
-                            </div>
-                        </div>
-
-                        <div class="info-box">
-                            <label>Gender</label>
-                            <div style="font-weight:500; padding:5px 0; color:#777;">
-                                <?php //echo ($user->gender == 'M') ? 'Male' : 'Female'; 
-                                ?>
-                            </div>
-                        </div>
-
-                        <div class="info-box">
-                            <label>Date of Birth</label>
-                            <div style="font-weight:500; padding:5px 0; color:#777;">
-                                <?php //echo $user->dob; 
-                                ?>
-                            </div>
-                        </div>
-
-                    </div>
-                </form>
-            </section> -->
-
-
             <section id="info" class="content-section">
                 <?php if (!empty($update_msg)): ?>
                     <div id="statusAlert" class="alert-box success">
@@ -664,67 +538,6 @@ include '../../layout/_shop-header.php';
                 <?php endif; ?>
             </section>
 
-            <section id="orders" class="content-section">
-                <h2 class="section-title">Order History</h2>
-
-                <?php if (!empty($cancel_msg)): ?>
-                    <div class="alert-success">
-                        <i class="fa-solid fa-circle-info"></i> <?php echo $cancel_msg; ?>
-                    </div>
-                <?php endif; ?>
-
-                <?php if (!empty($orders)): ?>
-                    <?php foreach ($orders as $o): ?>
-                        <div class="order-card">
-                            <div class="order-header">
-                                <div class="order-meta">
-                                    <strong style="color:#333;">#<?php echo $o->order_id; ?></strong>
-                                    <span><?php echo date('d M Y', strtotime($o->date_time)); ?></span>
-                                    <span><?php echo $o->total_qty; ?> Items</span>
-                                </div>
-                                <span class="status-badge status-<?php echo $o->delivery_status; ?>">
-                                    <?php echo $o->delivery_status ? $o->delivery_status : 'Processing'; ?>
-                                </span>
-                            </div>
-
-                            <div class="order-body">
-                                <?php
-                                $stmt_items = $_db->prepare("
-                                        SELECT p.name, oi.order_qty
-                                        FROM order_item oi 
-                                        JOIN product p ON oi.product_id = p.product_id 
-                                        WHERE oi.order_id = ?
-                                    ");
-                                $stmt_items->execute([$o->order_id]);
-                                $items = $stmt_items->fetchAll();
-                                ?>
-                                <ul class="order-items">
-                                    <?php foreach ($items as $i): ?>
-                                        <li>
-                                            <span><?php echo $i->name; ?></span>
-                                            <span style="color:#888;">x<?php echo $i->order_qty; ?></span>
-                                        </li>
-                                    <?php endforeach; ?>
-                                </ul>
-
-                                <div class="order-footer">
-                                    <div class="total-price">Total: RM <?php echo number_format($o->total_amount, 2); ?></div>
-
-                                    <?php if ($o->delivery_status === 'Preparing'): ?>
-                                        <form method="POST" onsubmit="return confirm('Confirm cancellation of Order #<?php echo $o->order_id; ?>?');">
-                                            <input type="hidden" name="cancel_order_id" value="<?php echo $o->order_id; ?>">
-                                            <button type="submit" class="btn-cancel">Cancel Order</button>
-                                        </form>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <div style="text-align:center; padding:30px; color:#999;">No orders found.</div>
-                <?php endif; ?>
-            </section>
-
             <section id="delivery" class="content-section">
                 <h2 class="section-title">Order Delivery</h2>
 
@@ -874,7 +687,6 @@ include '../../layout/_shop-header.php';
 
                 </div>
             </section>
-
         </main>
     </div>
 </div>

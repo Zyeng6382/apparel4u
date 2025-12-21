@@ -118,6 +118,13 @@ if ($deliveries) {
         text-align: center;
         color: #777;
     }
+
+    /* ===== ACTION BUTTON ALIGNMENT ===== */
+    .card-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
 </style>
 
 <div class="shop-wrapper" style="background-color:#fafafa;">
@@ -178,22 +185,6 @@ if ($deliveries) {
                             </span>
                         </div>
 
-                        <div style="margin:10px 0;">
-                            <?php if ($d->status === 'Preparing'): ?>
-                                <button class="btn-cancel"
-                                    onclick="cancelDelivery('<?= $d->delivery_id ?>')">
-                                    Cancel Order
-                                </button>
-                            <?php endif; ?>
-
-                            <?php if ($d->status === 'Shipping'): ?>
-                                <button class="btn btn-success"
-                                    onclick="completeDelivery('<?= $d->delivery_id ?>')">
-                                    Order Received
-                                </button>
-                            <?php endif; ?>
-                        </div>
-
                         <table class="table">
                             <tr>
                                 <th>Product</th>
@@ -213,6 +204,21 @@ if ($deliveries) {
                             Total: RM <?= number_format($d->total_amount, 2) ?>
                         </div>
 
+                        <div class="card-actions">
+                            <?php if ($d->status === 'Preparing'): ?>
+                                <button class="btn-cancel"
+                                    onclick="cancelDelivery('<?= $d->delivery_id ?>')">
+                                    Cancel Order
+                                </button>
+                            <?php endif; ?>
+
+                            <?php if ($d->status === 'Shipping'): ?>
+                                <button class="btn btn-success"
+                                    onclick="completeDelivery('<?= $d->delivery_id ?>')">
+                                    Order Received
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </section>
             <?php endforeach; ?>
