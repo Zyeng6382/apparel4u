@@ -4,13 +4,21 @@ require 'functions.php';
 $currentPage = 'products';
 $_title = 'Add New Product';
 
+$editData = null;
+if (isset($_GET['id'])) {
+    $target_id = $_GET['id'];
+    $editData = get_product_details($target_id);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $data = [
+        'product_id'   => $_POST['product_id'] ?? '',
         'name'         => $_POST['name'] ?? '',
         'product_code' => $_POST['code'] ?? '',
         'color'        => $_POST['color'] ?? '',
-        'color_code'   => $_POST['color_code'] ?? '',
+        'new_custom_color' => $_POST['new_custom_color'] ?? '',
+        'new_custom_code'  => $_POST['new_custom_code'] ?? '',
         'quantity'     => $_POST['quantity'] ?? 0,
         'category'     => $_POST['category'] ?? '',
         'audience'     => $_POST['audience'] ?? '',
@@ -20,8 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'description'  => $_POST['description'] ?? '',
         'sku'          => $_POST['sku'] ?? ''
     ];
-    $result = add_new_product($data, $_FILES);
 
+    // --- LOGIC SWITCH ---
+    if (!empty($data['product_id'])) {
+        $result = update_product($data, $_FILES);
+    } else {
+        $result = add_new_product($data, $_FILES);
+    }
     if ($result === true) {
         header("Location: products.php");
         exit;
@@ -38,6 +51,7 @@ $jsonColors = json_encode($colors);
 
 <script>
     window.dbColors = <?php echo $jsonColors; ?>;
+    window.currentProduct = <?php echo $editData ? json_encode($editData) : 'null'; ?>;
 </script>
 
 <div class="main">
@@ -68,19 +82,28 @@ $jsonColors = json_encode($colors);
 
                     <div class="form-group">
                         <label>Product Color</label>
-                        <select id="newColor" name="color" style="margin-bottom: 10px;"></select>
-                        <label style="font-size: 12px; color: #666;">Add New Color:</label>
-                        <div class="input-group" style="gap: 5px;">
-                            <input type="text" id="customColorName" placeholder="Name (e.g. Beige)" style="flex: 2;">
-                            <input type="text" id="customColorCode" placeholder="Code (e.g. BEI)" style="flex: 1; text-transform: uppercase;" maxlength="3">
-                            <button type="button" class="btn-small" id="addColorBtn">Add</button>
-                        </div>
-                        <small id="colorMsg" style="color: red; display: none;"></small>
-                    </div>
 
-                    <div class="form-group">
-                        <label>Quantity</label>
-                        <input type="number" id="newQuantity" name="quantity" placeholder="0">
+                        <select id="newColor" name="color" class="form-control" style="margin-bottom: 10px;">
+                        </select>
+
+                        <div id="customColorContainer" style="display: none; background: #f9f9f9; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">
+                            <label style="font-size: 12px; color: #666; font-weight: bold;">New Color Details:</label>
+
+                            <div class="input-group" style="gap: 5px; margin-top: 5px;">
+                                <input type="text"
+                                    id="customColorName"
+                                    name="new_custom_color"
+                                    placeholder="Name (e.g. Beige)"
+                                    style="flex: 2;">
+
+                                <input type="text"
+                                    id="customColorCode"
+                                    name="new_custom_code"
+                                    placeholder="Code (e.g. BEI)"
+                                    style="flex: 1; text-transform: uppercase;"
+                                    maxlength="4">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -125,6 +148,11 @@ $jsonColors = json_encode($colors);
                     </div>
 
                     <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="newQty" name="quantity" placeholder="0" min="0">
+                    </div>
+
+                    <div class="form-group">
                         <label>Product Status</label>
                         <select id="newStatus" name="status">
                             <option value="Active">Active</option>
@@ -134,7 +162,7 @@ $jsonColors = json_encode($colors);
 
                     <div class="form-group">
                         <label>Description</label>
-                        <textarea id="newDesc" name="description" placeholder="Enter product details..." rows="4" style="width: 100%; padding: 10px;"></textarea>
+                        <textarea id="newDesc" name="description" placeholder="Enter product details..." rows="5" style="width: 100%; padding: 10px;"></textarea>
                     </div>
 
                     <div class="form-group">

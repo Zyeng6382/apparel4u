@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 19, 2025 at 06:18 PM
+-- Generation Time: Dec 20, 2025 at 08:16 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -201,7 +201,7 @@ CREATE TABLE `customer` (
   `contact_no` varchar(12) NOT NULL,
   `password` varchar(255) NOT NULL,
   `status` enum('Active','Inactive') NOT NULL,
-  `membership_lvl` enum('Bronze','Gold','Diamond') NOT NULL,
+  `membership_lvl` enum('Bronze','Silver','Gold','Diamond') NOT NULL,
   `profile_pic` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -295,13 +295,73 @@ CREATE TABLE `customer_verifications` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `customer_voucher`
+--
+
+CREATE TABLE `customer_voucher` (
+  `voucher_id` int(11) NOT NULL,
+  `customer_id` varchar(7) NOT NULL,
+  `is_use` tinyint(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `customer_voucher`
+--
+
+INSERT INTO `customer_voucher` (`voucher_id`, `customer_id`, `is_use`) VALUES
+(1, 'CUS-003', 0),
+(1, 'CUS-005', 0),
+(1, 'CUS-007', 0),
+(1, 'CUS-014', 0),
+(1, 'CUS-019', 0),
+(1, 'CUS-021', 0),
+(1, 'CUS-023', 0),
+(1, 'CUS-025', 0),
+(3, 'CUS-002', 0),
+(3, 'CUS-004', 0),
+(3, 'CUS-011', 0),
+(3, 'CUS-012', 0),
+(3, 'CUS-013', 0),
+(3, 'CUS-015', 0),
+(3, 'CUS-018', 0),
+(3, 'CUS-020', 0),
+(3, 'CUS-024', 0),
+(4, 'CUS-001', 0),
+(4, 'CUS-006', 0),
+(4, 'CUS-008', 0),
+(4, 'CUS-009', 0),
+(4, 'CUS-010', 0),
+(4, 'CUS-016', 0),
+(4, 'CUS-017', 0),
+(4, 'CUS-022', 0),
+(6, 'CUS-002', 0),
+(6, 'CUS-004', 0),
+(6, 'CUS-011', 0),
+(6, 'CUS-012', 0),
+(6, 'CUS-013', 0),
+(6, 'CUS-015', 0),
+(6, 'CUS-018', 0),
+(6, 'CUS-020', 0),
+(6, 'CUS-024', 0),
+(7, 'CUS-001', 0),
+(7, 'CUS-006', 0),
+(7, 'CUS-008', 0),
+(7, 'CUS-009', 0),
+(7, 'CUS-010', 0),
+(7, 'CUS-016', 0),
+(7, 'CUS-017', 0),
+(7, 'CUS-022', 0);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `delivery`
 --
 
 CREATE TABLE `delivery` (
   `delivery_id` varchar(7) NOT NULL,
   `delivery_date` date NOT NULL,
-  `status` enum('Preparing','Shipping','Completed','Returned','Cancelled') NOT NULL,
+  `status` enum('Preparing','Shipping','Completed','Cancelled') NOT NULL,
   `admin_id` varchar(7) NOT NULL,
   `order_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -317,7 +377,7 @@ INSERT INTO `delivery` (`delivery_id`, `delivery_date`, `status`, `admin_id`, `o
 ('DEL-004', '2025-11-27', 'Completed', 'ADMN-01', 'ORD-004'),
 ('DEL-005', '2025-11-26', 'Completed', 'ADMN-02', 'ORD-005'),
 ('DEL-006', '2025-11-26', 'Completed', 'ADMN-02', 'ORD-006'),
-('DEL-007', '2025-11-27', 'Returned', 'ADMN-01', 'ORD-007'),
+('DEL-007', '2025-11-27', 'Completed', 'ADMN-01', 'ORD-007'),
 ('DEL-008', '2025-12-01', 'Completed', 'ADMN-01', 'ORD-008'),
 ('DEL-009', '2025-12-03', 'Completed', 'ADMN-02', 'ORD-009'),
 ('DEL-010', '2025-12-05', 'Completed', 'ADMN-02', 'ORD-010'),
@@ -334,7 +394,6 @@ INSERT INTO `delivery` (`delivery_id`, `delivery_date`, `status`, `admin_id`, `o
 CREATE TABLE `e_invoice` (
   `invoice_id` varchar(7) NOT NULL,
   `balance` double(6,2) NOT NULL,
-  `invoice_url` varchar(150) NOT NULL,
   `payment_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -342,20 +401,20 @@ CREATE TABLE `e_invoice` (
 -- Dumping data for table `e_invoice`
 --
 
-INSERT INTO `e_invoice` (`invoice_id`, `balance`, `invoice_url`, `payment_id`) VALUES
-('INV-001', 96.48, '/Apparel4U/file/invoice/INV-001.pdf', 'PAY-001'),
-('INV-002', 65.00, '/Apparel4U/file/invoice/INV-002.pdf', 'PAY-002'),
-('INV-003', 93.00, '/Apparel4U/file/invoice/INV-003.pdf', 'PAY-003'),
-('INV-004', 15.00, '/Apparel4U/file/invoice/INV-004.pdf', 'PAY-004'),
-('INV-005', 40.00, '/Apparel4U/file/invoice/INV-005.pdf', 'PAY-005'),
-('INV-006', 56.00, '/Apparel4U/file/invoice/INV-006.pdf', 'PAY-006'),
-('INV-007', 32.00, '/Apparel4U/file/invoice/INV-007.pdf', 'PAY-007'),
-('INV-008', 85.00, '/Apparel4U/file/invoice/INV-008.pdf', 'PAY-008'),
-('INV-009', 45.00, '/Apparel4U/file/invoice/INV-009.pdf', 'PAY-009'),
-('INV-010', 52.00, '/Apparel4U/file/invoice/INV-010.pdf', 'PAY-010'),
-('INV-011', 75.00, '/Apparel4U/file/invoice/INV-011.pdf', 'PAY-011'),
-('INV-012', 44.00, '/Apparel4U/file/invoice/INV-012.pdf', 'PAY-012'),
-('INV-013', 35.00, '/Apparel4U/file/invoice/INV-013.pdf', 'PAY-013');
+INSERT INTO `e_invoice` (`invoice_id`, `balance`, `payment_id`) VALUES
+('INV-001', 96.48, 'PAY-001'),
+('INV-002', 65.00, 'PAY-002'),
+('INV-003', 93.00, 'PAY-003'),
+('INV-004', 15.00, 'PAY-004'),
+('INV-005', 40.00, 'PAY-005'),
+('INV-006', 56.00, 'PAY-006'),
+('INV-007', 32.00, 'PAY-007'),
+('INV-008', 85.00, 'PAY-008'),
+('INV-009', 45.00, 'PAY-009'),
+('INV-010', 52.00, 'PAY-010'),
+('INV-011', 75.00, 'PAY-011'),
+('INV-012', 44.00, 'PAY-012'),
+('INV-013', 35.00, 'PAY-013');
 
 -- --------------------------------------------------------
 
@@ -596,7 +655,7 @@ CREATE TABLE `product` (
   `product_id` varchar(7) NOT NULL,
   `name` varchar(50) NOT NULL,
   `product_code` varchar(5) NOT NULL,
-  `description` varchar(150) NOT NULL,
+  `description` varchar(1000) NOT NULL,
   `price` double(6,2) NOT NULL,
   `audience_type` enum('Male','Female','Kids','Baby') NOT NULL,
   `category` enum('Upperwear','Bottomwear','Dress','Romper','Hat') NOT NULL,
@@ -609,28 +668,28 @@ CREATE TABLE `product` (
 --
 
 INSERT INTO `product` (`product_id`, `name`, `product_code`, `description`, `price`, `audience_type`, `category`, `date_created`, `product_status`) VALUES
-('PDT-001', 'Summer Floral Dress', 'SFM', 'Stay cool and stylish with our Summer Floral Cotton Dress, made from soft, breathable cotton for warm days. Its vibrant floral print, gentle waistline', 56.50, 'Female', 'Dress', '2025-01-30', 'Active'),
-('PDT-002', 'Classic White Crew Neck', 'CWC', 'Essential white t-shirt made from premium organic cotton. Features a durable ribbed neckline and a relaxed fit suitable for everyday wear. A wardrobe ', 19.99, 'Female', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-003', 'Vintage Denim Jacket', 'VDJ', 'Rugged denim jacket with a vintage wash finish. Includes copper buttons and double chest pockets. Designed to layer perfectly over hoodies or tees for', 65.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-004', 'Silk Button Blouse', 'SBB', 'Elegant silk blouse with a smooth finish and pearl buttons. Perfect for office wear or formal dinners. Lightweight and breathable fabric ensures comfo', 45.50, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-001', 'Summer Floral Dress', 'SFM', 'Stay cool and stylish with our Summer Floral Cotton Dress, made from soft, breathable cotton for warm days. Its vibrant floral print, gentle waistline, and flowy skirt create a flattering, feminine look. Perfect for picnics, strolls, or casual outings, this easy-to-wear dress is a light, comfortable seasonal essential.', 56.50, 'Female', 'Dress', '2025-01-30', 'Active'),
+('PDT-002', 'Classic White Crew Neck', 'CWC', 'Essential white t-shirt made from premium organic cotton. Features a durable ribbed neckline and a relaxed fit suitable for everyday wear. A wardrobe staple that pairs with everything.', 19.99, 'Female', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-003', 'Vintage Denim Jacket', 'VDJ', 'Rugged denim jacket with a vintage wash finish. Includes copper buttons and double chest pockets. Designed to layer perfectly over hoodies or tees for a timeless look.', 65.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
+('PDT-004', 'Silk Button Blouse', 'SBB', 'Elegant silk blouse with a smooth finish and pearl buttons. Perfect for office wear or formal dinners. Lightweight and breathable fabric ensures comfort all day.', 45.50, 'Female', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-005', 'Urban Graphic Hoodie', 'UGH', 'Streetwear inspired hoodie featuring bold back graphics and a kangaroo pocket. Made from heavy fleece blend to keep you warm during chilly evenings.', 55.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-006', 'Linen Resort Shirt', 'LRS', 'Breathable linen shirt with a camp collar. Ideal for tropical vacations or summer parties. The relaxed fit allows for maximum airflow.', 38.00, 'Male', 'Upperwear', '2025-01-30', 'Active'),
 ('PDT-007', 'Long Sleeve Crop Top', 'LSCT', 'Stretch-fit ribbed crop top with a scoop neckline. Great for layering or athletic activities. The fabric wicks moisture and moves with you.', 15.00, 'Female', 'Upperwear', '2025-01-30', 'Active'),
-('PDT-008', 'Slim Fit Chinos', 'SFC', 'Tailored chino trousers offering a sleek silhouette without sacrificing comfort. Made with elastane for stretch. Ideal for smart-casual office environ', 40.00, 'Male', 'Bottomwear', '2025-01-30', 'Active'),
+('PDT-008', 'Slim Fit Chinos', 'SFC', 'Tailored chino trousers offering a sleek silhouette without sacrificing comfort. Made with elastane for stretch. Ideal for smart-casual office environments.', 40.00, 'Male', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-009', 'Distressed Denim Shorts', 'DDS', 'Casual denim shorts with frayed hems and distressed detailing. Classic 5-pocket styling. Perfect for beach days and summer festivals.', 28.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-010', 'Pleated Midi Skirt', 'PMS', 'Flowy midi skirt with permanent pleats. Features an elastic waistband for comfort. Elegant enough for work but casual enough for weekend brunches.', 32.00, 'Female', 'Bottomwear', '2025-01-30', 'Active'),
 ('PDT-011', 'Evening Classy Maxi', 'ECM', 'Luxurious velvet maxi dress with a side slit. Soft to the touch and drapes beautifully for formal occasions.', 85.00, 'Female', 'Dress', '2025-01-30', 'Active'),
 ('PDT-012', 'Casual Wrap Dress', 'CWD', 'Flattering wrap dress with a floral print and tie-waist. Long flutter sleeves make it perfect for spring afternoons.', 45.00, 'Female', 'Dress', '2025-01-30', 'Active'),
 ('PDT-013', 'Utility Denim Romper', 'UDR', 'Short sleeve denim romper with a belted waist and button-down front. Durable yet stylish, suitable for casual day trips.', 52.00, 'Female', 'Romper', '2025-01-30', 'Active'),
-('PDT-014', 'Baby Bear Embroidery Pocket', 'BBEP', 'This cozy Romper offers a relaxed fit and features a unique baby bear embroidery on the chest pocket. Easy button closures and soft breathable fabric ', 25.00, 'Baby', 'Romper', '2025-01-30', 'Active'),
-('PDT-015', 'Round Neck Long Sleeve', 'RNLS', 'Keep your baby cozy in this Round Neck Long Sleeve Dress. Crafted from soft, breathable fabric gentle on delicate skin. Features a relaxed fit for eas', 44.00, 'Baby', 'Dress', '2025-01-30', 'Active'),
+('PDT-014', 'Baby Bear Embroidery Pocket', 'BBEP', 'This cozy Romper offers a relaxed fit and features a unique baby bear embroidery on the chest pocket. Easy button closures and soft breathable fabric make it an essential, cute outfit.', 25.00, 'Baby', 'Romper', '2025-01-30', 'Active'),
+('PDT-015', 'Round Neck Long Sleeve', 'RNLS', 'Keep your baby cozy in this Round Neck Long Sleeve Dress. Crafted from soft, breathable fabric gentle on delicate skin. Features a relaxed fit for easy movement and changing. Perfect for cooler days.', 44.00, 'Baby', 'Dress', '2025-01-30', 'Active'),
 ('PDT-016', 'Classic Wool Fedora', 'CWF', 'Timeless structured fedora made from wool felt. Adds a sharp, polished touch to any autumn or winter outfit.', 35.00, 'Female', 'Hat', '2025-01-30', 'Active'),
-('PDT-017', 'Reversible Bear Wool Hat', 'RBW', 'Keep your baby warm with this Reversible Bear Wool Hat. Made from soft, cozy wool with adorable bear ears. The reversible design offers two cute looks', 20.00, 'Baby', 'Hat', '2025-01-30', 'Active'),
-('PDT-018', 'Oversized Knit Cardigan', 'OKC', 'Wrap yourself in comfort with our Oversized Knit Cardigan. Made from a soft wool blend, it features dropped shoulders and large buttons for a relaxed,', 48.00, 'Female', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-019', 'Classic Pique Polo', 'CPP', 'Upgrade your casual wardrobe with this Classic Pique Polo. Crafted from breathable cotton mesh, it features a structured collar and a regular fit. Ver', 24.50, 'Male', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-020', 'Soft Cotton Leggings', 'SCL', 'Keep your little one comfortable in these Soft Cotton Leggings. Featuring a gentle elastic waistband and stretchy fabric that moves with your baby. Id', 12.00, 'Baby', 'Bottomwear', '2025-01-30', 'Inactive'),
-('PDT-021', 'Dino Graphic Tee', 'DGT', 'Spark imagination with our Dino Graphic Tee. Made from durable, soft cotton that withstands rough play. Features a fun, colorful dinosaur print that k', 18.00, 'Kids', 'Upperwear', '2025-01-30', 'Inactive'),
-('PDT-022', 'Denim Pinafore Dress', 'DPD', 'Adorable Denim Pinafore Dress with adjustable straps and metal buckles. Designed for durability and style, it pairs perfectly with a long-sleeve tee o', 30.00, 'Kids', 'Dress', '2025-01-30', 'Inactive');
+('PDT-017', 'Reversible Bear Wool Hat', 'RBW', 'Keep your baby warm with this Reversible Bear Wool Hat. Made from soft, cozy wool with adorable bear ears. The reversible design offers two cute looks in one. Gentle on skin and perfect for chilly outdoor adventures.', 20.00, 'Baby', 'Hat', '2025-01-30', 'Active'),
+('PDT-018', 'Oversized Knit Cardigan', 'OKC', 'Wrap yourself in comfort with our Oversized Knit Cardigan. Made from a soft wool blend, it features dropped shoulders and large buttons for a relaxed, cozy look. Perfect for layering over tees or dresses on cooler days.', 48.00, 'Female', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-019', 'Classic Pique Polo', 'CPP', 'Upgrade your casual wardrobe with this Classic Pique Polo. Crafted from breathable cotton mesh, it features a structured collar and a regular fit. Versatile enough for the golf course or weekend brunch.', 24.50, 'Male', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-020', 'Soft Cotton Leggings', 'SCL', 'Keep your little one comfortable in these Soft Cotton Leggings. Featuring a gentle elastic waistband and stretchy fabric that moves with your baby. Ideal for crawling, playing, or napping.', 12.00, 'Baby', 'Bottomwear', '2025-01-30', 'Inactive'),
+('PDT-021', 'Dino Graphic Tee', 'DGT', 'Spark imagination with our Dino Graphic Tee. Made from durable, soft cotton that withstands rough play. Features a fun, colorful dinosaur print that kids will love wearing to school or the park.', 18.00, 'Kids', 'Upperwear', '2025-01-30', 'Inactive'),
+('PDT-022', 'Denim Pinafore Dress', 'DPD', 'Adorable Denim Pinafore Dress with adjustable straps and metal buckles. Designed for durability and style, it pairs perfectly with a long-sleeve tee or sweater. Features front pockets for storing little treasures.', 30.00, 'Kids', 'Dress', '2025-01-30', 'Inactive');
 
 -- --------------------------------------------------------
 
@@ -827,6 +886,75 @@ INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `prod
 ('VAR-139', 'DPD-NAVY-M', 35, 'M', 'PDT-022', 'COL-005'),
 ('VAR-140', 'DPD-NAVY-L', 35, 'L', 'PDT-022', 'COL-005');
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `voucher`
+--
+
+CREATE TABLE `voucher` (
+  `voucher_id` int(11) NOT NULL,
+  `voucher_type` enum('Cash','Percentage-Off') NOT NULL,
+  `discount_value` double(6,2) NOT NULL,
+  `minimum_spend` double(6,2) NOT NULL,
+  `required_lvl` enum('Bronze','Silver','Gold','Diamond') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `voucher`
+--
+
+INSERT INTO `voucher` (`voucher_id`, `voucher_type`, `discount_value`, `minimum_spend`, `required_lvl`) VALUES
+(1, 'Cash', 5.00, 40.00, 'Bronze'),
+(2, 'Cash', 10.00, 40.00, 'Silver'),
+(3, 'Cash', 15.00, 40.00, 'Gold'),
+(4, 'Cash', 20.00, 40.00, 'Diamond'),
+(5, 'Percentage-Off', 0.05, 40.00, 'Silver'),
+(6, 'Percentage-Off', 0.10, 40.00, 'Gold'),
+(7, 'Percentage-Off', 0.15, 40.00, 'Diamond');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wishlist`
+--
+
+CREATE TABLE `wishlist` (
+  `wishlist_id` int(11) NOT NULL,
+  `created_at` date NOT NULL DEFAULT current_timestamp(),
+  `customer_id` varchar(7) NOT NULL,
+  `product_id` varchar(7) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `wishlist`
+--
+
+INSERT INTO `wishlist` (`wishlist_id`, `created_at`, `customer_id`, `product_id`) VALUES
+(1, '2025-11-20', 'CUS-001', 'PDT-011'),
+(2, '2025-11-20', 'CUS-001', 'PDT-012'),
+(3, '2025-11-25', 'CUS-001', 'PDT-004'),
+(4, '2025-11-28', 'CUS-002', 'PDT-016'),
+(5, '2025-12-01', 'CUS-003', 'PDT-001'),
+(6, '2025-12-02', 'CUS-003', 'PDT-007'),
+(7, '2025-12-02', 'CUS-004', 'PDT-010'),
+(8, '2025-12-05', 'CUS-007', 'PDT-005'),
+(9, '2025-12-06', 'CUS-007', 'PDT-003'),
+(10, '2025-12-08', 'CUS-009', 'PDT-013'),
+(11, '2025-12-09', 'CUS-010', 'PDT-008'),
+(12, '2025-12-10', 'CUS-012', 'PDT-020'),
+(13, '2025-12-11', 'CUS-013', 'PDT-021'),
+(14, '2025-12-12', 'CUS-014', 'PDT-006'),
+(15, '2025-12-14', 'CUS-014', 'PDT-002'),
+(16, '2025-12-15', 'CUS-017', 'PDT-019'),
+(17, '2025-12-16', 'CUS-020', 'PDT-014'),
+(18, '2025-12-16', 'CUS-020', 'PDT-017'),
+(19, '2025-12-17', 'CUS-021', 'PDT-005'),
+(20, '2025-12-18', 'CUS-022', 'PDT-009'),
+(21, '2025-12-19', 'CUS-023', 'PDT-021'),
+(22, '2025-12-19', 'CUS-024', 'PDT-003'),
+(23, '2025-12-20', 'CUS-025', 'PDT-008');
+
 --
 -- Indexes for dumped tables
 --
@@ -875,6 +1003,13 @@ ALTER TABLE `customer_address`
 --
 ALTER TABLE `customer_verifications`
   ADD PRIMARY KEY (`customer_id`);
+
+--
+-- Indexes for table `customer_voucher`
+--
+ALTER TABLE `customer_voucher`
+  ADD PRIMARY KEY (`voucher_id`,`customer_id`),
+  ADD KEY `customer_id` (`customer_id`);
 
 --
 -- Indexes for table `delivery`
@@ -947,6 +1082,20 @@ ALTER TABLE `product_variant`
   ADD KEY `color_id` (`color_id`);
 
 --
+-- Indexes for table `voucher`
+--
+ALTER TABLE `voucher`
+  ADD PRIMARY KEY (`voucher_id`);
+
+--
+-- Indexes for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  ADD PRIMARY KEY (`wishlist_id`),
+  ADD KEY `customer_id` (`customer_id`),
+  ADD KEY `product_id` (`product_id`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -955,6 +1104,18 @@ ALTER TABLE `product_variant`
 --
 ALTER TABLE `password_resets`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `voucher`
+--
+ALTER TABLE `voucher`
+  MODIFY `voucher_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  MODIFY `wishlist_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- Constraints for dumped tables
@@ -985,6 +1146,13 @@ ALTER TABLE `customer_address`
 --
 ALTER TABLE `customer_verifications`
   ADD CONSTRAINT `customer_verifications_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`);
+
+--
+-- Constraints for table `customer_voucher`
+--
+ALTER TABLE `customer_voucher`
+  ADD CONSTRAINT `customer_voucher_ibfk_1` FOREIGN KEY (`voucher_id`) REFERENCES `voucher` (`voucher_id`),
+  ADD CONSTRAINT `customer_voucher_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`);
 
 --
 -- Constraints for table `delivery`
@@ -1031,6 +1199,13 @@ ALTER TABLE `payment`
 ALTER TABLE `product_variant`
   ADD CONSTRAINT `product_variant_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`),
   ADD CONSTRAINT `product_variant_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `product_color` (`color_id`);
+
+--
+-- Constraints for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  ADD CONSTRAINT `wishlist_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`),
+  ADD CONSTRAINT `wishlist_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
