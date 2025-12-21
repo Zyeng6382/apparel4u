@@ -173,6 +173,33 @@ function update_product($data, $files)
     }
 }
 
+function delete_product($product_id)
+{
+    global $_db;
+
+    try {
+        $_db->beginTransaction();
+
+        // 1. Delete Images (Physical files AND Database rows)
+        // We reuse the helper we wrote earlier!
+        delete_existing_images($product_id);
+
+        // 2. Delete Variant Table Record
+        $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+
+        // 3. Delete Main Product Record
+        $stmt = $_db->prepare("DELETE FROM product WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+
+        $_db->commit();
+        return true;
+    } catch (Exception $e) {
+        $_db->rollBack();
+        return "Error: " . $e->getMessage();
+    }
+}
+
 //  SECTION 3: FUNCTION HELPERS
 // color helper functions
 function create_new_color($name, $code)
