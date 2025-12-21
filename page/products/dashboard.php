@@ -1,5 +1,4 @@
 <?php
-$currentPage = 'dashboard';
 $_title = 'Dashboard';
 require '../../_base.php';
 include '../../layout/_head.php';

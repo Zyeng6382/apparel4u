@@ -4,7 +4,7 @@ require 'functions.php';
 include '../../layout/_head.php';
 include '../../layout/_sidebar.php';
 
-$currentPage = 'products';
+// $currentPage = 'products';
 $_title = 'Product Management';
 
 $products = get_all_products();

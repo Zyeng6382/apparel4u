@@ -1,7 +1,6 @@
 <?php
 require '../../_base.php';
 require 'functions.php';
-$currentPage = 'products';
 $_title = 'Add New Product';
 
 $editData = null;
