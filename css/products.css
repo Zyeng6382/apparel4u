@@ -30,6 +30,10 @@
 }
 
 /* --- Collapsible Alert Box --- */
+.collapsible-container {
+    margin-bottom: 20px;
+}
+
 .collapsible {
     background-color: #eee;
     cursor: pointer;
@@ -40,7 +44,7 @@
     outline: none;
     font-size: 15px;
     border-radius: 6px;
-    margin-bottom: 20px;
+    margin-bottom: 0px;
     transition: 0.3s;
 }
 
@@ -65,6 +69,7 @@
     overflow: hidden;
     background-color: #f1f1f1;
     border-radius: 0 0 6px 6px;
+    margin-bottom: 30px;
 }
 
 /* --- Stock Alert List Items --- */
@@ -156,6 +161,19 @@
     padding: 15px;
     border-bottom: 1px solid #eee;
     vertical-align: middle;
+}
+
+.product-thumbnail {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+.thumbnail-placeholder {
+    width: 40px;
+    height: 40px;
+    background: #eee;
+    border-radius: 4px;
 }
 
 /* --- Status Tags --- */
