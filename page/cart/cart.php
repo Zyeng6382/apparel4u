@@ -25,27 +25,20 @@ $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
     $stmt->execute([$current_user_id]);
-    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN); // Returns array like [1, 3]
+    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN); 
 } catch (Exception $e) {
 }
 
 $available_vouchers = [];
 try {
-    // Select vouchers where required_lvl matches the user's level
-    // (You can change logic to IN(?,?) if Gold can use Silver vouchers too)
     $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
     $stmt->execute([$currentLevel]);
     $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($db_vouchers as $v) {
-        // Map DB types to JS types
-        // DB: 'Cash', 'Percentage-Off'
-        // JS: 'fixed', 'percent'
         $jsType = 'fixed';
         if ($v['voucher_type'] === 'Percentage-Off') $jsType = 'percent';
 
-        // Generate a Label and Code since DB doesn't have them
-        // Example Label: "RM 5.00 OFF (Bronze)"
         $displayLabel = '';
         if ($jsType === 'fixed') {
             $displayLabel = 'RM ' . number_format($v['discount_value'], 2) . ' OFF';
@@ -55,12 +48,12 @@ try {
 
         // Structure for JavaScript
         $available_vouchers[] = [
-            'id'        => $v['voucher_id'],     // 必须叫 'id'，对应 JS 里的 v.id
+            'id'        => $v['voucher_id'],    
             'code'      => 'VOUCHER-' . $v['voucher_id'],
             'type'      => $jsType,
             'value'     => (float)$v['discount_value'],
-            'min_spend' => (float)$v['minimum_spend'], // 必须叫 'min_spend'
-            'label'     => $displayLabel // 必须叫 'label'，对应 JS 里的 selected.label
+            'min_spend' => (float)$v['minimum_spend'],
+            'label'     => $displayLabel 
         ];
     }
 } catch (Exception $e) {
@@ -115,7 +108,6 @@ if (isset($_GET['mode'])) {
             }
         }
     }
-
 
     // Maintain sorting parameters after update
     $redirect_url = "cart.php";
@@ -187,7 +179,7 @@ if ($sort_col && !empty($final_cart_display)) {
         }
 
         if ($valA == $valB) {
-            return 0; // Don't move items if they are equal
+            return 0;
         }
 
         // 3. Handle Sort Direction
@@ -448,6 +440,7 @@ include '../../layout/_shop-header.php';
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const currentUserLevel = "<?php echo $currentLevel; ?>";
+    const sessionVoucherId = "<?php echo isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : ''; ?>";
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

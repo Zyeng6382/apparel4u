@@ -1,7 +1,8 @@
 <?php
-// page/member/checkout.php
+// page/cart/checkout.php
 include '../../_base.php';
 
+// 1. 获取用户信息
 $current_user_id = isset($_SESSION['customer_id']) ? $_SESSION['customer_id'] : 'CUS-022';
 
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
@@ -16,38 +17,9 @@ $stmt = $_db->prepare("
 $stmt->execute([$current_user_id]);
 $saved_addresses = $stmt->fetchAll();
 
-// --- 2. Discount Logic (Fixed) ---
-$voucher_code = '';
-
-if (isset($_POST['voucher_code'])) {
-    // 情况 A: 从购物车过来
-    $voucher_code = $_POST['voucher_code'];
-    $_SESSION['checkout_voucher_code'] = $voucher_code; // 存入 Session
-} elseif (isset($_SESSION['checkout_voucher_code'])) {
-    // 情况 B: 刷新页面，从 Session 取
-    $voucher_code = $_SESSION['checkout_voucher_code'];
-}
-
-$discount_val = 0;
-
-if (isset($_POST['discount_amount'])) {
-    // Case A: Coming directly from cart (POST has data)
-    $discount_val = floatval($_POST['discount_amount']);
-    $_SESSION['checkout_discount'] = $discount_val; // Save to Session
-} elseif (isset($_SESSION['checkout_discount'])) {
-    // Case B: Page reloaded (POST empty, retrieve from Session)
-    $discount_val = $_SESSION['checkout_discount'];
-}
-
-$voucher_code = '';
-if (isset($_POST['voucher_code'])) {
-    $voucher_code = $_POST['voucher_code'];
-    $_SESSION['checkout_voucher_code'] = $voucher_code; // 存 Session 防止刷新丢失
-} elseif (isset($_SESSION['checkout_voucher_code'])) {
-    $voucher_code = $_SESSION['checkout_voucher_code'];
-}
-
-// --- 3. Selected Items Logic ---
+// ======================================================
+// 2. 优先处理：计算 Subtotal (必须放在折扣逻辑之前！)
+// ======================================================
 $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
 
 // Handle "Buy Now" or Session Recovery
@@ -82,13 +54,63 @@ foreach ($selected_keys as $key) {
     }
 }
 
-// --- 4. Final Totals ---
+// 定义运费 (因为折扣逻辑里可能要用到总价判断)
 $shipping_fee = 10.00;
 
-// Calculate Grand Total
+// ======================================================
+// 3. 这里的 Voucher 逻辑 (现在可以使用 $subtotal 了)
+// ======================================================
+
+// A. 获取/更新 Voucher ID
+if (isset($_POST['voucher_code']) && !empty($_POST['voucher_code'])) {
+    // 强制接收来自 Buy Now 或 Cart 的新券
+    $voucher_id = $_POST['voucher_code'];
+    $_SESSION['checkout_voucher_code'] = $voucher_id; 
+} else {
+    // 否则读取 Session 旧券
+    $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
+}
+
+// B. 计算折扣金额
+$discount_val = 0.00;
+$voucher_info_str = ""; 
+
+if (!empty($voucher_id)) {
+    try {
+        $stmt = $_db->prepare("SELECT * FROM voucher WHERE voucher_id = ?");
+        $stmt->execute([$voucher_id]);
+        $v = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($v) {
+            $min_spend = (float)$v['minimum_spend'];
+
+            // ★ 修复点：这里现在可以安全使用 $subtotal 了
+            if ($subtotal >= $min_spend) {
+
+                if ($v['voucher_type'] == 'Percentage-Off') {
+                    $discount_val = $subtotal * (float)$v['discount_value'];
+                    $voucher_info_str = ($v['discount_value'] * 100) . "% Off";
+                } else {
+                    $discount_val = (float)$v['discount_value'];
+                    $voucher_info_str = "RM " . number_format($discount_val, 2) . " Off";
+                }
+
+                // 防止折扣变成负数
+                if ($discount_val > ($subtotal + $shipping_fee)) {
+                    $discount_val = $subtotal + $shipping_fee;
+                }
+            }
+        }
+    } catch (Exception $e) {
+        $discount_val = 0;
+    }
+}
+
+// ======================================================
+// 4. 计算 Grand Total
+// ======================================================
 $grand_total = ($subtotal + $shipping_fee) - $discount_val;
 
-// Safety Check: Ensure total isn't negative
 if ($grand_total < 0) {
     $grand_total = 0;
 }
@@ -116,8 +138,8 @@ include '../../layout/_shop-header.php';
             <input type="hidden" name="final_total" value="<?php echo $grand_total; ?>">
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">
             <input type="hidden" name="purchased_keys" value="<?php echo htmlspecialchars($keys_string); ?>">
-            <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_code); ?>">
-
+            <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_id); ?>">
+            
             <div class="checkout-layout">
 
                 <div class="checkout-main">
@@ -128,15 +150,15 @@ include '../../layout/_shop-header.php';
                         <div class="form-grid">
                             <div class="form-group full-width">
                                 <label>Full Name</label>
-                                <input type="text" name="fullname" id="input-name" class="co-input" placeholder="Enter your full name" required>
+                                <input type="text" name="fullname" id="input-name" class="co-input" placeholder="Enter your full name" required value="<?php echo isset($user->first_name) ? htmlspecialchars($user->first_name . ' ' . $user->last_name) : ''; ?>">
                             </div>
                             <div class="form-group">
                                 <label>Phone Number</label>
-                                <input type="text" name="phone" id="input-phone" class="co-input" placeholder="012-3456789" required>
+                                <input type="text" name="phone" id="input-phone" class="co-input" placeholder="012-3456789" required value="<?php echo isset($user->contact_no) ? htmlspecialchars($user->contact_no) : ''; ?>">
                             </div>
                             <div class="form-group">
                                 <label>Email Address</label>
-                                <input type="email" name="email" id="input-email" class="co-input" placeholder="example@email.com" required>
+                                <input type="email" name="email" id="input-email" class="co-input" placeholder="example@email.com" required value="<?php echo isset($user->email) ? htmlspecialchars($user->email) : ''; ?>">
                             </div>
 
                             <div class="form-group full-width">
@@ -270,7 +292,7 @@ include '../../layout/_shop-header.php';
                             Place Order
                         </button>
 
-                        <a href="cart.php" style="display:block; text-align:center; margin-top:15px; font-size:13px; color:#777; text-decoration:none;">
+                        <a href="../cart/cart.php" style="display:block; text-align:center; margin-top:15px; font-size:13px; color:#777; text-decoration:none;">
                             Change selection
                         </a>
                     </div>
@@ -283,9 +305,9 @@ include '../../layout/_shop-header.php';
 
 <script>
     const currentUser = {
-        name: "<?php echo addslashes($user->first_name . ' ' . $user->last_name); ?>",
-        phone: "<?php echo addslashes($user->contact_no); ?>",
-        email: "<?php echo addslashes($user->email); ?>"
+        name: "<?php echo isset($user->first_name) ? addslashes($user->first_name . ' ' . $user->last_name) : ''; ?>",
+        phone: "<?php echo isset($user->contact_no) ? addslashes($user->contact_no) : ''; ?>",
+        email: "<?php echo isset($user->email) ? addslashes($user->email) : ''; ?>"
     };
 </script>
 <?php include '../../layout/_foot.php'; ?>

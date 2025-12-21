@@ -285,6 +285,9 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
+<link rel="stylesheet" href="../../css/shop.css">
+<link rel="stylesheet" href="../../css/member.css">
+
 <div class="shop-wrapper" style="background-color: #fafafa;">
 
     <div class="profile-layout">

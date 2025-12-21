@@ -81,6 +81,54 @@ foreach ($variants as $v) {
     $stock_data[$key] = $v->product_qty;
 }
 
+// 8. FETCH VOUCHER DATA (For "Buy Now" Logic)
+$current_user_id = $_SESSION['customer_id'] ?? 'CUS-022'; // Fallback
+
+// A. Get Membership Level
+$currentLevel = 'Bronze';
+try {
+    $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
+    $stmt->execute([$current_user_id]);
+    $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($user_data && !empty($user_data['membership_lvl'])) {
+        $currentLevel = trim($user_data['membership_lvl']);
+    }
+} catch (Exception $e) {
+}
+
+// B. Get Used Voucher IDs
+$used_voucher_ids = [];
+try {
+    $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
+    $stmt->execute([$current_user_id]);
+    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+} catch (Exception $e) {
+}
+
+// C. Get Available Vouchers
+$available_vouchers = [];
+try {
+    $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
+    $stmt->execute([$currentLevel]);
+    $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($db_vouchers as $v) {
+        $jsType = ($v['voucher_type'] === 'Percentage-Off') ? 'percent' : 'fixed';
+        $displayLabel = ($jsType === 'fixed')
+            ? 'RM ' . number_format($v['discount_value'], 2) . ' OFF'
+            : ($v['discount_value'] * 100) . '% Discount';
+
+        $available_vouchers[] = [
+            'id'        => $v['voucher_id'],
+            'type'      => $jsType,
+            'value'     => (float)$v['discount_value'],
+            'min_spend' => (float)$v['minimum_spend'],
+            'label'     => $displayLabel
+        ];
+    }
+} catch (Exception $e) {
+}
+
 $_title = $product->name . ' | Apparel4U';
 include '../../layout/_shop-header.php';
 ?>
@@ -156,6 +204,7 @@ include '../../layout/_shop-header.php';
                 </div>
 
                 <form action="../cart/cart_action.php" method="POST" id="addToCartForm">
+                    <input type="hidden" name="is_buy_now" id="is_buy_now" value="0">
                     <input type="hidden" name="product_id" value="<?php echo $product->product_id; ?>">
                     <input type="hidden" name="action" value="add">
                     <input type="hidden" name="name" value="<?php echo $product->name; ?>">
@@ -206,11 +255,39 @@ include '../../layout/_shop-header.php';
                         </div>
                     </div>
 
+                    <div class="pd-option-row">
+                        <span class="option-label">Voucher</span>
+                        <div style="flex: 1;">
+                            <div class="voucher-input-group" style="display:flex; border:1px solid #ddd; border-radius:4px; overflow:hidden; max-width: 300px;">
+                                <input type="text" id="voucher-display" placeholder="Select a voucher" readonly
+                                    style="border:none; padding:8px 10px; flex:1; outline:none;">
+                                <input type="hidden" name="voucher_id" id="input-voucher-id">
+                                <button type="button" onclick="openProductVoucherModal()"
+                                    style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
+                                    Select
+                                </button>
+                            </div>
+                            <div id="voucher-msg" style="font-size:12px; margin-top:5px; color:#28a745; display:none;"></div>
+                        </div>
+                    </div>
+
+                    <div id="prod-voucher-modal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+                        <div class="modal-content" style="background:#fff; width:90%; max-width:400px; border-radius:8px; overflow:hidden;">
+                            <div class="modal-header" style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                                <h4 style="margin:0;">Select Voucher</h4>
+                                <span onclick="closeProductVoucherModal()" style="cursor:pointer; font-size:20px;">&times;</span>
+                            </div>
+                            <div class="modal-body" style="padding:15px; max-height:400px; overflow-y:auto;">
+                                <div id="prod-voucher-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="pd-actions">
                         <button type="submit" class="btn-cart">
                             <i class="fa-solid fa-cart-plus"></i> Add To Cart
                         </button>
-                        <button type="button" class="btn-buy">Buy Now</button>
+                        <button type="button" class="btn-buy" onclick="submitBuyNow()">Buy Now</button>
                     </div>
                 </form>
 
@@ -219,4 +296,102 @@ include '../../layout/_shop-header.php';
     </div>
 </div>
 
+<script>
+    // 1. Pass PHP Data to JS
+    const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
+    const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
+    const productPrice = <?php echo (float)$product->price; ?>;
+
+    const modal = document.getElementById('prod-voucher-modal');
+
+    // --- Voucher Modal Functions ---
+    function openProductVoucherModal() {
+        renderProductVouchers();
+        modal.style.display = 'flex';
+    }
+
+    function closeProductVoucherModal() {
+        modal.style.display = 'none';
+    }
+
+    function renderProductVouchers() {
+        const list = document.getElementById('prod-voucher-list');
+        list.innerHTML = '';
+
+        // Calculate current subtotal based on Quantity selected
+        const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+        const subtotal = productPrice * qty;
+
+        if (dbAvailableVouchers.length > 0) {
+            dbAvailableVouchers.forEach(v => {
+                const isUsed = dbUsedIds.includes(v.id);
+                const minSpend = parseFloat(v.min_spend) || 0;
+                const notEligible = subtotal < minSpend;
+
+                let btnText = "Apply";
+                let btnState = "";
+                let opacity = "1";
+                let bg = "#5e3f44";
+
+                if (isUsed) {
+                    btnText = "Redeemed";
+                    btnState = "disabled";
+                    opacity = "0.5";
+                } else if (notEligible) {
+                    btnText = `Min RM${minSpend}`;
+                    btnState = "disabled";
+                    opacity = "0.5";
+                }
+
+                const div = document.createElement('div');
+                div.style.cssText = "border:1px dashed #5e3f44; border-radius:6px; padding:12px; margin-bottom:10px; background:#fff; display:flex; justify-content:space-between; align-items:center;";
+
+                div.innerHTML = `
+                    <div>
+                        <strong style="color:#333; font-size:14px;">${v.label}</strong><br>
+                        <small style="color:#777;">Min Spend: RM ${minSpend.toFixed(2)}</small>
+                    </div>
+                    <button type="button" 
+                        style="background:${bg}; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; cursor:pointer; opacity:${opacity}"
+                        onclick="applyProductVoucher('${v.id}', '${v.label}')" 
+                        ${btnState}>
+                        ${btnText}
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+        } else {
+            list.innerHTML = '<p style="text-align:center; color:#999;">No vouchers available.</p>';
+        }
+    }
+
+    // Apply Voucher (Updates Hidden Input)
+    function applyProductVoucher(id, label) {
+        document.getElementById('voucher-display').value = label;
+        // This ID is sent to PHP when form submits
+        document.getElementById('input-voucher-id').value = id;
+
+        const msg = document.getElementById('voucher-msg');
+        msg.style.display = 'block';
+        msg.innerText = "Voucher applied! Discount calculated at checkout.";
+
+        closeProductVoucherModal();
+    }
+
+    // Close modal if clicked outside
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeProductVoucherModal();
+        }
+    }
+
+    // --- ★ NEW: Submit Buy Now Function ---
+    function submitBuyNow() {
+        // 1. Set the hidden input to 1
+        document.getElementById('is_buy_now').value = "1";
+        
+        // 2. Submit the form (This sends Product + Qty + Voucher ID)
+        document.getElementById('addToCartForm').submit();
+    }
+</script>
 <?php include '../../layout/_foot.php'; ?>

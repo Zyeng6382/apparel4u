@@ -1,12 +1,9 @@
 <?php
+include '../../_base.php';
 
-include '../../_base.php'; 
+// Handle POST request
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
-
-    $action = $_POST['action'];
-    
-    // Collect Data
     $product_id = $_POST['product_id'];
     $name       = $_POST['name'];
     $price      = $_POST['price'];
@@ -19,10 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
         $_SESSION['cart'] = [];
     }
 
-    // Create Unique Key (e.g. PDT-001_Red_M)
     $cart_key = $product_id . '_' . $color . '_' . $size;
 
-    // Add/Update Cart Session
     if (isset($_SESSION['cart'][$cart_key])) {
         $_SESSION['cart'][$cart_key]['qty'] += $qty;
     } else {
@@ -37,37 +32,35 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
         ];
     }
 
-    // --- NEW REDIRECT LOGIC ---
-    if ($action == 'buy_now') {
+    if (isset($_POST['voucher_id']) && !empty($_POST['voucher_id'])) {
+        $_SESSION['checkout_voucher_code'] = $_POST['voucher_id'];
+    }
+
+    if (isset($_POST['is_buy_now']) && $_POST['is_buy_now'] == '1') {
         ?>
         <!DOCTYPE html>
         <html>
         <head>
-            <title>Redirecting...</title>
+            <title>Redirecting to Checkout...</title>
         </head>
         <body>
-            <p>Redirecting to Checkout...</p>
-            <form id="directCheckout" action="checkout.php" method="POST">
+            <form id="directCheckoutForm" action="../cart/checkout.php" method="POST">
                 <input type="hidden" name="selected_keys[]" value="<?php echo htmlspecialchars($cart_key); ?>">
+                
+                <?php if(isset($_POST['voucher_id'])): ?>
+                    <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($_POST['voucher_id']); ?>">
+                <?php endif; ?>
             </form>
-            
+
             <script>
-                document.getElementById("directCheckout").submit();
+                document.getElementById("directCheckoutForm").submit();
             </script>
-            
-            <div style="padding:20px; text-align:center;">
-                If not redirected, <button onclick="document.getElementById('directCheckout').submit()">Click Here</button>
-            </div>
         </body>
         </html>
         <?php
-        exit();
-    } else {
-        header("Location: ../products/product_detail.php?id=$product_id&status=success");
-        exit();
+        exit(); 
     }
+    header("Location: " . $_SERVER['HTTP_REFERER']);
+    exit();
 }
-
-header("Location: dashboard.php");
-exit();
 ?>
