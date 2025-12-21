@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 20, 2025 at 08:16 PM
+-- Generation Time: Dec 21, 2025 at 12:08 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -623,7 +623,7 @@ CREATE TABLE `payment` (
   `payment_id` varchar(7) NOT NULL,
   `method` varchar(18) NOT NULL,
   `status` enum('Successful','Unsuccessful') NOT NULL,
-  `order_id` varchar(7) NOT NULL
+  `order_id` varchar(7) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
