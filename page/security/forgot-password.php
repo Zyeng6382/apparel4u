@@ -1,6 +1,5 @@
 <?php
 require '../../_base.php';
-require '../../vendor/autoload.php'; // PHPMailer autoload
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
