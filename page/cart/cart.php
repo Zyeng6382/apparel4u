@@ -1,14 +1,78 @@
 <?php
 include '../../_base.php';
 
-// 1. DETERMINE CHECKED ITEMS
+if (isset($_SESSION['customer_id'])) {
+    $current_user_id = $_SESSION['customer_id'];
+} else {
+    $current_user_id = 'CUS-022';
+}
+
+//Membership Level
+$currentLevel = 'Bronze';
+try {
+    $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
+    $stmt->execute([$current_user_id]);
+    $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($user_data && !empty($user_data['membership_lvl'])) {
+        $currentLevel = trim($user_data['membership_lvl']);
+    }
+} catch (Exception $e) {
+}
+
+//Voucher
+$used_voucher_ids = [];
+try {
+    $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
+    $stmt->execute([$current_user_id]);
+    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN); // Returns array like [1, 3]
+} catch (Exception $e) {
+}
+
+$available_vouchers = [];
+try {
+    // Select vouchers where required_lvl matches the user's level
+    // (You can change logic to IN(?,?) if Gold can use Silver vouchers too)
+    $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
+    $stmt->execute([$currentLevel]);
+    $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($db_vouchers as $v) {
+        // Map DB types to JS types
+        // DB: 'Cash', 'Percentage-Off'
+        // JS: 'fixed', 'percent'
+        $jsType = 'fixed';
+        if ($v['voucher_type'] === 'Percentage-Off') $jsType = 'percent';
+
+        // Generate a Label and Code since DB doesn't have them
+        // Example Label: "RM 5.00 OFF (Bronze)"
+        $displayLabel = '';
+        if ($jsType === 'fixed') {
+            $displayLabel = 'RM ' . number_format($v['discount_value'], 2) . ' OFF';
+        } else {
+            $displayLabel = ($v['discount_value'] * 100) . '% Discount';
+        }
+
+        // Structure for JavaScript
+        $available_vouchers[] = [
+            'id'        => $v['voucher_id'],     // 必须叫 'id'，对应 JS 里的 v.id
+            'code'      => 'VOUCHER-' . $v['voucher_id'],
+            'type'      => $jsType,
+            'value'     => (float)$v['discount_value'],
+            'min_spend' => (float)$v['minimum_spend'], // 必须叫 'min_spend'
+            'label'     => $displayLabel // 必须叫 'label'，对应 JS 里的 selected.label
+        ];
+    }
+} catch (Exception $e) {
+}
+
+//Handle Update
 $selected_keys_arr = [];
 $first_load = !isset($_GET['selected']);
 if (!$first_load) {
     $selected_keys_arr = explode(',', $_GET['selected']);
 }
 
-// 2. HANDLE UPDATES
 if (isset($_GET['mode'])) {
     $mode = $_GET['mode'];
 
@@ -281,8 +345,7 @@ include '../../layout/_shop-header.php';
                                     <?php else: ?>
                                         <div class="qty-wrapper-sm">
                                             <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'minus', <?php echo $row['qty']; ?>)">-</button>
-                                            <input type="text" value="<?php echo $row['qty']; ?>" readonly>
-                                            <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'plus', <?php echo $row['qty']; ?>)">+</button>
+                                            <input type="text" value="<?php echo $row['qty']; ?>" readonly class="qty-input"> <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'plus', <?php echo $row['qty']; ?>)">+</button>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -300,21 +363,79 @@ include '../../layout/_shop-header.php';
                     <?php endif; ?>
                 </div>
 
+                <?php
+                $subtotal = 0;
+                foreach ($cart_items as $item) {
+                    $subtotal += $item['price'] * $item['qty'];
+                }
+
+                $shipping = 10.00;
+                $grand_total = $subtotal + $shipping;
+                ?>
+
+
                 <?php if (!empty($final_cart_display)): ?>
                     <div class="cart-summary-section">
                         <div class="summary-box sticky-summary">
+                            <input type="hidden" id="server-subtotal" value="<?php echo $subtotal; ?>">
+                            <input type="hidden" id="server-shipping" value="<?php echo $shipping; ?>">
+
                             <h3>Order Summary</h3>
-                            <div class="summary-row"><span>Subtotal</span><span id="display-subtotal">RM 0.00</span></div>
-                            <div class="summary-row"><span>Shipping</span><span id="display-shipping">RM 0.00</span></div>
-                            <div class="summary-row" id="discount-row" style="display:none; color: #28a745;"><span>Discount</span><span id="display-discount">- RM 0.00</span></div>
-                            <div class="voucher-section">
-                                <input type="text" id="voucher-code" placeholder="Enter Voucher Code" class="voucher-input">
-                                <button type="button" id="apply-btn" class="voucher-btn">Apply</button>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="display-subtotal">RM <?php echo number_format($subtotal, 2); ?></span>
                             </div>
-                            <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
-                            <div class="summary-total"><span>Total</span><span id="display-total" style="color: #5e3f44; font-size: 20px;">RM 0.00</span></div>
+
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span id="display-shipping">RM <?php echo number_format($shipping, 2); ?></span>
+                            </div>
+
+                            <div class="summary-row" id="discount-row" style="display:none; color: #28a745;">
+                                <span>Discount <small id="voucher-label" style="color:#999"></small></span>
+                                <span id="display-discount">- RM 0.00</span>
+                            </div>
+
+                            <div class="summary-total">
+                                <span>Total</span>
+                                <span id="display-total" style="color: #5e3f44; font-size: 20px;">
+                                    RM <?php echo number_format($grand_total, 2); ?>
+                                </span>
+                            </div>
+
                             <input type="hidden" name="discount_amount" id="input-discount" value="0">
+                            <input type="hidden" name="voucher_code" id="input-voucher-code" value="">
+
+                            <div id="system-user-data" data-level="<?php echo htmlspecialchars($currentLevel); ?>"></div>
+
+                            <div class="voucher-section-container">
+                                <div class="voucher-header">
+                                    <span style="color: #5e3f44; font-weight: 600;">Voucher Code</span>
+                                    <span class="badge-level"><?php echo $currentLevel; ?> Member</span>
+                                </div>
+                                <div class="voucher-input-group">
+                                    <input type="text" id="voucher-code" placeholder="Select a voucher" class="voucher-input" readonly>
+                                    <button type="button" id="open-voucher-modal" class="voucher-btn">Select</button>
+                                </div>
+                                <div id="remove-voucher-link" style="display:none; text-align:right; margin-top:5px;">
+                                    <small onclick="removeVoucher()" style="cursor:pointer; text-decoration:underline; color:#999;">Remove Voucher</small>
+                                </div>
+                            </div>
+
+                            <div id="voucher-modal" class="modal-overlay">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4>Available Vouchers</h4>
+                                        <span class="close-modal">&times;</span>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div id="voucher-list-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <button type="submit" id="checkout-btn" class="btn-buy" style="width:100%; margin-top:20px;">Check Out</button>
+
                         </div>
                     </div>
                 <?php endif; ?>
@@ -322,5 +443,11 @@ include '../../layout/_shop-header.php';
         </form>
     </div>
 </div>
+
+<script>
+    const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
+    const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
+    const currentUserLevel = "<?php echo $currentLevel; ?>";
+</script>
 
 <?php include '../../layout/_foot.php'; ?>

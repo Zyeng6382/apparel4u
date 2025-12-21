@@ -6,7 +6,7 @@ include '../../_base.php';
 //     die("Please login first.");
 // }
 // $current_user_id = $_SESSION['customer_id'];
-$current_user_id = 'CUS-025'; // Testing purpose
+$current_user_id = 'CUS-022'; // Testing purpose
 
 
 // ============================================================================

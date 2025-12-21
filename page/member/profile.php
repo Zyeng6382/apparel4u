@@ -47,7 +47,7 @@ include '../../_base.php';
 if (isset($_SESSION['customer_id'])) {
     $current_user_id = $_SESSION['customer_id'];
 } else {
-    $current_user_id = 'CUS-025'; 
+    $current_user_id = 'CUS-022'; 
 }
 
 try {
@@ -519,7 +519,7 @@ include '../../layout/_shop-header.php';
                                 </div>
 
                                 <div id="phoneOtpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
-                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp_log.txt):</label>
+                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp-log.txt):</label>
                                     <div style="display: flex; gap: 10px;">
                                         <input type="text" id="phoneOtpInput" class="form-input" placeholder="654321" maxlength="6" style="width: 120px;">
                                         <button type="button" id="verifyPhoneOtpBtn" class="btn-confirm">Confirm</button>
@@ -801,7 +801,6 @@ include '../../layout/_shop-header.php';
 
 
             <section id="member" class="content-section">
-                <h2 class="section-title">Membership</h2>
                 <h2 class="section-title">Membership</h2>
 
                 <div class="profile-card">

@@ -4,7 +4,7 @@ include '../../_base.php';
 
 header('Content-Type: application/json');
 
-$customer_id = 'CUS-025'; 
+$customer_id = 'CUS-022'; 
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['product_id'])) {
     

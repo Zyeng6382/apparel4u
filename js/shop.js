@@ -1,6 +1,17 @@
 // ============================================
 //  GLOBAL FUNCTIONS (Called by HTML)
 // ============================================
+
+let activeVoucher = null;
+
+// Define Membership Rules
+const membershipRules = {
+    'Bronze': [{ code: 'BRONZE5', type: 'fixed', value: 5, label: 'RM 5.00 OFF' }],
+    'Silver': [{ code: 'SILVER10', type: 'fixed', value: 10, label: 'RM 10.00 OFF' }, { code: 'SILVER05', type: 'percent', value: 0.05, label: '5% Discount' }],
+    'Gold': [{ code: 'GOLD15', type: 'fixed', value: 15, label: 'RM 15.00 OFF' }, { code: 'GOLD10', type: 'percent', value: 0.10, label: '10% Discount' }],
+    'Diamond': [{ code: 'DIAMOND20', type: 'fixed', value: 20, label: 'RM 20.00 OFF' }, { code: 'DIAMOND15', type: 'percent', value: 0.15, label: '15% Discount' }]
+};
+
 function reloadWithState(params) {
     const urlParams = new URLSearchParams(window.location.search);
 
@@ -108,68 +119,256 @@ function updateTotal() {
     if (!subtotalEl) return;
 
     let subtotal = 0;
-
     const checkboxes = document.querySelectorAll('.item-checkbox:checked');
-
     checkboxes.forEach(box => {
-        if (box.dataset.price) {
-            let val = parseFloat(box.dataset.price);
-            if (!isNaN(val)) {
-                subtotal += val;
-            }
-        }
+        if (box.dataset.price) subtotal += parseFloat(box.dataset.price) || 0;
     });
 
-    let shipping = subtotal > 0 ? 10.00 : 0;
-
-    // --- Apply Voucher ---
+    let shipping = 10.00;
     let discount = 0;
-    const savedCode = localStorage.getItem('activeVoucherCode');
 
-    if (savedCode && subtotal > 0) {
-        if (savedCode === 'SAVE10') discount = 10.00;
-        else if (savedCode === 'WELCOME5') discount = subtotal * 0.05;
+    // Check Voucher logic
+    if (activeVoucher) {
+        // Validate Min Spend again
+        if (subtotal < activeVoucher.min_spend) {
+            alert(`Purchase amount must be at least RM ${activeVoucher.min_spend.toFixed(2)} to use this voucher.`);
+            removeVoucher();
+            return; 
+        }
 
-        // Auto-fill Visuals
-        const codeInput = document.getElementById('voucher-code');
-        const applyBtn = document.getElementById('apply-btn');
-        if (codeInput && applyBtn) {
-            if (codeInput.value === '') codeInput.value = savedCode;
-            applyBtn.innerText = "Update";
-            applyBtn.style.background = "#5e3f44";
+        if (activeVoucher.type === 'fixed') {
+            discount = activeVoucher.value;
+        } else if (activeVoucher.type === 'percent') {
+            discount = subtotal * activeVoucher.value;
+        }
+        
+        if (discount > subtotal + shipping) discount = subtotal + shipping;
+    }if (activeVoucher) {
+
+        let safeSubtotal = subtotal || 0;
+
+        let minSpend = 0;
+        if (activeVoucher.min_spend) {
+            minSpend = parseFloat(activeVoucher.min_spend);
+        }
+
+        console.log(`Checking: Subtotal ${safeSubtotal} vs MinSpend ${minSpend}`);
+
+        if (safeSubtotal < minSpend) {
+            alert(`Purchase amount must be at least RM ${minSpend.toFixed(2)} to use this voucher.`);
+            removeVoucher(); 
+            return; 
+        }
+
+        if (activeVoucher.type === 'fixed') {
+            discount = parseFloat(activeVoucher.value);
+        } else if (activeVoucher.type === 'percent') {
+            discount = safeSubtotal * parseFloat(activeVoucher.value);
+        }
+        
+        if (discount > safeSubtotal + shipping) {
+            discount = safeSubtotal + shipping;
         }
     }
 
-    if (discount > subtotal) discount = subtotal;
-
-    const discountInput = document.getElementById('input-discount');
-    if (discountInput) discountInput.value = discount.toFixed(2);
-
     let grandTotal = subtotal + shipping - discount;
-    if (grandTotal < 0) grandTotal = 0;
 
-    // Update Text
+    // Update UI Texts
+    subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
     document.getElementById('display-shipping').innerText = 'RM ' + shipping.toFixed(2);
     document.getElementById('display-total').innerText = 'RM ' + grandTotal.toFixed(2);
-    subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
 
-    const discountRow = document.getElementById('discount-row');
-    const discountDisplay = document.getElementById('display-discount');
-    if (discountDisplay && discountRow) {
-        discountDisplay.innerText = '- RM ' + discount.toFixed(2);
-        discountRow.style.display = (discount > 0) ? 'flex' : 'none';
+    // Update Discount UI
+    const discRow = document.getElementById('discount-row');
+    if (discount > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('display-discount').innerText = '- RM ' + discount.toFixed(2);
+        document.getElementById('voucher-label').innerText = `(${activeVoucher.code})`;
+    } else {
+        discRow.style.display = 'none';
     }
 
-    // Toggle Checkout Button
-    const btn = document.getElementById('checkout-btn');
-    if (subtotal === 0) {
-        btn.disabled = true;
-        btn.style.opacity = '0.6';
-        btn.innerText = 'Select Items';
+    // Update Hidden Inputs
+    const inputDisc = document.getElementById('input-discount');
+    if (inputDisc) inputDisc.value = discount.toFixed(2);
+
+    // Pass the Voucher ID (Not code, because Payment needs to know ID to update DB)
+    const inputCode = document.getElementById('input-voucher-code');
+    if (inputCode) {
+        inputCode.value = (activeVoucher) ? activeVoucher.id : ''; 
+    }
+}
+
+function getUserLevel() {
+    const levelElement = document.getElementById('system-user-data');
+    return levelElement ? levelElement.getAttribute('data-level').trim() : 'Bronze';
+}
+
+function renderVouchers() {
+    const listContainer = document.getElementById('voucher-list-container');
+    if(!listContainer) return;
+
+    listContainer.innerHTML = '';
+    
+    // Get Subtotal for Min Spend Check
+    const subtotal = parseFloat(document.getElementById('server-subtotal').value) || 0;
+
+    if (dbAvailableVouchers.length > 0) {
+        dbAvailableVouchers.forEach(v => {
+            // Check if ID is in the used list
+            const isUsed = dbUsedIds.includes(v.id); 
+            // Check Min Spend
+            const notEligible = subtotal < v.min_spend;
+
+            let btnText = "Apply";
+            let btnState = "";
+            let opacity = "1";
+
+            if (isUsed) {
+                btnText = "Redeemed";
+                btnState = "disabled";
+                opacity = "0.5";
+            } else if (notEligible) {
+                btnText = `Min RM${v.min_spend}`;
+                btnState = "disabled";
+                opacity = "0.5";
+            }
+
+            const div = document.createElement('div');
+            div.className = 'styled-voucher-box';
+            div.style.padding = "10px";
+            div.style.marginBottom = "10px";
+            
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="color:#5e3f44">${v.label}</strong><br>
+                        <small style="color:#777">Min Spend: RM ${v.min_spend.toFixed(2)}</small>
+                    </div>
+                    <button type="button" 
+                        style="background:#5e3f44; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; opacity:${opacity}"
+                        onclick="selectVoucher(${v.id})" 
+                        ${btnState}>
+                        ${btnText}
+                    </button>
+                </div>`;
+            listContainer.appendChild(div);
+        });
     } else {
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.innerText = 'Checkout Selected';
+        listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
+    }
+}
+
+window.selectVoucher = function(id) {
+    console.log("正在尝试选择 Voucher ID:", id); 
+    console.log("当前可用的 Vouchers:", dbAvailableVouchers); 
+
+    const selected = dbAvailableVouchers.find(v => v.id == id);
+    
+    if (selected) {
+        activeVoucher = selected;
+        console.log("Success apply voucher:", activeVoucher);
+
+        const voucherInput = document.getElementById('voucher-code');
+        const removeLink = document.getElementById('remove-voucher-link');
+        const modal = document.getElementById('voucher-modal');
+        const openBtn = document.getElementById('open-voucher-modal');
+
+        if(voucherInput) voucherInput.value = selected.label; 
+        
+        if(removeLink) removeLink.style.display = 'block';
+        if(modal) modal.style.display = "none";
+        if(openBtn) openBtn.innerText = "Change";
+
+        updateTotal();
+    } else {
+        console.error("Fail to find voucher with id:" + id );
+        alert("Unable to use this voucher");
+    }
+}
+
+// Remove Voucher
+window.removeVoucher = function() {
+    activeVoucher = null;
+    document.getElementById('voucher-code').value = '';
+    document.getElementById('remove-voucher-link').style.display = 'none';
+    updateTotal();
+}
+
+// Render Voucher List inside Modal
+function renderVouchers() {
+    const listContainer = document.getElementById('voucher-list-container');
+    if (!listContainer) return;
+
+    listContainer.innerHTML = '';
+
+    // 1. 获取当前购物车总金额 (为了检查 Min Spend)
+    const subInput = document.getElementById('server-subtotal');
+    let currentSubtotal = 0;
+    if (subInput) currentSubtotal = parseFloat(subInput.value) || 0;
+
+    // 2. 检查是否有 PHP 传过来的数据
+    // ★★★ 这里就是你问的位置 ★★★
+    if (typeof dbAvailableVouchers !== 'undefined' && dbAvailableVouchers.length > 0) {
+        
+        dbAvailableVouchers.forEach(v => {
+            // A. 检查是否已使用 (对比数据库传来的 ID 列表)
+            // 注意：使用 == 来兼容数字和字符串
+            const isUsed = dbUsedIds.some(usedId => usedId == v.id);
+
+            // B. 检查最低消费
+            const minSpend = parseFloat(v.min_spend) || 0;
+            const notEligible = currentSubtotal < minSpend;
+
+            // C. 决定按钮状态
+            let btnText = "Apply";
+            let btnState = "";
+            let opacity = "1";
+            let cursor = "pointer";
+
+            if (isUsed) {
+                btnText = "Redeemed";
+                btnState = "disabled";
+                opacity = "0.5";
+                cursor = "not-allowed";
+            } else if (notEligible) {
+                btnText = `Min RM${minSpend}`; // 提示还要买多少
+                btnState = "disabled";
+                opacity = "0.5";
+                cursor = "not-allowed";
+            }
+
+            // D. 创建 HTML
+            const div = document.createElement('div');
+            div.className = 'styled-voucher-box'; // 使用我们之前定义的样式类
+            
+            // 如果没有 CSS 类，使用内联样式兜底
+            div.style.cssText = "border:1px dashed #5e3f44; border-radius:6px; padding:12px; margin-bottom:10px; background:#fff;";
+
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="color:#5e3f44; font-size:14px;">${v.label}</strong>
+                        <br>
+                        <small style="color:#777; font-size:11px;">Min Spend: RM ${minSpend.toFixed(2)}</small>
+                    </div>
+                    <button type="button" 
+                        style="background:#5e3f44; color:#fff; border:none; padding:6px 15px; border-radius:4px; font-size:12px; cursor:${cursor}; opacity:${opacity}; transition:0.2s;"
+                        onclick="selectVoucher('${v.id}')" 
+                        ${btnState}>
+                        ${btnText}
+                    </button>
+                </div>`;
+            
+            listContainer.appendChild(div);
+        });
+
+    } else {
+        // 3. 如果没有优惠券 (Else 的情况)
+        listContainer.innerHTML = `
+            <div style="text-align:center; padding:20px; color:#999;">
+                <p>No vouchers available for your level.</p>
+            </div>`;
     }
 }
 
@@ -250,44 +449,29 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // Voucher Button
-    const applyBtn = document.getElementById('apply-btn');
-    if (applyBtn) {
-        applyBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            const codeInput = document.getElementById('voucher-code');
-            const code = codeInput.value.trim().toUpperCase();
+    const vModal = document.getElementById('voucher-modal');
+    const vOpenBtn = document.getElementById('open-voucher-modal');
+    const vCloseBtn = document.querySelector('.close-modal');
 
-            if (code === "") {
-                localStorage.removeItem('activeVoucherCode');
-                document.getElementById('input-discount').value = 0;
-                alert("Voucher removed.");
-                applyBtn.innerText = "Apply";
-                updateTotal();
-                return;
-            }
-
-            let isValid = false;
-            let message = "";
-
-            if (code === 'SAVE10') {
-                isValid = true;
-                message = "Voucher SAVE10 Applied!";
-            } else if (code === 'WELCOME5') {
-                isValid = true;
-                message = "Voucher WELCOME5 Applied!";
-            } else {
-                alert("Invalid voucher code.");
-                return;
-            }
-
-            if (isValid) {
-                alert(message);
-                localStorage.setItem('activeVoucherCode', code);
-                updateTotal();
-                applyBtn.innerText = "Update";
-            }
+    if (vOpenBtn) {
+        vOpenBtn.addEventListener('click', () => {
+            renderVouchers();
+            if (vModal) vModal.style.display = "block";
         });
     }
+
+    if (vCloseBtn) {
+        vCloseBtn.addEventListener('click', () => {
+            if (vModal) vModal.style.display = "none";
+        });
+    }
+
+    // Close modal if clicked outside
+    window.addEventListener('click', (e) => {
+        if (e.target == vModal) {
+            vModal.style.display = "none";
+        }
+    });
 
     // Gallery Swap
     const mainImg = document.getElementById('mainImg');
@@ -580,7 +764,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (data.status === 'success') {
                     if (!data.ids || data.ids.trim() === "") {
                         alert("No similar products found. Try a different image!");
-                        resetModal(); 
+                        resetModal();
                     } else {
                         setTimeout(() => {
                             window.location.href = '/Apparel4U/page/cart/dashboard.php?img_search=' + encodeURIComponent(data.ids);

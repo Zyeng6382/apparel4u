@@ -1,4 +1,5 @@
 <?php
+//page/payment/place_order.php
 include '../../_base.php';
 
 // --- HELPER FUNCTION: AUTO GENERATE NEXT ID (e.g., ORD-013) ---
@@ -36,7 +37,12 @@ $discount       = floatval($_POST['discount_amount'] ?? 0);
 $purchased_keys_str = $_POST['purchased_keys'] ?? '';
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 
-$current_user_id = 'CUS-025';
+if (isset($_SESSION['customer_id'])) {
+    $current_user_id = $_SESSION['customer_id'];
+} else {
+    // Fallback for testing or non-logged in users
+    $current_user_id = 'CUS-022';
+}
 
 try {
     $_db->beginTransaction();
@@ -92,6 +98,22 @@ try {
     $pay_status = ($payment_method == 'COD') ? 'Unsuccessful' : 'Successful';
     if ($payment_method == 'COD') $pay_status = 'Successful';
 
+    $voucher_id_used = isset($_POST['voucher_code']) ? intval($_POST['voucher_code']) : 0;
+    
+    if ($voucher_id_used > 0 && !empty($current_user_id)) {
+        try {
+            // Update the specific voucher for this customer to "Used"
+            $stmt = $_db->prepare("
+                UPDATE customer_voucher 
+                SET is_use = 1 
+                WHERE customer_id = ? AND voucher_id = ?
+            ");
+            $stmt->execute([$current_user_id, $voucher_id_used]);
+        } catch (Exception $e) {
+            error_log("DB Update Error: " . $e->getMessage());
+        }
+    }
+
     $method_map = [
         'TNG' => 'TNG E-Wallet',
         'STRIPE' => 'Credit Card',
@@ -117,7 +139,6 @@ try {
     die("Error creating order: " . $e->getMessage());
 }
 
-// 4. CLEAR PURCHASED ITEMS FROM SESSION
 if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
     foreach ($purchased_keys_arr as $keyToDelete) {
         if (isset($_SESSION['cart'][$keyToDelete])) {

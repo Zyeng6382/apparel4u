@@ -2,7 +2,7 @@
 // page/member/checkout.php
 include '../../_base.php';
 
-$current_user_id = 'CUS-025';
+$current_user_id = isset($_SESSION['customer_id']) ? $_SESSION['customer_id'] : 'CUS-022';
 
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
 $stmt->execute([$current_user_id]);
@@ -16,34 +16,82 @@ $stmt = $_db->prepare("
 $stmt->execute([$current_user_id]);
 $saved_addresses = $stmt->fetchAll();
 
+// --- 2. Discount Logic (Fixed) ---
+$voucher_code = '';
+
+if (isset($_POST['voucher_code'])) {
+    // 情况 A: 从购物车过来
+    $voucher_code = $_POST['voucher_code'];
+    $_SESSION['checkout_voucher_code'] = $voucher_code; // 存入 Session
+} elseif (isset($_SESSION['checkout_voucher_code'])) {
+    // 情况 B: 刷新页面，从 Session 取
+    $voucher_code = $_SESSION['checkout_voucher_code'];
+}
+
+$discount_val = 0;
+
+if (isset($_POST['discount_amount'])) {
+    // Case A: Coming directly from cart (POST has data)
+    $discount_val = floatval($_POST['discount_amount']);
+    $_SESSION['checkout_discount'] = $discount_val; // Save to Session
+} elseif (isset($_SESSION['checkout_discount'])) {
+    // Case B: Page reloaded (POST empty, retrieve from Session)
+    $discount_val = $_SESSION['checkout_discount'];
+}
+
+$voucher_code = '';
+if (isset($_POST['voucher_code'])) {
+    $voucher_code = $_POST['voucher_code'];
+    $_SESSION['checkout_voucher_code'] = $voucher_code; // 存 Session 防止刷新丢失
+} elseif (isset($_SESSION['checkout_voucher_code'])) {
+    $voucher_code = $_SESSION['checkout_voucher_code'];
+}
+
+// --- 3. Selected Items Logic ---
 $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
+
+// Handle "Buy Now" or Session Recovery
 if (empty($selected_keys) && isset($_SESSION['buy_now_keys'])) {
     $selected_keys = $_SESSION['buy_now_keys'];
 }
 
-$discount_val  = isset($_POST['discount_amount']) ? floatval($_POST['discount_amount']) : 0;
-$keys_string = implode(',', $selected_keys);
+// Backup selected keys to session
+if (!empty($selected_keys)) {
+    $_SESSION['checkout_keys'] = $selected_keys;
+} elseif (empty($selected_keys) && isset($_SESSION['checkout_keys'])) {
+    $selected_keys = $_SESSION['checkout_keys'];
+}
 
+// Redirect if empty
+if (empty($selected_keys)) {
+    header("Location: ../cart/cart.php");
+    exit();
+}
+
+$keys_string = implode(',', $selected_keys);
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $order_items = [];
 $subtotal = 0;
 
-if (!empty($selected_keys)) {
-    foreach ($selected_keys as $key) {
-        if (isset($cart_items[$key])) {
-            $item = $cart_items[$key];
-            $order_items[] = $item;
-            $subtotal += ($item['price'] * $item['qty']);
-        }
+// Calculate Subtotal
+foreach ($selected_keys as $key) {
+    if (isset($cart_items[$key])) {
+        $item = $cart_items[$key];
+        $order_items[] = $item;
+        $subtotal += ($item['price'] * $item['qty']);
     }
-} else {
-    header("Location: cart.php");
-    exit();
 }
 
-// --- 5. FINAL TOTALS ---
+// --- 4. Final Totals ---
 $shipping_fee = 10.00;
+
+// Calculate Grand Total
 $grand_total = ($subtotal + $shipping_fee) - $discount_val;
+
+// Safety Check: Ensure total isn't negative
+if ($grand_total < 0) {
+    $grand_total = 0;
+}
 
 $_title = 'Checkout | Apparel4U';
 include '../../layout/_shop-header.php';
@@ -68,6 +116,7 @@ include '../../layout/_shop-header.php';
             <input type="hidden" name="final_total" value="<?php echo $grand_total; ?>">
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">
             <input type="hidden" name="purchased_keys" value="<?php echo htmlspecialchars($keys_string); ?>">
+            <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_code); ?>">
 
             <div class="checkout-layout">
 
@@ -193,14 +242,17 @@ include '../../layout/_shop-header.php';
                 <div class="checkout-sidebar">
                     <div class="summary-box sticky-box">
                         <h3 style="margin-top:0;">Payment Details</h3>
+
                         <div class="summary-row">
                             <span>Merchandise Subtotal</span>
                             <span>RM <?php echo number_format($subtotal, 2); ?></span>
                         </div>
+
                         <div class="summary-row">
                             <span>Shipping Fee</span>
                             <span>RM <?php echo number_format($shipping_fee, 2); ?></span>
                         </div>
+
                         <?php if ($discount_val > 0): ?>
                             <div class="summary-row" style="color: #28a745;">
                                 <span>Discount Applied</span>
@@ -208,13 +260,16 @@ include '../../layout/_shop-header.php';
                             </div>
                         <?php endif; ?>
                         <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
+
                         <div class="summary-total">
                             <span>Total Payment</span>
                             <span style="color: #5e3f44; font-size: 24px;">RM <?php echo number_format($grand_total, 2); ?></span>
                         </div>
+
                         <button type="submit" class="btn-buy" style="width: 100%; margin-top: 20px; font-weight: bold;">
                             Place Order
                         </button>
+
                         <a href="cart.php" style="display:block; text-align:center; margin-top:15px; font-size:13px; color:#777; text-decoration:none;">
                             Change selection
                         </a>
