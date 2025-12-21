@@ -110,6 +110,19 @@ function toggleEdit(enable) {
     }
 }
 
+function cancelEdit() {
+    // 1. Hide Email Elements
+    document.getElementById('otpContainer').style.display = 'none';
+    document.getElementById('sendOtpBtn').style.display = 'none';
+    document.getElementById('otpInput').value = ''; // Optional: clear input
+
+    // 2. Hide Phone Elements (ADD THESE LINES)
+    document.getElementById('phoneOtpContainer').style.display = 'none';
+    document.getElementById('sendPhoneOtpBtn').style.display = 'none';
+    document.getElementById('phoneOtpInput').value = ''; // Clear the phone input
+    document.getElementById('phoneOtpMessage').innerText = ''; // Clear any success/error messages
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     // --- 1. 获取元素 ---
     const sendOtpBtn = document.getElementById('sendOtpBtn');

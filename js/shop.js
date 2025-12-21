@@ -376,31 +376,31 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
     //  PDF RECEIPT GENERATION
     // ============================================
-    // const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
-    // if (downloadPdfBtn) {
-    //     downloadPdfBtn.addEventListener('click', function () {
-    //         const element = document.getElementById('receipt-content');
+    if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', function () {
+            const element = document.getElementById('receipt-content');
 
-    //         const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
+            const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-    //         // Set PDF options
-    //         const opt = {
-    //             margin: 0.5,
-    //             filename: filename,
-    //             image: { type: 'jpeg', quality: 0.98 },
-    //             html2canvas: { scale: 2 },
-    //             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-    //         };
+            // Set PDF options
+            const opt = {
+                margin: 0.5,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
 
-    //         // Generate
-    //         if (typeof html2pdf !== 'undefined') {
-    //             html2pdf().set(opt).from(element).save();
-    //         } else {
-    //             alert("Error: PDF Library not loaded.");
-    //         }
-    //     });
-    // }
+            // Generate
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(element).save();
+            } else {
+                alert("Error: PDF Library not loaded.");
+            }
+        });
+    }
 
 
     // ============================================

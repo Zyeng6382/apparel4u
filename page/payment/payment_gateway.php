@@ -3,23 +3,41 @@
 include '../../_base.php';
 
 // 1. RECEIVE DATA FROM CHECKOUT
-// If user tries to access this page directly without submitting the form, redirect them.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: cart.php");
     exit();
 }
 
 // 2. EXTRACT DATA
-$post_data = $_POST; // We keep all data to pass it forward
-$method = $_POST['payment_method'] ?? 'COD'; // Get the method (STRIPE, TNG, BANK, COD)
+$post_data = $_POST; 
+$method = $_POST['payment_method'] ?? 'COD';
+
+
 
 // 3. DETERMINE NEXT ACTION
-// If Stripe, go to stripe_init.php. For others, go straight to place_order.php
-$form_action = ($method === 'STRIPE') ? 'stripe_init.php' : 'place_order.php';
+if ($method === 'STRIPE') {
+    $form_action = 'stripe_init.php'; 
+} else {
+    // 如果是会员升级，跳去 process_upgrade.php
+    if ($purchase_type === 'membership') {
+        $form_action = '../../page/member/process_upgrade.php';
+    } else {
+        // 否则跳去普通的下单页面
+        $form_action = 'place_order.php';
+    }
+}
 
 $_title = 'Payment Gateway | Apparel4U';
 include '../../layout/_shop-header.php';
 ?>
+
+<form action="<?php echo $form_action; ?>" method="POST" id="paymentForm">
+    
+    <?php foreach ($_POST as $key => $val): ?>
+        <input type="hidden" name="<?php echo htmlspecialchars($key); ?>" value="<?php echo htmlspecialchars($val); ?>">
+    <?php endforeach; ?>
+
+    </form>
 
 <link rel="stylesheet" href="../../css/shop.css">
 

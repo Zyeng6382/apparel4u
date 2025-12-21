@@ -1,5 +1,4 @@
 <?php
-// search_image_handler.php
 
 header('Content-Type: application/json');
 
@@ -28,8 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['visual_file'])) {
     curl_close($ch);
 
     if ($httpcode == 200) {
-        // Python returns JSON: { "status": "success", "ids": ["101", "104"] }
-        // We pass this directly back to JS
         echo $result; 
     } else {
         echo json_encode(['status' => 'error', 'message' => 'AI Engine Offline']);

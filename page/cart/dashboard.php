@@ -100,7 +100,6 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
         }
     }
 
-    // 3. Run Query only if we have valid IDs
     if (!empty($image_conditions)) {
         $sql_or = implode(' OR ', $image_conditions);
 
@@ -166,22 +165,22 @@ if (!$is_search_mode) {
     $sections = [
         'Female' => [
             'title' => 'Female Apparel',
-            'link' => '../product/category.php?audience=Female',
+            'link' => '../products/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
-            'link' => '../product/category.php?audience=Male',
+            'link' => '../products/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
-            'link' => '../product/category.php?audience=Kids',
+            'link' => '../products/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
-            'link' => '../product/category.php?audience=Baby',
+            'link' => '../products/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
     ];
@@ -223,7 +222,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="../product/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
@@ -267,7 +266,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="../product/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <?php if ($current_user_id): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
