@@ -2,12 +2,14 @@
 session_start();
 
 $currentPage = 'customer-delivery';
-$_title = 'My Deliveries';
+$_title = 'My Orders & Deliveries';
+
 include '../../_base.php';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
-// --- TEMP: HARDCODE CUSTOMER (FOR TESTING ONLY) ---
-$customerId = 'CUS-001'; // must exist in cart.customer_id
+/* ===== TEMP CUSTOMER ===== */
+$customerId = 'CUS-001';
 
 /* ================= MODEL ================= */
 $stmt = $_db->prepare("
@@ -27,6 +29,7 @@ $orderItems = [];
 if ($deliveries) {
     $orderIds = array_column($deliveries, 'order_id');
     $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+
     $itemStmt = $_db->prepare("
         SELECT oi.order_id, p.name, oi.order_qty, p.price
         FROM order_item oi
@@ -34,6 +37,7 @@ if ($deliveries) {
         WHERE oi.order_id IN ($placeholders)
     ");
     $itemStmt->execute($orderIds);
+
     foreach ($itemStmt as $item) {
         $orderItems[$item->order_id][] = $item;
     }
@@ -41,98 +45,70 @@ if ($deliveries) {
 ?>
 
 <style>
-    /* ==== KEEP ALL YOUR ORIGINAL STYLES ==== */
-    body {
-        background: #f5f7fb;
-        font-family: Arial, sans-serif;
+    /* ===== PROFILE STYLE TABS ===== */
+    .shop-wrapper {
+        width: 100%;
     }
 
-    .container {
-        margin: auto;
-    }
-
-    h1 {
+    .profile-tabs {
+        display: flex;
+        gap: 30px;
         margin-bottom: 25px;
-        color: #333;
+        border-bottom: 1px solid #eee;
     }
 
-    .card {
-        background: #fff;
-        border-radius: 14px;
-        padding: 22px 26px;
-        margin-bottom: 28px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
-        transition: .25s;
-    }
-
-    .card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 32px rgba(0, 0, 0, .12);
-    }
-
-    .header strong {
-        font-size: 18px;
-        color: #222;
-    }
-
-    .info {
-        line-height: 1.6;
-        font-size: 14px;
-        color: #555;
-    }
-
-    .badge {
-        padding: 7px 18px;
-        border-radius: 30px;
-        font-size: 13px;
+    .profile-tab {
+        background: none;
+        border: none;
+        padding: 10px 0;
+        font-size: 15px;
         font-weight: 600;
-        white-space: nowrap;
+        color: #777;
+        cursor: pointer;
+        position: relative;
     }
 
-    .badge[data-status="Preparing"] {
+    .profile-tab.active {
+        color: #5e3f44;
+    }
+
+    .profile-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #5e3f44;
+        border-radius: 3px 3px 0 0;
+    }
+
+    /* ===== DELIVERY CARD ===== */
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-Preparing {
         background: #fff3cd;
         color: #856404;
     }
 
-    .badge[data-status="Shipping"] {
+    .status-Shipping {
         background: #cce5ff;
         color: #004085;
     }
 
-    .badge[data-status="Completed"] {
+    .status-Completed {
         background: #d4edda;
         color: #155724;
     }
 
-    .badge[data-status="Cancelled"] {
+    .status-Cancelled {
         background: #f8f9fa;
         color: #6c757d;
-    }
-
-    .table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 18px;
-        font-size: 14px;
-    }
-
-    .table th {
-        background: #f8f9fb;
-        padding: 12px 10px;
-        text-align: left;
-        font-weight: 600;
-        color: #444;
-        border-bottom: 1px solid #e0e0e0;
-    }
-
-    .table td {
-        padding: 12px 10px;
-        border-bottom: 1px solid #eee;
-        color: #555;
-    }
-
-    .table tr:last-child td {
-        border-bottom: none;
     }
 
     .empty {
@@ -141,97 +117,180 @@ if ($deliveries) {
         border-radius: 14px;
         text-align: center;
         color: #777;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
-    }
-
-    /* CANCEL BUTTON */
-    .cancel-btn {
-        background: #dc3545;
-        color: #fff;
-        border: none;
-        padding: 6px 12px;
-        border-radius: 4px;
-        cursor: pointer;
-        margin-left: 12px;
-        font-size: 13px;
-    }
-
-    .cancel-btn:disabled {
-        background: #ccc;
-        cursor: not-allowed;
     }
 </style>
 
-<div class="container">
-    <h1>My Upcoming Deliveries</h1>
+<div class="shop-wrapper" style="background-color:#fafafa;">
+    <div class="profile-layout">
+        <!-- MAIN CONTENT -->
+        <main class="profile-content">
 
-    <?php if (!$deliveries): ?>
-        <div class="empty">
-            <h3>No Upcoming Deliveries 🚚</h3>
-            <p>Your orders are all up to date.</p>
-        </div>
-    <?php endif; ?>
+            <section class="content-section">
+                <h2 class="section-title">My Orders & Deliveries</h2>
+                <p style="color:#777;font-size:14px;">
+                    Track delivery status and manage your orders
+                </p>
+            </section>
 
-    <?php foreach ($deliveries as $d): ?>
-        <div class="card" id="card-<?= $d->delivery_id ?>">
-            <div class="header">
-                <div class="info">
-                    <strong>Delivery #<?= htmlspecialchars($d->delivery_id) ?></strong><br>
-                    Order ID: <?= htmlspecialchars($d->order_id) ?><br>
-                    Delivery Date: <?= htmlspecialchars($d->delivery_date) ?><br>
-                    Total: RM <?= number_format($d->total_amount, 2) ?>
-                </div>
-
-                <span class="badge" data-status="<?= htmlspecialchars($d->status) ?>">
-                    <?= htmlspecialchars($d->status) ?>
-                </span>
-
-                <?php if ($d->status === 'Preparing'): ?>
-                    <button class="cancel-btn" onclick="cancelDelivery('<?= $d->delivery_id ?>')">
-                        Cancel Delivery
-                    </button>
-                <?php endif; ?>
+            <!-- PROFILE STYLE TABS -->
+            <div class="profile-tabs">
+                <button class="profile-tab active" onclick="switchTab('upcoming', this)">
+                    Upcoming Orders
+                </button>
+                <button class="profile-tab" onclick="switchTab('history', this)">
+                    Order History
+                </button>
             </div>
 
-            <table class="table">
-                <tr>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Price</th>
-                </tr>
+            <!-- UPCOMING -->
+            <div id="upcoming-tab">
+                <div id="upcoming-empty" class="empty" style="display:none;">
+                    <h3>No Upcoming Deliveries 🚚</h3>
+                    <p>You have no deliveries in progress.</p>
+                </div>
+            </div>
 
-                <?php foreach ($orderItems[$d->order_id] ?? [] as $item): ?>
-                    <tr>
-                        <td><?= htmlspecialchars($item->name) ?></td>
-                        <td><?= $item->order_qty ?></td>
-                        <td>RM <?= number_format($item->price, 2) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
-        </div>
-    <?php endforeach; ?>
-    <?php include '../../layout/_foot.php'; ?>
+            <!-- HISTORY -->
+            <div id="history-tab" style="display:none;">
+                <div id="history-empty" class="empty" style="display:none;">
+                    <h3>No Order History 📦</h3>
+                    <p>You have no completed or cancelled orders.</p>
+                </div>
+            </div>
+
+            <?php foreach ($deliveries as $d): ?>
+                <section class="content-section"
+                    id="card-<?= $d->delivery_id ?>"
+                    data-status="<?= $d->status ?>">
+
+                    <div class="profile-card">
+
+                        <div class="card-header">
+                            <div>
+                                <strong>#<?= $d->order_id ?></strong><br>
+                                <span style="font-size:13px;color:#777;">
+                                    Delivery Date: <?= $d->delivery_date ?>
+                                </span>
+                            </div>
+
+                            <span class="status-badge status-<?= $d->status ?>">
+                                <?= $d->status ?>
+                            </span>
+                        </div>
+
+                        <div style="margin:10px 0;">
+                            <?php if ($d->status === 'Preparing'): ?>
+                                <button class="btn-cancel"
+                                    onclick="cancelDelivery('<?= $d->delivery_id ?>')">
+                                    Cancel Order
+                                </button>
+                            <?php endif; ?>
+
+                            <?php if ($d->status === 'Shipping'): ?>
+                                <button class="btn btn-success"
+                                    onclick="completeDelivery('<?= $d->delivery_id ?>')">
+                                    Order Received
+                                </button>
+                            <?php endif; ?>
+                        </div>
+
+                        <table class="table">
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                            </tr>
+                            <?php foreach ($orderItems[$d->order_id] ?? [] as $item): ?>
+                                <tr>
+                                    <td><?= $item->name ?></td>
+                                    <td><?= $item->order_qty ?></td>
+                                    <td>RM <?= number_format($item->price, 2) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </table>
+
+                        <div style="text-align:right;margin-top:10px;font-weight:600;">
+                            Total: RM <?= number_format($d->total_amount, 2) ?>
+                        </div>
+
+                    </div>
+                </section>
+            <?php endforeach; ?>
+
+
+        </main>
+    </div>
 </div>
+<?php include '../../layout/_foot.php'; ?>
 
 <script>
-    function cancelDelivery(deliveryId) {
-        if (!confirm('Are you sure you want to cancel this delivery?')) return;
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-status]').forEach(card => {
+            const status = card.dataset.status;
+            const target = (status === 'Completed' || status === 'Cancelled') ?
+                'history-tab' :
+                'upcoming-tab';
 
-        fetch('cancel-delivery.php', {
+            document.getElementById(target).appendChild(card);
+        });
+
+        updateEmpty();
+    });
+
+    function switchTab(tab, btn) {
+        document.getElementById('upcoming-tab').style.display =
+            tab === 'upcoming' ? 'block' : 'none';
+
+        document.getElementById('history-tab').style.display =
+            tab === 'history' ? 'block' : 'none';
+
+        document.querySelectorAll('.profile-tab')
+            .forEach(b => b.classList.remove('active'));
+
+        btn.classList.add('active');
+    }
+
+    function updateEmpty() {
+        document.getElementById('upcoming-empty').style.display =
+            document.getElementById('upcoming-tab').querySelector('.content-section') ?
+            'none' : 'block';
+
+        document.getElementById('history-empty').style.display =
+            document.getElementById('history-tab').querySelector('.content-section') ?
+            'none' : 'block';
+    }
+
+    function cancelDelivery(id) {
+        if (!confirm('Cancel this order?')) return;
+        sendAction(id, 'cancel', 'Cancelled');
+    }
+
+    function completeDelivery(id) {
+        if (!confirm('Confirm order received?')) return;
+        sendAction(id, 'complete', 'Completed');
+    }
+
+    function sendAction(id, action, newStatus) {
+        fetch('customer-update-delivery-status.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: 'delivery_id=' + encodeURIComponent(deliveryId)
+                body: `delivery_id=${id}&action=${action}`
             })
-            .then(res => res.json())
-            .then(data => {
-                alert(data.message);
-                if (data.success) {
-                    // Optionally remove the card from UI
-                    const card = document.getElementById('card-' + deliveryId);
-                    if (card) card.remove();
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    const card = document.getElementById('card-' + id);
+                    card.dataset.status = newStatus;
+                    card.querySelector('.status-badge').textContent = newStatus;
+                    card.querySelector('.status-badge').className =
+                        'status-badge status-' + newStatus;
+
+                    document.getElementById('history-tab').appendChild(card);
+                    updateEmpty();
                 }
+                alert(d.message);
             })
             .catch(() => alert('Network error'));
     }

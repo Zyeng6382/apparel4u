@@ -1,9 +1,87 @@
+<style>
+    .member-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .member-card {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 20px;
+        background: #fff;
+        text-align: center;
+    }
+
+    .member-card.active {
+        border: 2px solid #FFD700;
+        background: #fffbea;
+    }
+
+    .member-benefit {
+        color: #555;
+        font-size: 14px;
+        margin: 10px 0;
+    }
+
+    .upgrade-price {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .current-label {
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .disabled-label {
+        color: #aaa;
+        font-size: 13px;
+    }
+</style>
+<?php
+$memberLevels = ['Bronze', 'Silver', 'Gold', 'Diamond'];
+
+$memberPrices = [
+    'Bronze' => 0,
+    'Silver' => 80,
+    'Gold' => 150,
+    'Diamond' => 200
+];
+
+$memberBenefits = [
+    'Bronze' => 'RM5 OFF Voucher',
+    'Silver' => 'RM10 OFF + 5% Discount',
+    'Gold' => 'RM15 OFF + 10% Discount',
+    'Diamond' => 'RM20 OFF + 15% Discount'
+];
+
+$currentLevel = $user->membership_lvl;
+
+
+
+// Calculate upgrade cost
+function calculateUpgradeCost($current, $target, $levels, $prices)
+{
+    $total = 0;
+    $start = array_search($current, $levels);
+    $end   = array_search($target, $levels);
+
+    for ($i = $start + 1; $i <= $end; $i++) {
+        $total += $prices[$levels[$i]];
+    }
+    return $total;
+}
+?>
+
 <?php
 
 include '../../_base.php';
 
 // --- 1. MOCK LOGIN (Demo User: Jun Wei Goh) ---
 $current_user_id = 'CUS-025';
+
+
 
 // Handle Profile Update
 // $update_msg = '';
@@ -198,8 +276,10 @@ include '../../layout/_shop-header.php';
                 <a href="#info" onclick="scrollToSection('info')"><i class="fa-regular fa-user"></i> My Details</a>
                 <a href="#address" onclick="scrollToSection('address')"><i class="fa-solid fa-location-dot"></i> Address Book</a>
                 <a href="#wishlist" onclick="scrollToSection('wishlist')"><i class="fa-solid fa-heart"></i> My Wishlist</a>
-                <a href="#orders" onclick="scrollToSection('orders')"><i class="fa-solid fa-box-open"></i> Order History</a>
-                <a href="#delivery" onclick="scrollToSection('orders')"><i class="fa-solid fa-box-open"></i> Order Delivery</a>
+                <a href="customer-delivery.php">
+                    <i class="fa-solid fa-box-open"></i> View All Orders
+                </a>
+
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
                 <a href="#" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
@@ -674,11 +754,72 @@ include '../../layout/_shop-header.php';
             <section id="delivery" class="content-section">
                 <h2 class="section-title">Order Delivery</h2>
 
+                <div style="
+        background:#f9f9f9;
+        border:1px dashed #ddd;
+        padding:30px;
+        text-align:center;
+        border-radius:8px;
+    ">
+                    <i class="fa-solid fa-box-open" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
+
+                    <p style="color:#777; margin-bottom:20px;">
+                        View and manage all your orders and delivery status in one place.
+                    </p>
+
+                    <a href="../delivery/customer-delivery.php" class="btn btn-primary">
+                        View All Orders
+                    </a>
+                </div>
             </section>
 
-            <section id="member" class="content-section">
-                <h2 class="section-title">Member</h2>
 
+            <section id="member" class="content-section">
+                <h2 class="section-title">Membership</h2>
+
+                <div class="profile-card">
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Current Level:</strong>
+                        <span class="status-badge status-<?php echo strtolower($currentLevel); ?>">
+                            <?php echo $currentLevel; ?>
+                        </span>
+                    </div>
+
+                    <div class="member-grid">
+                        <?php foreach ($memberLevels as $level):
+                            $isCurrent   = ($level === $currentLevel);
+                            $canUpgrade  = array_search($level, $memberLevels) > array_search($currentLevel, $memberLevels);
+                            $price       = calculateUpgradeCost($currentLevel, $level, $memberLevels, $memberPrices);
+                        ?>
+                            <div class="member-card <?php echo $isCurrent ? 'active' : ''; ?>">
+                                <h3><?php echo $level; ?></h3>
+                                <p class="member-benefit"><?php echo $memberBenefits[$level]; ?></p>
+
+                                <?php if ($isCurrent): ?>
+                                    <span class="current-label">Current</span>
+
+                                <?php elseif ($canUpgrade): ?>
+                                    <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo $price; ?></strong></p>
+                                    <form method="POST" onsubmit="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">
+                                        <input type="hidden" name="upgrade_level" value="<?php echo $level; ?>">
+                                        <button class="btn btn-primary btn-sm">Upgrade</button>
+                                    </form>
+
+                                <?php else: ?>
+                                    <span class="disabled-label">Unavailable</span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <p style="margin-top:20px; font-size:13px; color:#777;">
+                        • Monthly vouchers are issued automatically.<br>
+                        • Each voucher can be used once only.<br>
+                        • Membership downgrade is not allowed.<br>
+                        • Once upgraded, Forever member.
+                    </p>
+                </div>
             </section>
 
         </main>

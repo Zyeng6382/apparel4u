@@ -1,96 +1,78 @@
 <?php
-require '../../_base.php';
+session_start();
+require '../../_base.php'; // your PDO connection
 
-$deliveryId = $_GET['delivery_id'] ?? '';
+header('Content-Type: application/json');
 
-if (!$deliveryId) {
-    die('Invalid delivery ID');
+if (!isset($_POST['delivery_id']) || !isset($_POST['action'])) {
+    echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+    exit;
 }
 
-// Fetch current status
-$stmt = $_db->prepare("
-    SELECT status FROM delivery WHERE delivery_id = :id
-");
-$stmt->execute([':id' => $deliveryId]);
-$current = $stmt->fetchColumn();
+$deliveryId = $_POST['delivery_id'];
+$action = $_POST['action'];
 
-if (!$current) {
-    die('Delivery not found');
-}
+// Determine user role
+$isAdmin = isset($_SESSION['admin_id']);
+$isCustomer = isset($_SESSION['customer_id']);
 
-$status = strtolower(trim($current));
-$message = '';
-$newStatus = '';
-
-// ===== STATUS LOGIC =====
-if ($status === 'Preparing') {
-    // Allow change to Shipping
+// --- SECURITY CHECK ---
+// Optional: for customer, ensure they own the delivery
+if ($isCustomer) {
     $stmt = $_db->prepare("
-        UPDATE delivery
-        SET status = 'Shipping'
-        WHERE delivery_id = :id
+        SELECT c.customer_id, d.status 
+        FROM delivery d
+        INNER JOIN `order` o ON d.order_id = o.order_id
+        INNER JOIN cart c ON o.cart_id = c.cart_id
+        WHERE d.delivery_id = ?
     ");
-    $stmt->execute([':id' => $deliveryId]);
-    $newStatus = 'Shipping';
-    $message = "Delivery status updated to Shipping successfully.";
-} else {
-    // Other statuses cannot change
-    $newStatus = ucfirst($status);
-    $message = "Delivery status '{$newStatus}' cannot be changed.";
+    $stmt->execute([$deliveryId]);
+    $row = $stmt->fetch();
+    if (!$row || $row['customer_id'] != $_SESSION['customer_id']) {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+        exit;
+    }
+    $currentStatus = $row['status'];
 }
-?>
-<!DOCTYPE html>
-<html>
 
-<head>
-    <title>Update Delivery Status</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 50px;
-            background: #f7f7f7;
+try {
+    if ($isAdmin) {
+        // Admin can update status to any valid value
+        if (!isset($_POST['new_status'])) {
+            echo json_encode(['success' => false, 'message' => 'Missing new status for admin']);
+            exit;
         }
-
-        .box {
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            max-width: 500px;
-            margin: auto;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        $newStatus = $_POST['new_status'];
+        $stmt = $_db->prepare("UPDATE delivery SET status = ? WHERE delivery_id = ?");
+        $stmt->execute([$newStatus, $deliveryId]);
+        $message = $stmt->rowCount() > 0 ? 'Status updated successfully!' : 'No change made.';
+        echo json_encode(['success' => $stmt->rowCount() > 0, 'message' => $message]);
+    } elseif ($isCustomer) {
+        // Customer allowed actions
+        if ($action === 'cancel') {
+            if ($currentStatus !== 'Preparing') {
+                echo json_encode(['success' => false, 'message' => 'Cannot cancel this delivery.']);
+                exit;
+            }
+            $stmt = $_db->prepare("UPDATE delivery SET status = 'Cancelled' WHERE delivery_id = ?");
+            $stmt->execute([$deliveryId]);
+            $message = $stmt->rowCount() > 0 ? 'Delivery cancelled successfully!' : 'Cannot cancel this delivery.';
+            echo json_encode(['success' => $stmt->rowCount() > 0, 'message' => $message]);
+        } elseif ($action === 'complete') {
+            if ($currentStatus !== 'Shipping') {
+                echo json_encode(['success' => false, 'message' => 'Cannot complete this delivery.']);
+                exit;
+            }
+            $stmt = $_db->prepare("UPDATE delivery SET status = 'Completed' WHERE delivery_id = ?");
+            $stmt->execute([$deliveryId]);
+            $message = $stmt->rowCount() > 0 ? 'Delivery marked as completed!' : 'Cannot complete this delivery.';
+            echo json_encode(['success' => $stmt->rowCount() > 0, 'message' => $message]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Invalid action']);
         }
-
-        .success {
-            color: green;
-            font-weight: bold;
-        }
-
-        .error {
-            color: red;
-            font-weight: bold;
-        }
-
-        a {
-            display: inline-block;
-            margin-top: 15px;
-            text-decoration: none;
-            background: #5e3f44;
-            color: #fff;
-            padding: 6px 12px;
-            border-radius: 4px;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="box">
-        <?php if ($status === 'preparing'): ?>
-            <p class="success"><?= htmlspecialchars($message) ?></p>
-        <?php else: ?>
-            <p class="error"><?= htmlspecialchars($message) ?></p>
-        <?php endif; ?>
-        <a href="admin-delivery.php">Back to Delivery List</a>
-    </div>
-</body>
-
-</html>
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+    }
+} catch (PDOException $e) {
+    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+}

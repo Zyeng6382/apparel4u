@@ -6,17 +6,11 @@ require '../../_base.php';
 if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
     header('Content-Type: application/json');
 
-    if (!isset($_SESSION['admin_id'])) {
-        echo json_encode(['success' => false, 'error' => 'Unauthorized']);
-        exit;
-    }
-
     $delivery_id = $_POST['delivery_id'] ?? null;
     $newStatus   = $_POST['status'] ?? null;
 
     $allowed = [
         'Preparing' => ['Shipping', 'Cancelled'],
-        'Shipping'  => ['Completed', 'Returned']
     ];
 
     $stmt = $_db->prepare("SELECT status FROM delivery WHERE delivery_id=?");
@@ -42,8 +36,6 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
 $currentPage = 'admin-orders';
 $_title = 'Order Details | Apparel4U';
 include '../../layout/_head.php';
-
-if (!isset($_SESSION['admin_id'])) header("Location: ../login.php");
 
 $order_id = $_GET['order_id'] ?? null;
 if (!$order_id) die('Invalid order');
@@ -82,8 +74,8 @@ $itemStmt->execute([$order_id]);
 $items = $itemStmt->fetchAll();
 
 /* ================= STATUS RULES ================= */
-$finalStatuses = ['Completed', 'Returned', 'Cancelled'];
-$nextStatus = ['Preparing' => ['Shipping', 'Cancelled'], 'Shipping' => ['Completed', 'Returned']];
+$finalStatuses = ['Shipping', 'Completed', 'Cancelled'];
+$nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
 ?>
 
 <style>
