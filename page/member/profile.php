@@ -145,8 +145,6 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
 //     }
 // }
 
-
-
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
@@ -661,8 +659,6 @@ include '../../layout/_shop-header.php';
                 </div>
             </div>
 
-
-
             <section id="wishlist" class="content-section">
                 <h2 class="section-title">My Wishlist</h2>
 
@@ -805,6 +801,7 @@ include '../../layout/_shop-header.php';
 
 
             <section id="member" class="content-section">
+                <h2 class="section-title">Membership</h2>
                 <h2 class="section-title">Membership</h2>
 
                 <div class="profile-card">
