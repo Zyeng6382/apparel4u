@@ -64,3 +64,8 @@ function generate_new_id($table, $column, $prefix)
 
     return $prefix . str_pad($val + 1, $padLength, '0', STR_PAD_LEFT);
 }
+
+//phpmailer setup
+require_once __DIR__ . '/library/PHPMailer/src/Exception.php';
+require_once __DIR__ . '/library/PHPMailer/src/PHPMailer.php';
+require_once __DIR__ . '/library/PHPMailer/src/SMTP.php';

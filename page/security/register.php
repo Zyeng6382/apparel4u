@@ -1,6 +1,5 @@
 <?php
 require '../../_base.php';
-require '../../vendor/autoload.php'; // for PHPMailer
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -24,26 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Email already registered';
     } else {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-
-        // Generate SEQUENTIAL customer ID
-        $_db->beginTransaction();
-
-        $stmt = $_db->prepare(
-            "SELECT customer_id FROM customer
-                ORDER BY customer_id DESC
-                LIMIT 1
-                FOR UPDATE"
-        );
-        $stmt->execute();
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        $lastNum = 0;
-        if ($row) {
-            $lastNum = (int) substr($row['customer_id'], 4); // remove 'CUS-'
-        }
-
-        $newNum = $lastNum + 1;
-        $id = 'CUS-' . str_pad($newNum, 3, '0', STR_PAD_LEFT);
+        $id = generate_new_id('customer', 'customer_id', 'CUS-');
 
         // Insert customer (status = Inactive)
         $stmt = $_db->prepare(
