@@ -1,19 +1,47 @@
-/* --- Layout --- */
-.add-product-container {
+/* --- Page Background (So white cards stand out) --- */
+body, .main, #contentArea {
+    background-color: #f4f6f9; /* Light Gray Background */
+}
+
+/* --- THE CARD STYLE --- */
+.card-section {
+    background-color: #ffffff;
+    border-radius: 8px;           /* Rounded Corners */
+    padding: 25px;                /* Inner spacing */
+    margin-bottom: 25px;          /* Space between cards */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); /* Subtle shadow */
+    border: 1px solid #e1e4e8;    /* Thin border */
+}
+
+/* Update Header within cards */
+.section-title {
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee; /* Line under the title inside the card */
+    color: #333;
+    font-size: 1.1em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* --- Tweaks for horizontal layout inside cards --- */
+.form-row {
     display: flex;
-    gap: 30px;
-    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 15px;
 }
 
-.card {
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    flex: 1;
+/* =========================================
+   1. FORM LAYOUT & GROUPS
+   ========================================= */
+.form-section {
+    margin-bottom: 30px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 20px;
 }
 
-/* --- Form Groups --- */
 .form-group {
     margin-bottom: 20px;
     display: flex;
@@ -27,113 +55,197 @@
     color: #444;
 }
 
-.input-group {
-    display: flex;
-    gap: 10px;
+.form-col-lg {
+    flex: 2;
+    min-width: 250px;
 }
 
-.input-group input {
+.form-col-sm {
     flex: 1;
+    min-width: 150px;
 }
 
-.form-actions {
-    display: flex;
-    gap: 15px;
-    margin-top: 30px;
-    justify-content: flex-end;
-}
-
-/* --- Image Upload Box --- */
-/* 1. Default State */
-.image-upload-box {
+/* Standard Inputs */
+.form-input, 
+.form-select, 
+.form-textarea {
     width: 100%;
-    min-height: 250px;
-    border: 2px dashed #ddd;
-    border-radius: 8px;
-    background-color: #fafafa;
-    cursor: pointer;
-    overflow: hidden;
-    margin-bottom: 25px;
-    transition: 0.3s;
-    
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.form-textarea {
+    resize: vertical;
+}
+
+/* =========================================
+   2. VARIANTS TABLE LAYOUT
+   ========================================= */
+.variants-header {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.variants-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.variants-table th {
+    background-color: #f1f1f1;
+    border-bottom: 2px solid #ddd;
+    text-align: left;
+    padding: 10px;
+    font-weight: bold;
+    color: #333;
+    vertical-align: middle;
+}
+
+.variants-table tbody tr {
+    border-bottom: 1px solid #eee;
+}
+
+.variants-table td {
+    padding: 12px 8px;
+    vertical-align: top;
+    border-bottom: 1px solid #eee;
+}
+
+/* Table Specific Inputs */
+.table-select {
+    width: 100%;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+/* =========================================
+   3. NEW FEATURES (Image, Grid, SKU)
+   ========================================= */
+
+/* A. Image Upload & Preview Cell */
+.image-upload-wrapper {
+    width: 100%;
+    min-height: 80px;
+}
+
+.table-input-file {
+    font-size: 11px;
+    margin-bottom: 5px;
+    width: 100%;
+}
+
+.image-preview-container {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+
+.mini-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid #ddd;
+    background: #f0f0f0;
+}
+
+/* B. Custom Color Inputs */
+.custom-color-wrapper {
+    display: none;
+    margin-top: 5px;
+    gap: 5px;
+}
+.input-custom-name { width: 90px; font-size: 12px; padding: 3px; border: 1px solid #ccc; }
+.input-custom-code { width: 60px; font-size: 12px; text-transform: uppercase; padding: 3px; border: 1px solid #ccc; }
+
+/* C. Inventory Grid (Size & Qty) */
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    background: #fff;
+    padding: 6px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    max-width: 700px;
+}
+
+.inventory-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f9f9f9;
+    padding: 3px 6px;
+    border-radius: 3px;
+    border: 1px solid #eee;
+}
+
+.size-tag {
+    font-weight: 700;
+    font-size: 11px;
+    color: #555;
+    width: 25px;
+}
+
+.qty-input {
+    width: 50px;
+    padding: 3px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 12px;
+}
+/* Hide number arrows */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* D. SKU List Box */
+.sku-display-box {
+    width: 100%;
+    min-height: 60px;
+    max-height: 120px;
+    overflow-y: auto;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px;
+    font-size: 11px;
+    color: #666;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+
+/* =========================================
+   4. BUTTONS & ACTIONS
+   ========================================= */
+.form-actions {
+    margin-top: 30px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+/* Red "Remove" Button (X) */
+.btn-remove-row {
+    background-color: #fff;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
     align-items: center;
     justify-content: center;
 }
-
-.image-upload-box:hover {
-    border-color: #007bff;
-    background-color: #f0f8ff;
-}
-
-/* 2. Active State (Grid) */
-.image-upload-box.has-images {
-    display: grid;
-    gap: 4px;
-    padding: 4px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    aspect-ratio: 1 / 1; 
-    width: 100%;
-    height: auto;
-}
-
-/* LAYOUT 1: Single Image */
-.image-upload-box.layout-1 {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-}
-
-/* LAYOUT 2: Two Images */
-.image-upload-box.layout-2 {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr;
-}
-
-/* LAYOUT 3 & 4 */
-.image-upload-box.layout-3,
-.image-upload-box.layout-4 {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-}
-
-/* Common Slice Styles */
-.preview-slice {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    overflow: hidden;
-    background-color: #eee;
-    border-radius: 2px;
-}
-
-.preview-slice img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.image-upload-box input[type="file"] {
-    display: none;
-}
-
-.upload-placeholder {
-    text-align: center;
-    color: #999;
-    pointer-events: none; 
-}
-
-.upload-icon {
-    font-size: 48px;
-    margin-bottom: 10px;
-    display: block;
-    color: #ccc;
-}
-
-/* RESPONSIVE: Add Product Page */
-@media (max-width: 768px) {
-    .add-product-container {
-        flex-direction: column;
-    }
-}
+.btn-remove-row:hover { background-color: #dc3545; color: white; }

@@ -1,40 +1,51 @@
 <?php
-//  SECTION 1: READ OPERATIONS (GETTERS)
+// =============================================================
+// SECTION 1: READ OPERATIONS (GETTERS)
+// =============================================================
+
 function get_all_products()
 {
     global $_db;
+
+    // CHANGED: Select from product_variant to show every specific SKU/Size individually
     $sql = "SELECT 
-                p.product_id, v.sku, p.name, p.category, c.color_name AS color, v.size,
-                p.audience_type AS audience, p.price, v.product_qty AS quantity,
+                p.product_id, 
+                v.sku, 
+                p.name, 
+                p.category, 
+                c.color_name AS color, 
+                v.size,
+                p.audience_type AS audience, 
+                p.price, 
+                v.product_qty AS quantity,
                 p.product_status AS status,
-                (SELECT image_url FROM image i WHERE i.product_id = p.product_id AND i.color_id = c.color_id LIMIT 1) AS image
+                -- Fetch 1 image that matches this variant's color
+                (SELECT image_url FROM image i 
+                 WHERE i.product_id = p.product_id 
+                 AND i.color_id = c.color_id 
+                 LIMIT 1) AS image
             FROM product_variant v
             JOIN product p ON v.product_id = p.product_id
             JOIN product_color c ON v.color_id = c.color_id
-            ORDER BY p.date_created DESC";
+            ORDER BY p.date_created DESC, v.sku ASC";
+
     return $_db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function get_product_details($product_id)
 {
-    global $_db;
-    $sql = "SELECT 
-                p.product_id, p.name, p.product_code, p.category, p.audience_type, 
-                p.price, p.product_status, p.description,
-                v.sku, v.size, v.product_qty AS quantity,
-                pc.color_name, pc.color_code,
-                (SELECT GROUP_CONCAT(image_url SEPARATOR ',') 
-                 FROM image i 
-                 WHERE i.product_id = p.product_id 
-                 AND i.color_id = pc.color_id) AS all_images
-            FROM product p
-            LEFT JOIN product_variant v ON p.product_id = v.product_id
-            LEFT JOIN product_color pc ON v.color_id = pc.color_id
-            WHERE p.product_id = ?
-            LIMIT 1";
-    $stmt = $_db->prepare($sql);
-    $stmt->execute([$product_id]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    // 1. Get Main Info
+    $product = get_product_basic_info($product_id);
+    if (!$product) return null;
+
+    // 2. Fetch Raw Data
+    $rawVariants = get_raw_variants($product_id);
+    $rawImages   = get_raw_images($product_id);
+
+    // 3. Process & Group Data (The complex logic is now isolated here)
+    $product['variants'] = group_variants_for_grid($rawVariants, $rawImages);
+
+    return $product;
 }
 
 function get_all_colors()
@@ -44,24 +55,192 @@ function get_all_colors()
     return $_db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function get_existing_color_id($name)
+// =============================================================
+// SECTION 2: WRITE OPERATIONS (CREATE / UPDATE / DELETE)
+// =============================================================
+
+function add_new_product_multi($productData, $variants, $files)
 {
     global $_db;
 
-    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
-    $stmt->execute([$name]);
-    $row = $stmt->fetch(PDO::FETCH_OBJ);
+    try {
+        $_db->beginTransaction();
+        $mainStatus = $firstRow['status'] ?? 'Active';
 
-    if (!$row) {
-        throw new Exception("Please select a valid color.");
+        // 1. Insert Main Product
+        $product_id = insert_product_record(
+            $productData['name'],
+            $productData['code'],
+            $productData['price'],
+            $productData['audience'],
+            $productData['category'],
+            $mainStatus,
+            $productData['description']
+        );
+
+        // 2. Loop through User Input Rows
+        foreach ($variants as $index => $row) {
+
+            // A. Handle Color
+            $colorData = [
+                'color' => $row['color'],
+                'new_custom_color' => $row['custom_name'] ?? '',
+                'new_custom_code'  => $row['custom_code'] ?? ''
+            ];
+            $color_id = get_or_create_color_id($colorData);
+
+            // B. Handle Inventory Grid
+            $quantities = $row['quantities'] ?? [];
+
+            foreach ($quantities as $sizeLabel => $qtyValue) {
+                $qty = intval($qtyValue);
+
+                if ($qty > 0) {
+                    // Generate SKU
+                    $stmt = $_db->prepare("SELECT color_code FROM product_color WHERE color_id = ?");
+                    $stmt->execute([$color_id]);
+                    $colorCode = $stmt->fetchColumn();
+                    $finalSKU = $productData['code'] . '-' . $colorCode . '-' . $sizeLabel;
+
+                    // Insert Variant
+                    insert_variant_record($product_id, $color_id, $finalSKU, $qty, $sizeLabel);
+                }
+            }
+
+            // C. Handle Images
+            process_images_for_row($files, $index, $product_id, $color_id, $productData['name']);
+        }
+
+        $_db->commit();
+        return true;
+    } catch (Exception $e) {
+        $_db->rollBack();
+        return "Error: " . $e->getMessage();
     }
-    return $row->color_id;
 }
 
-//  SECTION 2: WRITE OPERATIONS
+function update_product_multi($productData, $variants, $files)
+{
+    global $_db;
+
+    try {
+        $_db->beginTransaction();
+        $product_id = $productData['product_id'];
+
+        // 1. Update Main Product Table
+        update_main_product_info($product_id, $productData, $variants);
+
+        // 2. Process Rows (Loop through UI inputs)
+        $keptVariantIds = [];
+        $keptColorIds   = [];
+
+        foreach ($variants as $index => $row) {
+
+            // A. Handle Color Logic
+            $colorData = [
+                'color' => $row['color'],
+                'new_custom_color' => $row['custom_name'] ?? '',
+                'new_custom_code'  => $row['custom_code'] ?? ''
+            ];
+            $color_id = get_or_create_color_id($colorData);
+            $keptColorIds[] = $color_id;
+
+            // B. Sync Sizes (Inventory)
+            $rowVariantIds = sync_inventory_sizes($product_id, $color_id, $row, $productData['code']);
+            $keptVariantIds = array_merge($keptVariantIds, $rowVariantIds);
+
+            // C. Sync Images (Only if new ones uploaded)
+            sync_images_for_color($index, $product_id, $color_id, $files, $productData['name']);
+        }
+
+        // 3. Cleanup (Delete removed items)
+        cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds);
+
+        $_db->commit();
+        return true;
+    } catch (Exception $e) {
+        $_db->rollBack();
+        return "Error: " . $e->getMessage();
+    }
+}
+
+// =============================================================
+// SECTION 3: HELPERS
+// =============================================================
+// Component 1: Fetch Main Product Table
+function get_product_basic_info($product_id)
+{
+    global $_db;
+    $sql = "SELECT * FROM product WHERE product_id = ?";
+    $stmt = $_db->prepare($sql);
+    $stmt->execute([$product_id]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+// Component 2: Fetch Raw Variants List
+function get_raw_variants($product_id)
+{
+    global $_db;
+    // We select specific columns needed for the logic
+    $sql = "SELECT v.variant_id, v.size, v.product_qty, v.color_id, c.color_name, c.color_code 
+            FROM product_variant v 
+            JOIN product_color c ON v.color_id = c.color_id 
+            WHERE v.product_id = ?";
+    $stmt = $_db->prepare($sql);
+    $stmt->execute([$product_id]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Component 3: Fetch Raw Images List
+function get_raw_images($product_id)
+{
+    global $_db;
+    $sql = "SELECT image_url, color_id FROM image WHERE product_id = ?";
+    $stmt = $_db->prepare($sql);
+    $stmt->execute([$product_id]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Component 4: Logic to Group Data (Pure PHP Logic, No SQL)
+function group_variants_for_grid($rawVariants, $rawImages)
+{
+    $grouped = [];
+
+    // A. Group Variants by Color
+    foreach ($rawVariants as $v) {
+        $cid = $v['color_id'];
+
+        if (!isset($grouped[$cid])) {
+            $grouped[$cid] = [
+                'color_name' => $v['color_name'],
+                'color_code' => $v['color_code'],
+                'quantities' => [],
+                'ids'        => [], // Map Size -> Variant ID
+                'images'     => []
+            ];
+        }
+        // Map Size -> Qty
+        $grouped[$cid]['quantities'][$v['size']] = $v['product_qty'];
+        // Map Size -> Variant ID
+        $grouped[$cid]['ids'][$v['size']] = $v['variant_id'];
+    }
+
+    // B. Attach Images to the correct Color Group
+    foreach ($rawImages as $img) {
+        $cid = $img['color_id'];
+        if (isset($grouped[$cid])) {
+            $grouped[$cid]['images'][] = $img['image_url'];
+        }
+    }
+
+    // Return as a clean array (removing the color_id keys)
+    return array_values($grouped);
+}
+
 function get_or_create_color_id($data)
 {
-    $colorName   = $data['color'];
+    global $_db;
+    $colorName = $data['color'];
     $customColor = $data['new_custom_color'] ?? '';
     $customCode  = $data['new_custom_code'] ?? '';
 
@@ -72,155 +251,14 @@ function get_or_create_color_id($data)
     }
 }
 
-function add_new_product($data, $files)
-{
-    global $_db;
-
-    try {
-        $_db->beginTransaction();
-        $color_id = get_or_create_color_id($data);
-
-        $stmt = $_db->prepare("SELECT color_name FROM product_color WHERE color_id = ?");
-        $stmt->execute([$color_id]);
-        $colorName = $stmt->fetchColumn();
-
-        $product_id = insert_product_record(
-            $data['name'],
-            $data['product_code'],
-            $data['price'],
-            $data['audience'],
-            $data['category'],
-            $data['status'],
-            $data['description']
-        );
-
-        insert_variant_record(
-            $product_id,
-            $color_id,
-            $data['sku'],
-            $data['quantity'],
-            $data['size']
-        );
-
-        process_product_images(
-            $files,
-            $product_id,
-            $color_id,
-            $data['name'],
-            $colorName
-        );
-
-        $_db->commit();
-        return true;
-    } catch (Exception $e) {
-        $_db->rollBack();
-        return "Error: " . $e->getMessage();
-    }
-}
-
-function update_product($data, $files)
-{
-    global $_db;
-    $id = $data['product_id'];
-
-    try {
-        $_db->beginTransaction();
-
-        $color_id = get_or_create_color_id($data);
-
-        $stmt = $_db->prepare("SELECT color_name FROM product_color WHERE color_id = ?");
-        $stmt->execute([$color_id]);
-        $colorName = $stmt->fetchColumn();
-
-        update_product_record(
-            $id,
-            $data['name'],
-            $data['product_code'],
-            $data['price'],
-            $data['audience'],
-            $data['category'],
-            $data['status'],
-            $data['description']
-        );
-
-        update_variant_record(
-            $id,
-            $color_id,
-            $data['sku'],
-            $data['quantity'],
-            $data['size']
-        );
-
-        $syncStmt = $_db->prepare("UPDATE image SET color_id = ? WHERE product_id = ?");
-        $syncStmt->execute([$color_id, $id]);
-
-        if (isset($files['image']) && !empty($files['image']['name'][0])) {
-            delete_existing_images($id);
-            process_product_images(
-                $files,
-                $id,
-                $color_id,
-                $data['name'],
-                $colorName
-            );
-        }
-
-        $_db->commit();
-        return true;
-    } catch (Exception $e) {
-        $_db->rollBack();
-        return "Error: " . $e->getMessage();
-    }
-}
-
-function delete_product($product_id)
-{
-    global $_db;
-
-    try {
-        $_db->beginTransaction();
-
-        // 1. Delete Images (Physical files AND Database rows)
-        // We reuse the helper we wrote earlier!
-        delete_existing_images($product_id);
-
-        // 2. Delete Variant Table Record
-        $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
-        $stmt->execute([$product_id]);
-
-        // 3. Delete Main Product Record
-        $stmt = $_db->prepare("DELETE FROM product WHERE product_id = ?");
-        $stmt->execute([$product_id]);
-
-        $_db->commit();
-        return true;
-    } catch (Exception $e) {
-        $_db->rollBack();
-        return "Error: " . $e->getMessage();
-    }
-}
-
-//  SECTION 3: FUNCTION HELPERS
-// color helper functions
 function create_new_color($name, $code)
 {
     global $_db;
+    if (empty($name) || empty($code)) throw new Exception("Color Name and Code are required.");
 
-    if (empty($name)) throw new Exception("You selected 'Add New Color' but didn't type a name.");
-    if (empty($code)) throw new Exception("Please enter a short Code for the new color (e.g. 'DBL').");
-
-    // check if NAME exists
-    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
-    $stmt->execute([$name]);
-    $existing = $stmt->fetch(PDO::FETCH_OBJ);
-    if ($existing) return $existing->color_id;
-
-    // check if CODE exists
-    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_code = ?");
-    $stmt->execute([$code]);
-    if ($stmt->fetch()) {
-        throw new Exception("The Color Code '$code' is already used. Please choose different one.");
-    }
+    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? OR color_code = ?");
+    $stmt->execute([$name, $code]);
+    if ($stmt->fetch()) throw new Exception("Color Name or Code already exists.");
 
     $color_id = generate_new_id('product_color', 'color_id', 'COL-');
     $stmt = $_db->prepare("INSERT INTO product_color (color_id, color_name, color_code) VALUES (?, ?, ?)");
@@ -228,16 +266,21 @@ function create_new_color($name, $code)
     return $color_id;
 }
 
-//add product helper functions
+function get_existing_color_id($name)
+{
+    global $_db;
+    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
+    $stmt->execute([$name]);
+    $row = $stmt->fetch(PDO::FETCH_OBJ);
+    if (!$row) throw new Exception("Invalid color selected.");
+    return $row->color_id;
+}
+
 function insert_product_record($name, $prodCode, $price, $audience, $category, $status, $description)
 {
     global $_db;
     $product_id = generate_new_id('product', 'product_id', 'PDT-');
-
-    $sql = "INSERT INTO product 
-            (product_id, name, product_code, price, audience_type, category, date_created, product_status, description) 
-            VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)";
-
+    $sql = "INSERT INTO product (product_id, name, product_code, price, audience_type, category, date_created, product_status, description) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id, $name, $prodCode, $price, $audience, $category, $status, $description]);
     return $product_id;
@@ -247,82 +290,51 @@ function insert_variant_record($product_id, $color_id, $sku, $quantity, $size)
 {
     global $_db;
     $variant_id = generate_new_id('product_variant', 'variant_id', 'VAR-');
-
-    $sql = "INSERT INTO product_variant 
-            (variant_id, sku, product_qty, size, product_id, color_id) 
-            VALUES (?, ?, ?, ?, ?, ?)";
-
+    $sql = "INSERT INTO product_variant (variant_id, sku, product_qty, size, product_id, color_id) VALUES (?, ?, ?, ?, ?, ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$variant_id, $sku, $quantity, $size, $product_id, $color_id]);
     return $variant_id;
 }
 
-function process_product_images($files, $product_id, $color_id, $productName, $colorName)
+function process_images_for_row($files, $index, $product_id, $color_id, $productName)
 {
-    global $_db;
-
-    // 1. Validation
-    if (!isset($files['image']) || empty($files['image']['name'][0])) {
-        return;
-    }
-    $totalFiles = count($files['image']['name']);
-    if ($totalFiles > 4) {
-        throw new Exception("Error: Maximum 4 images allowed.");
-    }
-
-    // 2. Prepare Directory
-    $uploadDir = '../../image/product/';
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-
-    // 3. Prepare IDs
-    $next_img_id = generate_new_id('image', 'image_id', 'IMG-');
-    $img_prefix  = 'IMG-';
-    $img_num     = intval(substr($next_img_id, strlen($img_prefix)));
-
-    // 4. Loop & Process
-    for ($i = 0; $i < $totalFiles; $i++) {
-        if ($files['image']['error'][$i] === 0) {
-
-            $fileName = basename($files['image']['name'][$i]);
-            $targetPath = $uploadDir . $fileName;
-
-            if (move_uploaded_file($files['image']['tmp_name'][$i], $targetPath)) {
-                $current_loop_num = $img_num + $i;
-                $padLength        = 7 - strlen($img_prefix);
-                $image_id         = $img_prefix . str_pad($current_loop_num, $padLength, '0', STR_PAD_LEFT);
-
-                // Insert into DB
-                $dbUrl   = '/Apparel4U/image/product/' . $fileName;
-                $altText = "$productName in $colorName - View " . ($i + 1);
-
-                $sql  = "INSERT INTO image (image_id, image_url, alt_text, product_id, color_id) VALUES (?, ?, ?, ?, ?)";
-                $stmt = $_db->prepare($sql);
-                $stmt->execute([$image_id, $dbUrl, $altText, $product_id, $color_id]);
+    if (isset($files['variants']['name'][$index]['image'])) {
+        $fileNames = $files['variants']['name'][$index]['image'];
+        if (is_array($fileNames)) {
+            $limit = min(count($fileNames), 4);
+            for ($i = 0; $i < $limit; $i++) {
+                if ($files['variants']['error'][$index]['image'][$i] === 0) {
+                    $fileInfo = [
+                        'name'     => $files['variants']['name'][$index]['image'][$i],
+                        'type'     => $files['variants']['type'][$index]['image'][$i],
+                        'tmp_name' => $files['variants']['tmp_name'][$index]['image'][$i],
+                        'error'    => $files['variants']['error'][$index]['image'][$i],
+                        'size'     => $files['variants']['size'][$index]['image'][$i]
+                    ];
+                    process_single_variant_image($fileInfo, $product_id, $color_id, $productName);
+                }
             }
         }
     }
 }
 
-//update product helper functions
-function update_product_record($id, $name, $prodCode, $price, $audience, $category, $status, $description)
+function process_single_variant_image($file, $product_id, $color_id, $productName)
 {
     global $_db;
-    $sql = "UPDATE product SET 
-            name = ?, product_code = ?, price = ?, audience_type = ?, 
-            category = ?, product_status = ?, description = ?
-            WHERE product_id = ?";
-    $stmt = $_db->prepare($sql);
-    $stmt->execute([$name, $prodCode, $price, $audience, $category, $status, $description, $id]);
-}
+    $uploadDir = '../../image/product/';
+    if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
 
-function update_variant_record($product_id, $color_id, $sku, $quantity, $size)
-{
-    global $_db;
-    $sql = "UPDATE product_variant SET 
-            sku = ?, product_qty = ?, size = ?, color_id = ?
-            WHERE product_id = ?";
-    $stmt = $_db->prepare($sql);
-    $stmt->execute([$sku, $quantity, $size, $color_id, $product_id]);
+    $fileName = time() . "_" . basename($file['name']);
+    $targetPath = $uploadDir . $fileName;
+
+    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+        $image_id = generate_new_id('image', 'image_id', 'IMG-');
+        $dbUrl = '/Apparel4U/image/product/' . $fileName;
+        $altText = "$productName - Variant Image";
+        $sql = "INSERT INTO image (image_id, image_url, alt_text, product_id, color_id) VALUES (?, ?, ?, ?, ?)";
+        $stmt = $_db->prepare($sql);
+        $stmt->execute([$image_id, $dbUrl, $altText, $product_id, $color_id]);
+    }
 }
 
 function delete_existing_images($product_id)
@@ -335,11 +347,142 @@ function delete_existing_images($product_id)
     foreach ($oldImages as $img) {
         $fileName = basename($img['image_url']);
         $filePath = '../../image/product/' . $fileName;
-        if (file_exists($filePath)) {
-            unlink($filePath);
-        }
+        if (file_exists($filePath)) unlink($filePath);
     }
 
     $stmt = $_db->prepare("DELETE FROM image WHERE product_id = ?");
     $stmt->execute([$product_id]);
+}
+
+function update_main_product_info($id, $data, $variants)
+{
+    global $_db;
+
+    // Determine Status from first variant row safely
+    $mainStatus = 'Active';
+    if (!empty($variants)) {
+        $firstRow = reset($variants);
+        $mainStatus = $firstRow['status'] ?? 'Active';
+    }
+
+    $sql = "UPDATE product SET 
+            name = ?, product_code = ?, price = ?, audience_type = ?, 
+            category = ?, product_status = ?, description = ?
+            WHERE product_id = ?";
+    $stmt = $_db->prepare($sql);
+    $stmt->execute([
+        $data['name'],
+        $data['code'],
+        $data['price'],
+        $data['audience'],
+        $data['category'],
+        $mainStatus,
+        $data['description'],
+        $id
+    ]);
+}
+
+function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix)
+{
+    global $_db;
+    $createdOrUpdatedIds = [];
+
+    // Get Color Code for SKU generation
+    $stmt = $_db->prepare("SELECT color_code FROM product_color WHERE color_id = ?");
+    $stmt->execute([$color_id]);
+    $colorCode = $stmt->fetchColumn();
+
+    $quantities = $row['quantities'] ?? [];
+    $submittedIds = $row['ids'] ?? [];
+
+    foreach ($quantities as $sizeLabel => $qtyValue) {
+        $qty = intval($qtyValue);
+        $existingVid = $submittedIds[$sizeLabel] ?? '';
+
+        if ($qty > 0) {
+            $finalSKU = $prodCodePrefix . '-' . $colorCode . '-' . $sizeLabel;
+
+            if (!empty($existingVid)) {
+                // Update Existing
+                $sql = "UPDATE product_variant SET sku = ?, product_qty = ?, color_id = ? WHERE variant_id = ?";
+                $stmt = $_db->prepare($sql);
+                $stmt->execute([$finalSKU, $qty, $color_id, $existingVid]);
+                $createdOrUpdatedIds[] = $existingVid;
+            } else {
+                // Insert New
+                $newVid = insert_variant_record($product_id, $color_id, $finalSKU, $qty, $sizeLabel);
+                $createdOrUpdatedIds[] = $newVid;
+            }
+        }
+    }
+    return $createdOrUpdatedIds;
+}
+
+function sync_images_for_color($index, $product_id, $color_id, $files, $productName)
+{
+    global $_db;
+
+    // Check if new images were uploaded for this specific row index
+    if (isset($files['variants']['name'][$index]['image']) && !empty($files['variants']['name'][$index]['image'][0])) {
+
+        // 1. Delete OLD images for this specific color
+        $stmt = $_db->prepare("SELECT image_url FROM image WHERE product_id = ? AND color_id = ?");
+        $stmt->execute([$product_id, $color_id]);
+        $oldImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($oldImages as $img) {
+            $path = '../../image/product/' . basename($img['image_url']);
+            if (file_exists($path)) unlink($path);
+        }
+
+        $stmt = $_db->prepare("DELETE FROM image WHERE product_id = ? AND color_id = ?");
+        $stmt->execute([$product_id, $color_id]);
+
+        // 2. Insert NEW images
+        process_images_for_row($files, $index, $product_id, $color_id, $productName);
+    }
+}
+
+function cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds)
+{
+    global $_db;
+
+    // A. Delete Variants (Sizes) that were removed from UI
+    if (!empty($keptVariantIds)) {
+        $placeholders = implode(',', array_fill(0, count($keptVariantIds), '?'));
+        $sql = "DELETE FROM product_variant WHERE product_id = ? AND variant_id NOT IN ($placeholders)";
+        $params = array_merge([$product_id], $keptVariantIds);
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
+    } else {
+        // Delete ALL if none kept
+        $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+    }
+
+    // B. Delete Images for Colors that were removed from UI
+    if (!empty($keptColorIds)) {
+        $placeholders = implode(',', array_fill(0, count($keptColorIds), '?'));
+
+        // Find physical files to unlink
+        $sql = "SELECT image_url FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)";
+        $params = array_merge([$product_id], $keptColorIds);
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
+        $orphanedImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($orphanedImages as $img) {
+            $path = '../../image/product/' . basename($img['image_url']);
+            if (file_exists($path)) unlink($path);
+        }
+
+        // Delete DB records
+        $sql = "DELETE FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)";
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
+    } else {
+        // Delete ALL images if no colors kept
+        delete_existing_images($product_id);
+    }
 }
