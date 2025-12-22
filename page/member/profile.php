@@ -249,7 +249,7 @@ include '../../layout/_shop-header.php';
         <aside class="profile-sidebar">
             <div class="user-badge">
                 <div class="user-avatar">
-                    <?php echo strtoupper(substr($user->first_name, 0, 1)); ?>
+                    <img src="<?php echo $user_data['profile_pic']; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
                 </div>
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
