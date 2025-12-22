@@ -249,7 +249,7 @@ include '../../layout/_shop-header.php';
         <aside class="profile-sidebar">
             <div class="user-badge">
                 <div class="user-avatar">
-                    <img src="<?php echo $user_data['profile_pic']; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                    <img src="<?php echo $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
                 </div>
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
@@ -267,7 +267,9 @@ include '../../layout/_shop-header.php';
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
                 <!-- update password -->
                 <a href="#password" onclick="scrollToSection('password')"><i class="fa-solid fa-key"></i> Update Password</a>
-                <a href="../security/logout.php" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
+                <a href="../security/logout.php"
+                    onclick="return confirm('Are you sure you want to logout?');"
+                    style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </a>
             </nav>

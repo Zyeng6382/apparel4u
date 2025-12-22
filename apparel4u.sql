@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 22, 2025 at 09:38 AM
+-- Generation Time: Dec 22, 2025 at 07:01 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -215,25 +215,25 @@ INSERT INTO `customer` (`customer_id`, `first_name`, `last_name`, `dob`, `gender
 ('CUS-003', 'Li Hua', 'Tan', '1989-06-13', 'F', 'lihuatan721@gmail.com', '018-03787336', '$2y$10$oRBV26akZrIMRE/CCUqq0OTHYSQkmHyAp/cpAZM22gML32iMjH7L6', 'Active', 'Bronze', '/Apparel4U/image/user/user-03.jpeg'),
 ('CUS-004', 'Yu Tong', 'Koh', '1990-01-19', 'F', 'yutongkoh293@gmail.com', '011-25299713', '$2y$10$qE5g6K23/3vCJyRR7Vg4hOy1m5AtbMxc/o7Z7zNffqpc3KvlN3OEu', 'Active', 'Gold', '/Apparel4U/image/user/user-04.jpeg'),
 ('CUS-005', 'Qi Wen', 'Lim', '1999-11-01', 'F', 'qiwenlim293@gmail.com', '014-24804938', '$2y$10$b7B6i6H/iJ467XZZ6Aht/ezUnRk3toef.bjHr1aYMnMXnNTOgQKBy', 'Active', 'Bronze', '/Apparel4U/image/user/user-05.jpeg'),
-('CUS-006', 'Azlan', 'Binti Hassan', '1979-09-19', 'F', 'azlanbinti hassan780@gmail.com', '010-2258703', '$2y$10$zEMdzj0/6p3dOSUOtSyPSebpx7TFIRqSnZ3jLvfeveDCTXN7Te/8.', 'Active', 'Diamond', '/Apparel4U/image/user/user-06.jpeg'),
+('CUS-006', 'Azlan', 'Binti Hassan', '1979-09-19', 'F', 'azlanbinti-hassan780@gmail.com', '010-2258703', '$2y$10$zEMdzj0/6p3dOSUOtSyPSebpx7TFIRqSnZ3jLvfeveDCTXN7Te/8.', 'Active', 'Diamond', '/Apparel4U/image/user/user-06.jpeg'),
 ('CUS-007', 'Ravi', 'Nair', '2005-02-14', 'M', 'ravinair340@gmail.com', '014-0157248', '$2y$10$Nt8bCE7qQ0vJj5ZYHG60ueNutd5400iQD5AjFQhqif6KfqAAnMQKS', 'Active', 'Bronze', '/Apparel4U/image/user/user-07.jpeg'),
-('CUS-008', 'Hafiz', 'Bin Ali', '2003-09-06', 'F', 'hafizbin ali638@gmail.com', '010-37417131', '$2y$10$dgDVqbFxUSIcAAqIkOZ2WurtEtxXkw2tD9qrn8N9wf1MkVl008f.W', 'Active', 'Diamond', ''),
+('CUS-008', 'Hafiz', 'Bin Ali', '2003-09-06', 'F', 'hafizbin-ali638@gmail.com', '010-37417131', '$2y$10$dgDVqbFxUSIcAAqIkOZ2WurtEtxXkw2tD9qrn8N9wf1MkVl008f.W', 'Active', 'Diamond', ''),
 ('CUS-009', 'Wei Ming', 'Wong', '1994-12-15', 'F', 'weimingwong982@gmail.com', '016-2538525', '$2y$10$ufLqZJYQDF0tZjc2Zt6hTOABsMO3jzCqZ8kJZ2wGT4eBiO.H.pI7W', 'Active', 'Diamond', '/Apparel4U/image/user/user-09.jpeg'),
-('CUS-010', 'Rashid', 'Bin Hassan', '1991-06-23', 'F', 'rashidbin hassan315@gmail.com', '016-5367995', '$2y$10$tmLwwTJLsgmwfpNEFxXAHO86qwgJG7Uek3d6J4T9RQ2Ejk4wJhEv6', 'Active', 'Diamond', '/Apparel4U/image/user/user-10.jpeg'),
+('CUS-010', 'Rashid', 'Bin Hassan', '1991-06-23', 'F', 'rashidbin-hassan315@gmail.com', '016-5367995', '$2y$10$tmLwwTJLsgmwfpNEFxXAHO86qwgJG7Uek3d6J4T9RQ2Ejk4wJhEv6', 'Active', 'Diamond', '/Apparel4U/image/user/user-10.jpeg'),
 ('CUS-011', 'Kumar', 'Singh', '1995-12-08', 'F', 'kumarsingh367@gmail.com', '018-2241733', '$2y$10$CFi3x7tX4WU2O7o21Deem.r1YWKjceek/onXV4vp6yHw8KPtz0e.a', 'Active', 'Gold', ''),
 ('CUS-012', 'Zhi Hao', 'Chong', '1987-05-16', 'F', 'zhihaochong296@gmail.com', '010-8256550', '$2y$10$.EHkC58ZxltPiVGHV9zFM./IRBnUFEJpyTM/JmmugYPJHUt8cHU/S', 'Active', 'Gold', ''),
 ('CUS-013', 'Lakshmi', 'Menon', '2008-05-11', 'F', 'lakshmimenon799@gmail.com', '011-42828926', '$2y$10$k8JsmPDY.EIIiCu.LwiLXuZMCf/TlpIyo3blpDIdHElMZajcMEKGe', 'Active', 'Gold', '/Apparel4U/image/user/user-13.jpeg'),
 ('CUS-014', 'Anita', 'Menon', '2007-07-12', 'F', 'anitamenon783@gmail.com', '012-69019347', '$2y$10$0No29sN0OxRDebD.MKn/vO3PTewiXQOsvWhA7kMxQNG70Qt/W0N22', 'Active', 'Bronze', ''),
 ('CUS-015', 'Xin Yi', 'Ong', '2003-10-21', 'M', 'xinyiong734@gmail.com', '010-6913248', '$2y$10$bjeWSt3PO.jmVQnsavMeY.G0.L2S3hJlWsrMrBK6Zd42iFbiV2BB.', 'Active', 'Gold', '/Apparel4U/image/user/user-15.jpeg'),
-('CUS-016', 'Nur', 'Binti Ali', '2002-06-15', 'F', 'nurbinti ali28@gmail.com', '017-4343555', '$2y$10$LdNwKjvzix4pJaDU8/AjmeFND5MPdHAcnaJAgrOI0h6G/P6AlAEFe', 'Active', 'Diamond', '/Apparel4U/image/user/user-16.jpeg'),
+('CUS-016', 'Nur', 'Binti Ali', '2002-06-15', 'F', 'nurbinti-ali28@gmail.com', '017-4343555', '$2y$10$LdNwKjvzix4pJaDU8/AjmeFND5MPdHAcnaJAgrOI0h6G/P6AlAEFe', 'Active', 'Diamond', '/Apparel4U/image/user/user-16.jpeg'),
 ('CUS-017', 'Devi', 'Nair', '1998-07-25', 'M', 'devinair776@gmail.com', '010-65793685', '$2y$10$BtFnNsLaWTiMK7Wkt95VZ.60cXI9.fQ2EaRVqlz7ys5MuPeSgTnsW', 'Active', 'Diamond', '/Apparel4U/image/user/user-17.jpeg'),
 ('CUS-018', 'Lakshmi', 'Arumugam', '2004-08-11', 'M', 'lakshmiarumugam798@gmail.com', '012-04559838', '$2y$10$jpQUa0QiSmw7aM1bJQ7WdeMpL4lpm1Xv2FT0Syinls0MGgxMdm1ke', 'Inactive', 'Gold', '/Apparel4U/image/user/user-18.jpeg'),
 ('CUS-019', 'Zhi Hao', 'Koh', '2010-11-17', 'M', 'zhihaokoh911@gmail.com', '012-01301521', '$2y$10$PL1ICibY/VsEOniULTB04eklJUrlSRHEO5iuOckmr3wf2aITNE.xC', 'Active', 'Bronze', '/Apparel4U/image/user/user-19.jpeg'),
-('CUS-020', 'Aminah', 'Bin Ali', '2012-06-21', 'F', 'aminahbin ali756@gmail.com', '016-1560231', '$2y$10$798gIdgTI9V4HGxU8daAkeI9olRtrAEPSlMNCQhgllbkZPYvBVtbi', 'Active', 'Gold', '/Apparel4U/image/user/user-20.jpeg'),
+('CUS-020', 'Aminah', 'Bin Ali', '2012-06-21', 'F', 'aminahbin-ali756@gmail.com', '016-1560231', '$2y$10$798gIdgTI9V4HGxU8daAkeI9olRtrAEPSlMNCQhgllbkZPYvBVtbi', 'Active', 'Gold', '/Apparel4U/image/user/user-20.jpeg'),
 ('CUS-021', 'Devi', 'Singh', '2005-01-17', 'M', 'devisingh771@gmail.com', '017-7870705', '$2y$10$IySOU1XK8hwgc6tCgZICp.Wv.0UM7vp/v0286hwHaJ8R0.3AvNHfG', 'Active', 'Bronze', '/Apparel4U/image/user/user-21.jpeg'),
-('CUS-022', 'Siti', 'Bin Hassan', '2011-07-02', 'M', 'sitibin hassan87@gmail.com', '017-68652826', '$2y$10$LavI5DilVIHbskXFC/cQMeOQhogYte9f52RrgL6ATTImJCqyeFrj6', 'Active', 'Diamond', '/Apparel4U/image/user/user-22.jpeg'),
+('CUS-022', 'Siti', 'Bin Hassan', '2011-07-02', 'M', 'sitibin-hassan87@gmail.com', '017-68652826', '$2y$10$LavI5DilVIHbskXFC/cQMeOQhogYte9f52RrgL6ATTImJCqyeFrj6', 'Active', 'Diamond', '/Apparel4U/image/user/user-22.jpeg'),
 ('CUS-023', 'Kumar', 'Raj', '2008-02-22', 'M', 'kumarraj311@gmail.com', '014-9274610', '$2y$10$IjRVjG8Zm3vH1Yz96jxwKeqTLbCQDFjW4yJAMDzznvmdq1V0R3hFe', 'Active', 'Bronze', '/Apparel4U/image/user/user-23.jpeg'),
-('CUS-024', 'Rosmah', 'Bin Hassan', '1999-05-26', 'M', 'rosmahbin hassan57@gmail.com', '016-6967107', '$2y$10$k3FjcKOgpKKEAH32dEwMeelncOGDNnHH2/eknAYtmoF/NRFGn.BH.', 'Active', 'Gold', ''),
+('CUS-024', 'Rosmah', 'Bin Hassan', '1999-05-26', 'M', 'rosmahbin-hassan57@gmail.com', '016-6967107', '$2y$10$k3FjcKOgpKKEAH32dEwMeelncOGDNnHH2/eknAYtmoF/NRFGn.BH.', 'Active', 'Gold', ''),
 ('CUS-025', 'Jun Wei', 'Goh', '1985-07-12', 'M', 'junweigoh456@gmail.com', '012-41335145', '$2y$10$fQZM848B7roMLNc8bp6uo.iVweVsHJ9D6WWmvbpdPYFrVrYsrvlJS', 'Active', 'Bronze', '/Apparel4U/image/user/user-25.jpeg');
 
 -- --------------------------------------------------------
