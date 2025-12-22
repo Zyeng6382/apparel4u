@@ -2,7 +2,15 @@
 //page/payment/place_order.php
 include '../../_base.php';
 
-// --- HELPER FUNCTION: AUTO GENERATE NEXT ID (e.g., ORD-013) ---
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') {
+    $phone = $_POST['tng_phone'];
+    
+    if (!is_phone($phone)) {
+        $_SESSION['error'] = "Invalid Touch 'n Go phone number format.";
+        header("Location: javascript:history.back()");
+    }
+
+
 function generate_next_id($pdo, $prefix, $table, $column)
 {
     // Get the latest / larger ID
@@ -149,6 +157,8 @@ if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
 
 // Formatting for display
 $current_date_display = date("d M Y, h:i A");
+
+}
 
 $_title = 'Order Confirmed | Apparel4U';
 include '../../layout/_shop-header.php';

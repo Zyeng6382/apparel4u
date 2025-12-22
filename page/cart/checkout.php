@@ -18,7 +18,7 @@ $stmt->execute([$current_user_id]);
 $saved_addresses = $stmt->fetchAll();
 
 // ======================================================
-// 2. 优先处理：计算 Subtotal (必须放在折扣逻辑之前！)
+// 2. 优先处理：计算 Subtotal
 // ======================================================
 $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
 
@@ -54,24 +54,26 @@ foreach ($selected_keys as $key) {
     }
 }
 
-// 定义运费 (因为折扣逻辑里可能要用到总价判断)
 $shipping_fee = 10.00;
 
 // ======================================================
-// 3. 这里的 Voucher 逻辑 (现在可以使用 $subtotal 了)
+// 3. Voucher 逻辑 (修复版)
 // ======================================================
 
-// A. 获取/更新 Voucher ID
-if (isset($_POST['voucher_code']) && !empty($_POST['voucher_code'])) {
-    // 强制接收来自 Buy Now 或 Cart 的新券
+// ★★★ FIX STARTS HERE ★★★
+// Check if 'voucher_code' is present in the POST request (even if empty)
+if (isset($_POST['voucher_code'])) {
+    // Always update the session with the new value.
+    // If $_POST['voucher_code'] is empty, the Session becomes empty (Voucher Removed).
     $voucher_id = $_POST['voucher_code'];
     $_SESSION['checkout_voucher_code'] = $voucher_id; 
 } else {
-    // 否则读取 Session 旧券
+    // Only if 'voucher_code' is NOT in POST (e.g. page refresh), read from session
     $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
 }
+// ★★★ FIX ENDS HERE ★★★
 
-// B. 计算折扣金额
+// B. Calculate Discount
 $discount_val = 0.00;
 $voucher_info_str = ""; 
 
@@ -84,7 +86,6 @@ if (!empty($voucher_id)) {
         if ($v) {
             $min_spend = (float)$v['minimum_spend'];
 
-            // ★ 修复点：这里现在可以安全使用 $subtotal 了
             if ($subtotal >= $min_spend) {
 
                 if ($v['voucher_type'] == 'Percentage-Off') {
@@ -95,7 +96,7 @@ if (!empty($voucher_id)) {
                     $voucher_info_str = "RM " . number_format($discount_val, 2) . " Off";
                 }
 
-                // 防止折扣变成负数
+                // Prevent negative total
                 if ($discount_val > ($subtotal + $shipping_fee)) {
                     $discount_val = $subtotal + $shipping_fee;
                 }
@@ -107,7 +108,7 @@ if (!empty($voucher_id)) {
 }
 
 // ======================================================
-// 4. 计算 Grand Total
+// 4. Calculate Grand Total
 // ======================================================
 $grand_total = ($subtotal + $shipping_fee) - $discount_val;
 
