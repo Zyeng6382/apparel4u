@@ -280,7 +280,7 @@ $_title = 'My Profile | Apparel4U';
                 <a href="#info" onclick="scrollToSection('info')"><i class="fa-regular fa-user"></i> My Details</a>
                 <a href="#address" onclick="scrollToSection('address')"><i class="fa-solid fa-location-dot"></i> Address Book</a>
                 <a href="#wishlist" onclick="scrollToSection('wishlist')"><i class="fa-solid fa-heart"></i> My Wishlist</a>
-                <a href="customer-delivery.php">
+                <a href="../delivery/customer-delivery.php">
                     <i class="fa-solid fa-box-open"></i> View All Orders
                 </a>
 
@@ -537,7 +537,8 @@ $_title = 'My Profile | Apparel4U';
                             $display_style = ($i > 3) ? 'display: none;' : '';
                             $extra_class   = ($i > 3) ? 'extra-wishlist-item' : '';
                         ?>
-                            <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>"
+                            <a href="../products/product-
+                            detail.php?id=<?php echo $p->product_id; ?>"
                                 class="product-card <?php echo $extra_class; ?>"
                                 style="<?php echo $display_style; ?> transition: opacity 0.3s ease;">
 

@@ -278,26 +278,29 @@ if ($deliveries) {
 
     function sendAction(id, action, newStatus) {
         fetch('customer-update-delivery-status.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: `delivery_id=${id}&action=${action}`
-            })
-            .then(r => r.json())
-            .then(d => {
-                if (d.success) {
-                    const card = document.getElementById('card-' + id);
-                    card.dataset.status = newStatus;
-                    card.querySelector('.status-badge').textContent = newStatus;
-                    card.querySelector('.status-badge').className =
-                        'status-badge status-' + newStatus;
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `delivery_id=${id}&action=${action}`
+        })
+        if (d.success) {
+            const card = document.getElementById('card-' + id);
+            card.dataset.status = newStatus;
 
-                    document.getElementById('history-tab').appendChild(card);
-                    updateEmpty();
-                }
-                alert(d.message);
-            })
-            .catch(() => alert('Network error'));
+            const badge = card.querySelector('.status-badge');
+            badge.textContent = newStatus;
+            badge.className = 'status-badge status-' + newStatus;
+
+            // ✅ HIDE ACTION BUTTONS FOR HISTORY
+            const actions = card.querySelector('.card-actions');
+            if (actions) {
+                actions.style.display = 'none';
+            }
+
+            document.getElementById('history-tab').appendChild(card);
+            updateEmpty();
+        }
+
     }
 </script>
