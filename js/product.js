@@ -20,11 +20,8 @@ $(document).ready(function () {
     }
   }
 
-  // ============================================================
-  //  PAGE 1: PRODUCT LIST (products.php)
-  // ============================================================
+  //  PAGE 1: PRODUCT LIST
   if ($("#productTableBody").length) {
-    // 1. Populate Filter Dropdowns
     const filterSelect = $("#filterColor");
     filterSelect.html('<option value="">All</option>');
     availableColors.sort((a, b) => a.color_name.localeCompare(b.color_name));
@@ -34,18 +31,20 @@ $(document).ready(function () {
       );
     });
 
-    // 2. Render Table
+    let currentPage = 1;
+
     function renderTable() {
       const tbody = $("#productTableBody");
       tbody.empty();
 
+      const dropdownVal = $("#rowsPerPage").val();
+      const limit = dropdownVal ? parseInt(dropdownVal) : 10;
       const filterAudience = $("#filterAudience").val();
       const filterCategory = $("#filterCategory").val();
       const filterSize = $("#filterSize").val();
       const filterColor = $("#filterColor").val();
       const filterStock = $("#filterStock").val();
       const filterStatus = $("#filterStatus").val();
-
       const filteredProducts = products.filter((p) => {
         const stockInfo = getStockStatus(p.quantity);
         return (
@@ -58,41 +57,161 @@ $(document).ready(function () {
         );
       });
 
-      filteredProducts.forEach((p) => {
-        const stockInfo = getStockStatus(p.quantity);
-        const statusInfo = getProductStatus(p.status);
+      const totalItems = filteredProducts.length;
+      const totalPages = Math.ceil(totalItems / limit);
 
-        const imgHtml = p.image
-          ? `<img src="${p.image}" class="product-thumbnail">`
-          : `<div class="thumbnail-placeholder"></div>`;
+      if (currentPage > totalPages) currentPage = 1;
+      if (currentPage < 1 && totalItems > 0) currentPage = 1;
 
-        const row = `
-          <tr>
-            <td>${imgHtml}</td>
-            <td>${p.sku}</td>
-            <td>${p.name}</td>
-            <td>${p.category}</td>
-            <td>${p.color}</td>
-            <td>${p.audience}</td>
-            <td>RM ${p.price}</td>
-            <td>${p.quantity}</td>
-            <td><span class="status-tag ${stockInfo.class}">${stockInfo.text}</span></td>
-            <td><span class="status-tag ${statusInfo.class}">${statusInfo.text}</span></td>
-            <td class="action-cell">
-               <button type="button" class="more-btn">⋮</button>
-               <div class="action-menu">
-                <button type="button" class="edit-btn" data-id="${p.product_id}">Edit</button>
-                <button type="button" class="delete-btn" data-sku="${p.sku}">Delete Variant</button>
-               </div>
-            </td>
-          </tr>
-        `;
-        tbody.append(row);
-      });
-      $("#totalItems").text(filteredProducts.length);
+      const startIndex = (currentPage - 1) * limit;
+      const endIndex = startIndex + limit;
+      const displayedProducts = filteredProducts.slice(startIndex, endIndex);
+
+      let startRange = 0;
+      let endRange = 0;
+
+      if (totalItems > 0) {
+        startRange = startIndex + 1;
+        endRange = startIndex + displayedProducts.length;
+      }
+      $("#totalItems").text(`${startRange}-${endRange} of ${totalItems}`);
+
+      if (displayedProducts.length === 0) {
+        tbody.html(
+          '<tr><td colspan="12" style="text-align:center; padding:20px; color:#999;">No products found</td></tr>'
+        );
+      } else {
+        displayedProducts.forEach((p) => {
+          const stockInfo = getStockStatus(p.quantity);
+          const statusInfo = getProductStatus(p.status);
+          const imgHtml = p.image
+            ? `<img src="${p.image}" class="product-thumbnail">`
+            : `<div class="thumbnail-placeholder"></div>`;
+
+          const row = `
+            <tr>
+              <td>${imgHtml}</td>
+              <td>${p.sku}</td>
+              <td>${p.name}</td>
+              <td>${p.category}</td>
+              <td>${p.color}</td>
+              <td>${p.audience}</td>
+              <td>RM ${p.price}</td>
+              <td>${p.quantity}</td>
+              <td><span class="status-tag ${stockInfo.class}">${stockInfo.text}</span></td>
+              <td><span class="status-tag ${statusInfo.class}">${statusInfo.text}</span></td>
+              <td class="action-cell">
+                  <button type="button" class="more-btn">⋮</button>
+                  <div class="action-menu">
+                   <button type="button" class="edit-btn" data-id="${p.product_id}">Edit</button>
+                   <button type="button" class="delete-btn" data-sku="${p.sku}">Delete Variant</button>
+                  </div>
+              </td>
+            </tr>
+          `;
+          tbody.append(row);
+        });
+      }
+      renderPaginationUI(totalPages);
     }
 
-    // 3. Render Stock Alerts (RESTORED)
+    function renderPaginationUI(totalPages) {
+      const container = $("#paginationContainer");
+      container.empty();
+
+      if (totalPages <= 1) return;
+
+      // Prev Button
+      const prevDisabled = currentPage === 1 ? "disabled" : "";
+      container.append(
+        `<button class="page-btn prev-page" ${prevDisabled}>&lt;</button>`
+      );
+
+      const pagesToShow = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pagesToShow.push(i);
+      } else {
+        pagesToShow.push(1);
+        if (currentPage > 4) {
+          pagesToShow.push("...");
+        }
+
+        let start = Math.max(2, currentPage - 1);
+        let end = Math.min(totalPages - 1, currentPage + 1);
+
+        if (currentPage < 4) {
+          start = 2;
+          end = 4;
+        }
+        if (currentPage > totalPages - 3) {
+          start = totalPages - 3;
+          end = totalPages - 1;
+        }
+        for (let i = start; i <= end; i++) {
+          if (i > 1 && i < totalPages) pagesToShow.push(i);
+        }
+        if (currentPage < totalPages - 3) {
+          pagesToShow.push("...");
+        }
+        if (totalPages > 1) pagesToShow.push(totalPages);
+      }
+
+      const uniquePages = [...new Set(pagesToShow)];
+
+      uniquePages.forEach((p) => {
+        if (p === "...") {
+          container.append(`<span class="page-dots">•••</span>`);
+        } else {
+          const activeClass = p === currentPage ? "active" : "";
+          container.append(
+            `<button class="page-btn page-num ${activeClass}" data-page="${p}">${p}</button>`
+          );
+        }
+      });
+      const nextDisabled = currentPage === totalPages ? "disabled" : "";
+      container.append(
+        `<button class="page-btn next-page" ${nextDisabled}>&gt;</button>`
+      );
+    }
+
+    // 4. Event Listeners
+    function changePage(newPage) {
+      currentPage = newPage;
+      renderTable();
+      $("html, body").animate({ scrollTop: 0 }, "fast");
+    }
+
+    $("#rowsPerPage").on("change", function () {
+      changePage(1);
+    });
+
+    $(document).on("click", ".page-num", function () {
+      changePage(parseInt($(this).data("page")));
+    });
+
+    $(document).on("click", ".prev-page", function () {
+      if (currentPage > 1) {
+        changePage(currentPage - 1);
+      }
+    });
+
+    $(document).on("click", ".next-page", function () {
+      const dropdownVal = $("#rowsPerPage").val();
+      const limit = dropdownVal ? parseInt(dropdownVal) : 10;
+      const totalPages = Math.ceil(products.length / limit);
+
+      if (currentPage < totalPages) {
+        changePage(currentPage + 1);
+      }
+    });
+
+    $(
+      "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus"
+    ).on("change", function () {
+      currentPage = 1;
+      renderTable();
+    });
+
     function renderStockAlerts() {
       const alertContent = $(".collapsible-container .content");
       const alertButton = $(".collapsible");
@@ -109,16 +228,16 @@ $(document).ready(function () {
         let html = '<div class="alert-list">';
         lowStockItems.forEach((p) => {
           html += `
-        <div class="alert-item">
-            <div class="alert-info">
-                <div class="alert-info-title">${p.name} <span class="alert-sku">(${p.sku})</span></div>
-                <div class="alert-sub-text">${p.category} • ${p.size} • ${p.color}</div>
-            </div>
-            <div class="alert-actions">
-                Stock left: ${p.quantity}
-                <button class="btn-small edit-btn" data-id="${p.product_id}">Restock</button>
-            </div>
-        </div>`;
+          <div class="alert-item">
+              <div class="alert-info">
+                  <div class="alert-info-title">${p.name} <span class="alert-sku">(${p.sku})</span></div>
+                  <div class="alert-sub-text">${p.category} • ${p.size} • ${p.color}</div>
+              </div>
+              <div class="alert-actions">
+                  Stock left: ${p.quantity}
+                  <button class="btn-small edit-btn" data-id="${p.product_id}">Restock</button>
+              </div>
+          </div>`;
         });
         html += "</div>";
         alertContent.html(html);
@@ -130,16 +249,10 @@ $(document).ready(function () {
         );
       }
     }
-
-    // Initialization
     renderTable();
     renderStockAlerts();
 
-    // Event Listeners
-    $(
-      "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus"
-    ).on("change", renderTable);
-
+    // Other Global Listeners
     $(document).on("click", ".edit-btn", function (e) {
       e.preventDefault();
       const idToEdit = $(this).data("id");
@@ -161,7 +274,6 @@ $(document).ready(function () {
     });
     $(document).click(() => $(".action-menu").hide());
 
-    // Collapsible Logic (RESTORED)
     $(".collapsible").click(function () {
       $(this).toggleClass("active");
       const content = $(this).next();
@@ -169,11 +281,15 @@ $(document).ready(function () {
     });
   }
 
-  // ============================================================
   //  PAGE 2: ADD/EDIT PRODUCT (Master-Detail Form)
-  // ============================================================
   if ($("#variantTableBody").length) {
     let rowCount = 0;
+    let cachedColorOptions = '<option value="">-- Color --</option>';
+    availableColors.forEach((c) => {
+      cachedColorOptions += `<option value="${c.color_name}" data-code="${c.color_code}">${c.color_name}</option>`;
+    });
+    cachedColorOptions +=
+      '<option value="other" style="color:blue; font-weight:bold;">+ Custom</option>';
 
     // 1. Add Row Function
     function addVariantRow() {
@@ -187,13 +303,8 @@ $(document).ready(function () {
 
       const newRow = $(html);
 
-      let colorOptions = '<option value="">-- Color --</option>';
-      availableColors.forEach((c) => {
-        colorOptions += `<option value="${c.color_name}" data-code="${c.color_code}">${c.color_name}</option>`;
-      });
-      colorOptions +=
-        '<option value="other" style="color:blue; font-weight:bold;">+ Custom</option>';
-      newRow.find(".variant-color").html(colorOptions);
+      // USE THE CACHED STRING HERE
+      newRow.find(".variant-color").html(cachedColorOptions);
 
       $("#variantTableBody").append(newRow);
       return newRow;
@@ -299,7 +410,7 @@ $(document).ready(function () {
       }
     );
 
-    // 5. Pre-fill Data (Edit Mode)
+    // 5. PRE-FILL DATA (Edit Mode)
     if (window.currentProduct && window.currentProduct.product_id) {
       const p = window.currentProduct;
 
@@ -308,7 +419,6 @@ $(document).ready(function () {
       $("input[name='price']").val(p.price);
       $("select[name='category']").val(p.category);
       $("select[name='audience']").val(p.audience_type);
-      $("select[name='status']").val(p.product_status);
       $("textarea[name='description']").val(p.description);
 
       if ($("#product_id").length === 0) {
@@ -320,8 +430,14 @@ $(document).ready(function () {
       if (p.variants && p.variants.length > 0) {
         p.variants.forEach((group) => {
           const row = addVariantRow();
+
+          // 1. Set Color
           row.find(".variant-color").val(group.color_name);
 
+          // 2. Set Status
+          row.find(".variant-status").val(group.status || "Active");
+
+          // 3. Set Inventory Quantities & IDs
           if (group.quantities) {
             for (const [size, qty] of Object.entries(group.quantities)) {
               const sizeItem = row
@@ -330,6 +446,7 @@ $(document).ready(function () {
                   return $(this).text().trim() === size;
                 })
                 .parent();
+
               if (sizeItem.length > 0) {
                 sizeItem.find(".qty-input").val(qty);
                 if (group.ids && group.ids[size]) {
@@ -339,12 +456,14 @@ $(document).ready(function () {
             }
           }
 
+          // 4. Set Images
           if (group.images && group.images.length > 0) {
             const previewContainer = row.find(".image-preview-container");
             group.images.forEach((url) => {
               previewContainer.append(`<img src="${url}" class="mini-thumb">`);
             });
           }
+
           updateRowSku(row);
         });
       } else {
