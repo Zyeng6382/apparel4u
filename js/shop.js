@@ -740,7 +740,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const formData = new FormData();
         formData.append('visual_file', file);
 
-        fetch('../../page/cart/search_image_handler.php', { // Make sure this path is correct relative to your JS file!
+        fetch('../../page/cart/search-image-handler.php', { // Make sure this path is correct relative to your JS file!
             method: 'POST',
             body: formData
         })
@@ -840,7 +840,7 @@ window.toggleWishlist = function (e, productId, btnElement, handlerPath) {
     const formData = new FormData();
     formData.append('product_id', productId);
 
-    const finalPath = handlerPath || '../cart/wishlist_handler.php';
+    const finalPath = handlerPath || '../cart/wishlist-handler.php';
 
     fetch(finalPath, {
         method: 'POST',
