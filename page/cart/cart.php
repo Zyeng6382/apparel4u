@@ -51,6 +51,7 @@ try {
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
             'label'     => $displayLabel
+            'label'     => $displayLabel
         ];
     }
 } catch (Exception $e) {
@@ -140,9 +141,11 @@ foreach ($cart_items as $key => $item) {
     $db_info = $stmt->fetch();
 
     // Assign status and stock from the variant table
+    // Assign status and stock from the variant table
     $item['product_status'] = $db_info->product_status ?? 'Inactive';
     $item['real_stock']     = (int)($db_info->product_qty ?? 0);
 
+    // Decision Logic: Must be 'Active' AND have stock > 0
     // Decision Logic: Must be 'Active' AND have stock > 0
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
         if ($item['qty'] > $item['real_stock']) {
@@ -151,6 +154,7 @@ foreach ($cart_items as $key => $item) {
         }
         $available_list[$key] = $item;
     } else {
+        // Force real_stock to 0 if variant is Inactive for UI display
         // Force real_stock to 0 if variant is Inactive for UI display
         if ($item['product_status'] !== 'Active') {
             $item['real_stock'] = 0;
@@ -323,6 +327,14 @@ include '../../layout/_shop-header.php';
                                             </select>
                                         </div>
 
+                                        <?php if ($row['product_status'] !== 'Active'): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                VARIANT UNAVAILABLE (INACTIVE)
+                                            </div>
+                                        <?php elseif ($is_oos): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                OUT OF STOCK
+                                            </div>
                                         <?php if ($row['product_status'] !== 'Active'): ?>
                                             <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
                                                 VARIANT UNAVAILABLE (INACTIVE)
