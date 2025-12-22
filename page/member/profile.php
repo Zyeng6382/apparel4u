@@ -428,15 +428,15 @@ include '../../layout/_shop-header.php';
                                 <div class="card-actions" style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px;">
                                     <button type="button" class="btn-icon"
                                         onclick="openAddressModal({
-        id: '<?php echo $addr->address_id; ?>',
-        type: '<?php echo $addr->address_type; ?>',
-        house: '<?php echo $addr->house_no; ?>',
-        street: '<?php echo $addr->street_line; ?>',
-        city: '<?php echo $addr->city; ?>',
-        zip: '<?php echo $addr->postal_code; ?>',
-        state: '<?php echo $addr->state; ?>'
-    })">
-                                        <i class="fa fa-pencil" style="color: #666;"></i>
+  id:'<?= $addr->address_id ?>',
+  type:'<?= $addr->address_type ?>',
+  house:'<?= $addr->house_no ?>',
+  street:'<?= $addr->street_line ?>',
+  city:'<?= $addr->city ?>',
+  state:'<?= $addr->state ?>',
+  zip:'<?= $addr->postal_code ?>'
+})">
+                                        <i class="fa fa-pencil"></i>
                                     </button>
                                     <form method="POST" onsubmit="return confirm('Delete this address?');" style="display:inline;">
                                         <input type="hidden" name="delete_address_id" value="<?php echo $addr->address_id; ?>">
@@ -463,45 +463,50 @@ include '../../layout/_shop-header.php';
                         <span class="close-btn" onclick="closeAddressModal()">&times;</span>
                     </div>
 
-                    <form method="POST" action="" id="addressForm" onsubmit="handleAddressSubmit(event)">
-                        <input type="hidden" id="addr_id" name="address_id" value="">
+                    <form id="addressForm" onsubmit="handleAddressSubmit(event)">
+                        <input type="hidden" id="addr_id" name="address_id">
+
                         <div class="form-group">
-                            <label>Address Type (e.g. Home, Work)</label>
-                            <input type="text" id="addr_type" name="address_type" class="address-input" required>
+                            <label>Address Type</label>
+                            <select id="addr_type" name="address_type" class="address-input" required>
+                                <option value="">-- Select --</option>
+                                <option value="Home">Home</option>
+                                <option value="Office">Office</option>
+                            </select>
                         </div>
 
-                        <div class="form-row" style="display: flex; gap: 10px;">
-                            <div class="form-group" style="flex: 1;">
-                                <label>House No.</label>
-                                <input type="text" id="addr_house" name="house_no" class="address-input" required>
-                            </div>
-                            <div class="form-group" style="flex: 2;">
-                                <label>Postal Code</label>
-                                <input type="text" id="addr_zip" name="postal_code" class="address-input" required>
-                            </div>
+                        <div class="form-group">
+                            <label>House No.</label>
+                            <input type="text" id="addr_house" name="house_no" maxlength="10" required>
                         </div>
 
                         <div class="form-group">
                             <label>Street Line</label>
-                            <input type="text" id="addr_street" name="street_line" class="address-input" required>
+                            <input type="text" id="addr_street" name="street_line" maxlength="50" required>
                         </div>
 
-                        <div class="form-row" style="display: flex; gap: 10px;">
-                            <div class="form-group" style="flex: 1;">
+                        <div class="form-row">
+                            <div class="form-group">
                                 <label>City</label>
-                                <input type="text" id="addr_city" name="city" class="address-input" required>
+                                <input type="text" id="addr_city" name="city" maxlength="15" required>
                             </div>
-                            <div class="form-group" style="flex: 1;">
+
+                            <div class="form-group">
                                 <label>State</label>
-                                <input type="text" id="addr_state" name="state" class="address-input" required>
+                                <input type="text" id="addr_state" name="state" maxlength="15" required>
                             </div>
                         </div>
 
-                        <div class="modal-footer" style="margin-top: 20px; text-align: right;">
-                            <button type="button" class="btn btn-secondary" onclick="closeAddressModal()">Cancel</button>
-                            <button type="submit" name="save_address" class="btn btn-primary">Save Address</button>
+                        <div class="form-group">
+                            <label>Postal Code</label>
+                            <input type="text" id="addr_zip" name="postal_code" pattern="\d{5}" required>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit">Save</button>
                         </div>
                     </form>
+
                 </div>
             </div>
 
