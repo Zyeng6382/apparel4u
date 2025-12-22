@@ -50,7 +50,6 @@ try {
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
             'label'     => $displayLabel
-            'label'     => $displayLabel
         ];
     }
 } catch (Exception $e) {
