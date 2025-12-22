@@ -22,7 +22,7 @@ function isValidEmail(email) {
 }
 
 function isValidMYPhone(phone) {
-  return /^(?:\+?6?01)[0-9]{8,9}$/.test(phone);
+  return /^(?:\?01)[0-9]{8,9}$/.test(phone);
 }
 
 function formatMYPhone(phone) {
@@ -50,35 +50,42 @@ function toggleEdit(enable) {
   const phoneInput = document.getElementById("phoneInput");
 
   if (enable) {
-    if (form) form.classList.add("is-editing");
+    form?.classList.add("is-editing");
     editBtn.style.display = "none";
     editActions.style.display = "flex";
 
+    // Email
     emailView.style.display = "none";
     emailEdit.style.display = "flex";
-    if (sendOtpBtn) sendOtpBtn.style.display = "none";
 
-    if (phoneView) phoneView.style.display = "none";
-    if (phoneEdit) phoneEdit.style.display = "block";
+    // Phone
+    phoneView.style.display = "none";
+    phoneEdit.style.display = "flex";
   } else {
-    if (form) form.classList.remove("is-editing");
+    form?.classList.remove("is-editing");
     editBtn.style.display = "inline-flex";
     editActions.style.display = "none";
 
+    // Email
     emailView.style.display = "block";
     emailEdit.style.display = "none";
     otpContainer.style.display = "none";
 
     if (emailInput) {
-      emailInput.value = emailInput.getAttribute("data-original");
+      emailInput.value = emailInput.dataset.original;
+      emailView.querySelector(".view-text").innerText =
+        emailInput.dataset.original;
       emailInput.readOnly = false;
     }
 
-    if (phoneView) phoneView.style.display = "block";
-    if (phoneEdit) phoneEdit.style.display = "flex";
+    // Phone ✅ FIXED
+    phoneView.style.display = "block";
+    phoneEdit.style.display = "none";
 
     if (phoneInput) {
-      phoneInput.value = phoneInput.getAttribute("data-original");
+      phoneInput.value = phoneInput.dataset.original;
+      phoneView.querySelector(".view-text").innerText =
+        phoneInput.dataset.original;
       phoneInput.readOnly = false;
     }
   }

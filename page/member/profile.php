@@ -340,10 +340,9 @@ include '../../layout/_shop-header.php';
                                     </div>
                                     <span id="otpMessage" style="font-size: 0.9em;"></span>
                                 </div>
-
-                                <input type="hidden" id="isEmailVerified" name="isEmailVerified" value="false">
                             </div>
 
+                            <!-- PHONE NUMBER -->
                             <div class="form-group">
                                 <label>Phone Number</label>
 
@@ -351,23 +350,32 @@ include '../../layout/_shop-header.php';
                                     <span class="view-text"><?php echo htmlspecialchars($user->contact_no); ?></span>
                                 </div>
 
-                                <div id="phoneEditMode" class="input-wrapper" style="display: none; gap: 10px; align-items: center;">
+                                <div id="phoneEditMode" class="input-wrapper" style="display: none; gap: 10px;">
                                     <input type="text" id="phoneInput" name="contact_no" class="form-input"
                                         value="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         data-original="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         required>
                                 </div>
 
-                                <div id="phoneOtpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
-                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp-log.txt):</label>
-                                    <div style="display: flex; gap: 10px;">
-                                        <input type="text" id="phoneOtpInput" class="form-input" placeholder="654321" maxlength="6" style="width: 120px;">
-                                        <button type="button" id="verifyPhoneOtpBtn" class="btn-confirm">Confirm</button>
+                                <div id="phoneOtpContainer"
+                                    style="display:none; margin-top:10px; padding:10px; background: #f8f9fa; border:1px solid #ddd;">
+                                    <label style="font-size:0.9em; color:#666;">
+                                        Enter SMS Code (Check otp-log.txt):
+                                    </label>
+                                    <div style="display:flex; gap:10px;">
+                                        <input type="text"
+                                            id="phoneOtpInput"
+                                            class="form-input"
+                                            placeholder="654321"
+                                            maxlength="6"
+                                            style="width:120px;">
+                                        <button type="button"
+                                            id="verifyPhoneOtpBtn"
+                                            class="btn-confirm">
+                                            Confirm
+                                        </button>
                                     </div>
-                                    <span id="phoneOtpMessage" style="font-size: 0.9em; display:block; margin-top:5px;"></span>
                                 </div>
-
-                                <input type="hidden" id="isPhoneVerified" name="isPhoneVerified" value="false">
                             </div>
 
                             <div class="form-group">
