@@ -19,7 +19,7 @@ try {
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$_user['id']]);
+    $stmt->execute([$current_user_id]);
     $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
 }
@@ -44,13 +44,10 @@ try {
         // Structure for JavaScript
         $available_vouchers[] = [
             'id'        => $v['voucher_id'],
-            'id'        => $v['voucher_id'],
-            'id'        => $v['voucher_id'],
             'code'      => 'VOUCHER-' . $v['voucher_id'],
             'type'      => $jsType,
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
-            'label'     => $displayLabel
             'label'     => $displayLabel
         ];
     }
@@ -130,22 +127,24 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size  = $item['size'];
 
-    $stmt = $_db->prepare("SELECT product_status, product_qty
-                            FROM product_variant
-                            WHERE product_id = ?
-                            AND color_id = ?
-                            AND size = ?
-                            LIMIT 1
-                        ");
+    // Updated Query: Pull product_status from product_variant (pv)
+    $stmt = $_db->prepare("
+        SELECT 
+            pv.product_status,
+            pv.product_qty
+        FROM product_variant pv
+        JOIN product_color pc ON pv.color_id = pc.color_id
+        WHERE pv.product_id = ? 
+          AND pc.color_name = ? 
+          AND pv.size = ?
+    ");
     $stmt->execute([$pid, $color, $size]);
     $db_info = $stmt->fetch();
 
     // Assign status and stock from the variant table
-    // Assign status and stock from the variant table
     $item['product_status'] = $db_info->product_status ?? 'Inactive';
     $item['real_stock']     = (int)($db_info->product_qty ?? 0);
 
-    // Decision Logic: Must be 'Active' AND have stock > 0
     // Decision Logic: Must be 'Active' AND have stock > 0
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
         if ($item['qty'] > $item['real_stock']) {
@@ -154,7 +153,6 @@ foreach ($cart_items as $key => $item) {
         }
         $available_list[$key] = $item;
     } else {
-        // Force real_stock to 0 if variant is Inactive for UI display
         // Force real_stock to 0 if variant is Inactive for UI display
         if ($item['product_status'] !== 'Active') {
             $item['real_stock'] = 0;
@@ -327,14 +325,6 @@ include '../../layout/_shop-header.php';
                                             </select>
                                         </div>
 
-                                        <?php if ($row['product_status'] !== 'Active'): ?>
-                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
-                                                VARIANT UNAVAILABLE (INACTIVE)
-                                            </div>
-                                        <?php elseif ($is_oos): ?>
-                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
-                                                OUT OF STOCK
-                                            </div>
                                         <?php if ($row['product_status'] !== 'Active'): ?>
                                             <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
                                                 VARIANT UNAVAILABLE (INACTIVE)
