@@ -532,8 +532,7 @@ $_title = 'My Profile | Apparel4U';
                             $display_style = ($i > 3) ? 'display: none;' : '';
                             $extra_class   = ($i > 3) ? 'extra-wishlist-item' : '';
                         ?>
-                            <a href="../products/product-
-                            detail.php?id=<?php echo $p->product_id; ?>"
+                            <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>"
                                 class="product-card <?php echo $extra_class; ?>"
                                 style="<?php echo $display_style; ?> transition: opacity 0.3s ease;">
 

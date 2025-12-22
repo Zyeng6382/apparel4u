@@ -4,7 +4,7 @@ require 'functions.php';
 include '../../layout/_head.php';
 include '../../layout/_sidebar.php';
 
-$currentPage = 'products';
+// $currentPage = 'products';
 $_title = 'Product Management';
 
 $products = get_all_products();
@@ -123,6 +123,20 @@ $jsonColors   = json_encode($colors);
                 <tbody id="productTableBody">
                 </tbody>
             </table>
+        </div>
+        <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
+
+            <div id="paginationContainer" class="pagination-container" style="margin-top: 0;"></div>
+
+            <div class="rows-per-page">
+                <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
+                    <option value="10">10 / page</option>
+                    <option value="20">20 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+
         </div>
     </div>
 </div>

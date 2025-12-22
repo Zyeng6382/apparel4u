@@ -27,12 +27,11 @@ if (isset($_SESSION['cart'])) {
         }
     }
 }
-$final_total = ($total_amount + 10) - $discount; // + Shipping - Discount
+$final_total = ($total_amount + 10) - $discount; 
 
-// 4. PROCESS ORDER (SAVE TO DB)
 $order_id = 'ORD-' . strtoupper(uniqid());
 $current_date = date("d M Y, h:i A");
-$user_id = 'CUS-022'; // Or $_SESSION['user']->customer_id;
+$user_id = 'CUS-022'; 
 
 // A. Insert Order
 // Note: You need to implement your SQL INSERTs here similar to how your system handles logic.

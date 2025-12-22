@@ -1,9 +1,9 @@
 $(document).ready(function () {
-  // 1. DATA INITIALIZATION
+  // --- GLOBAL DATA ---
   let products = window.dbProducts || [];
   let availableColors = window.dbColors || [];
 
-  // Helper functions
+  // --- HELPER FUNCTIONS ---
   function getStockStatus(qty) {
     qty = parseInt(qty);
     if (qty <= 25) return { text: "Alert", class: "status-alert" };
@@ -20,9 +20,8 @@ $(document).ready(function () {
     }
   }
 
-  // 2. PAGE SPECIFIC: PRODUCT LIST (products.php)
+  //  PAGE 1: PRODUCT LIST
   if ($("#productTableBody").length) {
-    // --- A. Populate Filter Dropdowns ---
     const filterSelect = $("#filterColor");
     filterSelect.html('<option value="">All</option>');
     availableColors.sort((a, b) => a.color_name.localeCompare(b.color_name));
@@ -32,85 +31,193 @@ $(document).ready(function () {
       );
     });
 
-    // --- B. Render Table Function ---
+    let currentPage = 1;
+
     function renderTable() {
       const tbody = $("#productTableBody");
       tbody.empty();
 
-      // Get Filter Values
+      const dropdownVal = $("#rowsPerPage").val();
+      const limit = dropdownVal ? parseInt(dropdownVal) : 10;
       const filterAudience = $("#filterAudience").val();
       const filterCategory = $("#filterCategory").val();
       const filterSize = $("#filterSize").val();
       const filterColor = $("#filterColor").val();
       const filterStock = $("#filterStock").val();
       const filterStatus = $("#filterStatus").val();
-
-      // Filter Data
       const filteredProducts = products.filter((p) => {
-        const matchAudience =
-          filterAudience === "" || p.audience === filterAudience;
-        const matchCategory =
-          filterCategory === "" || p.category === filterCategory;
-        const matchColor = filterColor === "" || p.color === filterColor;
-        const matchSize = filterSize === "" || p.size === filterSize;
-        const matchStock =
-          filterStock === "" || getStockStatus(p.quantity).text === filterStock;
-        const matchStatus = filterStatus === "" || p.status === filterStatus;
+        const stockInfo = getStockStatus(p.quantity);
         return (
-          matchAudience &&
-          matchCategory &&
-          matchColor &&
-          matchSize &&
-          matchStock &&
-          matchStatus
+          (filterAudience === "" || p.audience === filterAudience) &&
+          (filterCategory === "" || p.category === filterCategory) &&
+          (filterColor === "" || p.color === filterColor) &&
+          (filterSize === "" || p.size === filterSize) &&
+          (filterStock === "" || stockInfo.text === filterStock) &&
+          (filterStatus === "" || (p.status || "Active") === filterStatus)
         );
       });
 
-      // Generate Rows
-      filteredProducts.forEach((p) => {
-        const stockInfo = getStockStatus(p.quantity);
-        const statusInfo = getProductStatus(p.status);
+      const totalItems = filteredProducts.length;
+      const totalPages = Math.ceil(totalItems / limit);
 
-        const imgHtml = p.image
-          ? `<img src="${p.image}" class="product-thumbnail">`
-          : `<div class="thumbnail-placeholder"></div>`;
+      if (currentPage > totalPages) currentPage = 1;
+      if (currentPage < 1 && totalItems > 0) currentPage = 1;
 
-        // Render Row
-        const row = `
-          <tr>
-            <td>${imgHtml}</td>
-            <td>${p.sku}</td>
-            <td>${p.name}</td>
-            <td>${p.category}</td>
-            <td>${p.color}</td>
-            <td>${p.audience}</td>
-            <td>RM ${p.price}</td>
-            <td>${p.quantity}</td>
-            <td><span class="status-tag ${stockInfo.class}">${stockInfo.text}</span></td>
-            <td><span class="status-tag ${statusInfo.class}">${statusInfo.text}</span></td>
-            <td class="action-cell">
-               <button type="button" class="more-btn">⋮</button>
-               <div class="action-menu">
-                <button type="button" class="edit-btn" data-id="${p.product_id}">Edit</button>
-                <button type="button" class="delete-btn" data-sku="${p.product_id}">Delete</button>
-               </div>
-            </td>
-          </tr>
-        `;
-        tbody.append(row);
-      });
+      const startIndex = (currentPage - 1) * limit;
+      const endIndex = startIndex + limit;
+      const displayedProducts = filteredProducts.slice(startIndex, endIndex);
 
-      $("#totalItems").text(filteredProducts.length);
+      let startRange = 0;
+      let endRange = 0;
+
+      if (totalItems > 0) {
+        startRange = startIndex + 1;
+        endRange = startIndex + displayedProducts.length;
+      }
+      $("#totalItems").text(`${startRange}-${endRange} of ${totalItems}`);
+
+      if (displayedProducts.length === 0) {
+        tbody.html(
+          '<tr><td colspan="12" style="text-align:center; padding:20px; color:#999;">No products found</td></tr>'
+        );
+      } else {
+        displayedProducts.forEach((p) => {
+          const stockInfo = getStockStatus(p.quantity);
+          const statusInfo = getProductStatus(p.status);
+          const imgHtml = p.image
+            ? `<img src="${p.image}" class="product-thumbnail">`
+            : `<div class="thumbnail-placeholder"></div>`;
+
+          const row = `
+            <tr>
+              <td>${imgHtml}</td>
+              <td>${p.sku}</td>
+              <td>${p.name}</td>
+              <td>${p.category}</td>
+              <td>${p.color}</td>
+              <td>${p.audience}</td>
+              <td>RM ${p.price}</td>
+              <td>${p.quantity}</td>
+              <td><span class="status-tag ${stockInfo.class}">${stockInfo.text}</span></td>
+              <td><span class="status-tag ${statusInfo.class}">${statusInfo.text}</span></td>
+              <td class="action-cell">
+                  <button type="button" class="more-btn">⋮</button>
+                  <div class="action-menu">
+                   <button type="button" class="edit-btn" data-id="${p.product_id}">Edit</button>
+                   <button type="button" class="delete-btn" data-sku="${p.sku}">Delete Variant</button>
+                  </div>
+              </td>
+            </tr>
+          `;
+          tbody.append(row);
+        });
+      }
+      renderPaginationUI(totalPages);
     }
 
-    // --- C. Render Stock Alerts ---
+    function renderPaginationUI(totalPages) {
+      const container = $("#paginationContainer");
+      container.empty();
+
+      if (totalPages <= 1) return;
+
+      // Prev Button
+      const prevDisabled = currentPage === 1 ? "disabled" : "";
+      container.append(
+        `<button class="page-btn prev-page" ${prevDisabled}>&lt;</button>`
+      );
+
+      const pagesToShow = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pagesToShow.push(i);
+      } else {
+        pagesToShow.push(1);
+        if (currentPage > 4) {
+          pagesToShow.push("...");
+        }
+
+        let start = Math.max(2, currentPage - 1);
+        let end = Math.min(totalPages - 1, currentPage + 1);
+
+        if (currentPage < 4) {
+          start = 2;
+          end = 4;
+        }
+        if (currentPage > totalPages - 3) {
+          start = totalPages - 3;
+          end = totalPages - 1;
+        }
+        for (let i = start; i <= end; i++) {
+          if (i > 1 && i < totalPages) pagesToShow.push(i);
+        }
+        if (currentPage < totalPages - 3) {
+          pagesToShow.push("...");
+        }
+        if (totalPages > 1) pagesToShow.push(totalPages);
+      }
+
+      const uniquePages = [...new Set(pagesToShow)];
+
+      uniquePages.forEach((p) => {
+        if (p === "...") {
+          container.append(`<span class="page-dots">•••</span>`);
+        } else {
+          const activeClass = p === currentPage ? "active" : "";
+          container.append(
+            `<button class="page-btn page-num ${activeClass}" data-page="${p}">${p}</button>`
+          );
+        }
+      });
+      const nextDisabled = currentPage === totalPages ? "disabled" : "";
+      container.append(
+        `<button class="page-btn next-page" ${nextDisabled}>&gt;</button>`
+      );
+    }
+
+    // 4. Event Listeners
+    function changePage(newPage) {
+      currentPage = newPage;
+      renderTable();
+      $("html, body").animate({ scrollTop: 0 }, "fast");
+    }
+
+    $("#rowsPerPage").on("change", function () {
+      changePage(1);
+    });
+
+    $(document).on("click", ".page-num", function () {
+      changePage(parseInt($(this).data("page")));
+    });
+
+    $(document).on("click", ".prev-page", function () {
+      if (currentPage > 1) {
+        changePage(currentPage - 1);
+      }
+    });
+
+    $(document).on("click", ".next-page", function () {
+      const dropdownVal = $("#rowsPerPage").val();
+      const limit = dropdownVal ? parseInt(dropdownVal) : 10;
+      const totalPages = Math.ceil(products.length / limit);
+
+      if (currentPage < totalPages) {
+        changePage(currentPage + 1);
+      }
+    });
+
+    $(
+      "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus"
+    ).on("change", function () {
+      currentPage = 1;
+      renderTable();
+    });
+
     function renderStockAlerts() {
       const alertContent = $(".collapsible-container .content");
       const alertButton = $(".collapsible");
 
       const lowStockItems = products.filter((p) => {
-        const status = getStockStatus(p.quantity);
-        return status.text === "Alert";
+        return getStockStatus(p.quantity).text === "Alert";
       });
       alertContent.empty();
 
@@ -119,26 +226,19 @@ $(document).ready(function () {
         alertButton.removeClass("safe-state").addClass("alert-state");
 
         let html = '<div class="alert-list">';
-
         lowStockItems.forEach((p) => {
-          const status = getStockStatus(p.quantity);
           html += `
-        <div class="alert-item">
-            <div class="alert-info">
-                <div class="alert-info-title">
-                    ${p.name} <span class="alert-sku">(${p.sku})</span>
-                </div>
-                <div class="alert-sub-text">
-                    ${p.category} • ${p.size} • ${p.color}
-                </div>
-            </div>
-            <div class="alert-actions">
-                    Stock left: ${p.quantity}
-                <button class="btn-small edit-btn" data-sku="${p.sku}">Restock</button>
-            </div>
-        </div>`;
+          <div class="alert-item">
+              <div class="alert-info">
+                  <div class="alert-info-title">${p.name} <span class="alert-sku">(${p.sku})</span></div>
+                  <div class="alert-sub-text">${p.category} • ${p.size} • ${p.color}</div>
+              </div>
+              <div class="alert-actions">
+                  Stock left: ${p.quantity}
+                  <button class="btn-small edit-btn" data-id="${p.product_id}">Restock</button>
+              </div>
+          </div>`;
         });
-
         html += "</div>";
         alertContent.html(html);
       } else {
@@ -149,33 +249,24 @@ $(document).ready(function () {
         );
       }
     }
-
-    // --- D. Initial Load Calls ---
     renderTable();
     renderStockAlerts();
 
-    // --- E. Event Listeners ---
-    $(
-      "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus"
-    ).on("change", renderTable);
-
-    // Edit Button Click
+    // Other Global Listeners
     $(document).on("click", ".edit-btn", function (e) {
       e.preventDefault();
       const idToEdit = $(this).data("id");
       window.location.href = `add-product.php?id=${idToEdit}`;
     });
 
-    // Delete Button Click
     $(document).on("click", ".delete-btn", function (e) {
       e.preventDefault();
       const skuToDelete = $(this).data("sku");
-      if (confirm("Are you sure you want to delete this product?")) {
+      if (confirm("Are you sure you want to delete this variant?")) {
         window.location.href = `delete-product.php?sku=${skuToDelete}`;
       }
     });
 
-    // Action Menu Toggle
     $(document).on("click", ".more-btn", function (e) {
       e.stopPropagation();
       $(".action-menu").not($(this).next()).hide();
@@ -183,186 +274,203 @@ $(document).ready(function () {
     });
     $(document).click(() => $(".action-menu").hide());
 
-    // Collapsible Toggle
-    $(".collapsible")
-      .off("click")
-      .on("click", function () {
-        $(this).toggleClass("active");
-        var content = $(this).next();
-        if (content.is(":visible")) {
-          content.slideUp(300);
-        } else {
-          content.slideDown(300);
-        }
-      });
+    $(".collapsible").click(function () {
+      $(this).toggleClass("active");
+      const content = $(this).next();
+      content.is(":visible") ? content.slideUp(300) : content.slideDown(300);
+    });
   }
 
-  // 3. PAGE SPECIFIC: ADD/EDIT PRODUCT
-  if ($("#newColor").length) {
-    // A. Populate Color Dropdown
-    function populateColorDropdown() {
-      const select = $("#newColor");
-      const currentVal = select.val();
-      select.empty();
-
-      // Default Option
-      select.append('<option value="">-- Select Color --</option>');
-
-      // Add Existing Colors
-      availableColors.sort((a, b) => a.color_name.localeCompare(b.color_name));
-      availableColors.forEach((c) => {
-        select.append(
-          `<option value="${c.color_name}" data-code="${c.color_code}">
-             ${c.color_name} - ${c.color_code}
-           </option>`
-        );
-      });
-      select.append(
-        '<option value="other" style=" color: blue;">+ Add New Color...</option>'
-      );
-      if (currentVal) select.val(currentVal);
-    }
-    populateColorDropdown();
-
-    $("#newColor").change(function () {
-      const value = $(this).val();
-      const customBox = $("#customColorContainer");
-      const customInput = $("#customColorName");
-
-      if (value === "other") {
-        customBox.slideDown();
-        customInput.prop("required", true);
-      } else {
-        customBox.slideUp();
-        customInput.prop("required", false);
-        $("#customColorName").val("");
-        $("#customColorCode").val("");
-      }
-      $("#newCode").trigger("input");
+  //  PAGE 2: ADD/EDIT PRODUCT (Master-Detail Form)
+  if ($("#variantTableBody").length) {
+    let rowCount = 0;
+    let cachedColorOptions = '<option value="">-- Color --</option>';
+    availableColors.forEach((c) => {
+      cachedColorOptions += `<option value="${c.color_name}" data-code="${c.color_code}">${c.color_name}</option>`;
     });
+    cachedColorOptions +=
+      '<option value="other" style="color:blue; font-weight:bold;">+ Custom</option>';
 
-    // C. Image Preview for Multiple Uploads
-    $("#productImageInput").change(function () {
-      const files = this.files;
-      const box = $(".image-upload-box");
-      const placeholder = $("#uploadPlaceholder");
+    // 1. Add Row Function
+    function addVariantRow() {
+      rowCount++;
+      const template = document.getElementById("variantRowTemplate");
+      const clone = template.content.cloneNode(true);
 
-      // 1. Check Limit
-      if (files.length > 4) {
+      let html = $(clone).find("tr").prop("outerHTML");
+      html = html.replace(/{INDEX}/g, rowCount);
+      html = html.replace('id="row-"', `id="row-${rowCount}"`);
+
+      const newRow = $(html);
+
+      // USE THE CACHED STRING HERE
+      newRow.find(".variant-color").html(cachedColorOptions);
+
+      $("#variantTableBody").append(newRow);
+      return newRow;
+    }
+
+    // 2. Image Preview
+    $(document).on("change", ".table-input-file", function () {
+      const fileInput = this;
+      const previewContainer = $(this).siblings(".image-preview-container");
+      previewContainer.empty();
+
+      if (fileInput.files.length > 4) {
         alert("Maximum 4 images allowed.");
-        this.value = "";
+        fileInput.value = "";
         return;
       }
 
-      // 2. Reset Box: Remove old images AND old layout classes
-      box.find(".preview-slice").remove();
-      box.removeClass("has-images layout-1 layout-2 layout-3 layout-4");
-
-      if (files.length > 0) {
-        placeholder.hide();
-        box.addClass("has-images");
-        box.addClass(`layout-${files.length}`);
-
-        Array.from(files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            const img = `
-                    <div class="preview-slice">
-                        <img src="${e.target.result}">
-                    </div>`;
-            box.append(img);
-          };
-          reader.readAsDataURL(file);
-        });
-      } else {
-        placeholder.show();
-      }
+      Array.from(fileInput.files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          previewContainer.append(
+            `<img src="${e.target.result}" class="mini-thumb">`
+          );
+        };
+        reader.readAsDataURL(file);
+      });
     });
 
-    // D. Automatic SKU Generator
-    function generateSKU() {
-      var baseCode = $("#newCode").val();
-      baseCode = baseCode ? baseCode.toUpperCase().trim() : "";
-      var size = $("#newSize").val();
-      var colorCode = "XXX";
-      var selectedVal = $("#newColor").val();
+    // 3. SKU Calculator
+    function updateRowSku(row) {
+      const mainCode = $("#mainCode").val().trim().toUpperCase();
+      const skuBox = row.find(".sku-display-box");
 
-      if (selectedVal === "other") {
-        var customCode = $("#customColorCode").val();
-        if (customCode) {
-          colorCode = customCode.toUpperCase().trim();
+      let colorCode = "XXX";
+      const colorSelect = row.find(".variant-color");
+      if (colorSelect.val() === "other") {
+        const customVal = row.find(".custom-code").val();
+        if (customVal) colorCode = customVal.toUpperCase();
+      } else {
+        colorCode = colorSelect.find(":selected").data("code") || "XXX";
+      }
+
+      let skuListHtml = "";
+      let hasSelection = false;
+
+      row.find(".qty-input").each(function () {
+        const qty = parseInt($(this).val()) || 0;
+        if (qty > 0) {
+          hasSelection = true;
+          const size = $(this).siblings(".size-tag").text();
+
+          if (mainCode) {
+            skuListHtml += `<div>${mainCode}-${colorCode}-${size} <span style="color:#999">(${qty})</span></div>`;
+          } else {
+            skuListHtml += `<div>...-${colorCode}-${size}</div>`;
+          }
         }
+      });
+
+      if (hasSelection) {
+        skuBox.html(skuListHtml);
       } else {
-        var selectedOption = $("#newColor").find(":selected");
-        colorCode = selectedOption.data("code") || "XXX";
-      }
-
-      if (baseCode && size) {
-        var finalString = `${baseCode}-${colorCode}-${size}`;
-        $("#finalSku").val(finalString);
-      } else {
-        $("#finalSku").val("");
-      }
-    }
-    $("#newCode, #newColor, #newSize, #customColorCode").on(
-      "input change",
-      generateSKU
-    );
-    setTimeout(generateSKU, 500);
-
-    // E. Check for Edit Mode (Pre-fill Form)
-    if (window.currentProduct) {
-      const p = window.currentProduct;
-
-      // 1. Update Page Title & Button
-      $("h2").text("Edit Product: " + p.name);
-      $(".btn-save").text("Update Product");
-
-      if ($("#editProductId").length === 0) {
-        $("form").append(
-          `<input type="hidden" id="editProductId" name="product_id" value="${p.product_id}">`
+        skuBox.html(
+          '<span style="color:#ccc; font-style:italic;">No sizes selected</span>'
         );
       }
-      $("#newName").val(p.name);
-      $("#newCategory").val(p.category);
-      $("#newPrice").val(p.price);
-      $("#newDesc").val(p.description);
-      $("#newAudience").val(p.audience_type);
-      $("#newStatus").val(p.product_status);
-      $("#newColor").val(p.color_name);
-      $("#newSize").val(p.size);
-      $("#newQty").val(p.quantity);
-      if (p.product_code) {
-        $("#newCode").val(p.product_code);
-      } else if (p.sku) {
-        let parts = p.sku.split("-");
-        if (parts.length >= 1) $("#newCode").val(parts[0]);
+    }
+
+    // 4. Listeners
+    $("#addVariantBtn").click(function () {
+      addVariantRow();
+    });
+
+    $(document).on("click", ".remove-row-btn", function () {
+      if ($(".variant-row").length > 1) $(this).closest("tr").remove();
+      else alert("At least one variant row is required.");
+    });
+
+    $(document).on("change", ".variant-color", function () {
+      const row = $(this).closest("tr");
+      const customBox = row.find(".custom-color-box");
+      if ($(this).val() === "other") {
+        customBox.css("display", "flex");
+        customBox.find("input").prop("required", true);
+      } else {
+        customBox.hide();
+        customBox.find("input").prop("required", false);
+      }
+      updateRowSku(row);
+    });
+
+    $("#mainCode").on("input", function () {
+      $(".variant-row").each(function () {
+        updateRowSku($(this));
+      });
+    });
+
+    $(document).on(
+      "change input",
+      ".variant-color, .qty-input, .custom-code",
+      function () {
+        updateRowSku($(this).closest("tr"));
+      }
+    );
+
+    // 5. PRE-FILL DATA (Edit Mode)
+    if (window.currentProduct && window.currentProduct.product_id) {
+      const p = window.currentProduct;
+
+      $("#mainName").val(p.name);
+      $("#mainCode").val(p.product_code);
+      $("input[name='price']").val(p.price);
+      $("select[name='category']").val(p.category);
+      $("select[name='audience']").val(p.audience_type);
+      $("textarea[name='description']").val(p.description);
+
+      if ($("#product_id").length === 0) {
+        $("form").append(
+          `<input type="hidden" name="product_id" value="${p.product_id}">`
+        );
       }
 
-      setTimeout(function () {
-        $("#newCode").trigger("input");
-      }, 100);
+      if (p.variants && p.variants.length > 0) {
+        p.variants.forEach((group) => {
+          const row = addVariantRow();
 
-      if (p.all_images) {
-        const box = $(".image-upload-box");
-        const placeholder = $("#uploadPlaceholder");
-        const images = p.all_images.split(",");
-        placeholder.hide();
-        box.addClass("has-images");
-        box.removeClass("layout-1 layout-2 layout-3 layout-4");
-        box.addClass(`layout-${images.length}`);
+          // 1. Set Color
+          row.find(".variant-color").val(group.color_name);
 
-        let imgsHTML = "";
-        images.forEach((url) => {
-          imgsHTML += `
-                <div class="preview-slice">
-                    <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;">
-                </div>`;
+          // 2. Set Status
+          row.find(".variant-status").val(group.status || "Active");
+
+          // 3. Set Inventory Quantities & IDs
+          if (group.quantities) {
+            for (const [size, qty] of Object.entries(group.quantities)) {
+              const sizeItem = row
+                .find(".size-tag")
+                .filter(function () {
+                  return $(this).text().trim() === size;
+                })
+                .parent();
+
+              if (sizeItem.length > 0) {
+                sizeItem.find(".qty-input").val(qty);
+                if (group.ids && group.ids[size]) {
+                  sizeItem.find(".id-input").val(group.ids[size]);
+                }
+              }
+            }
+          }
+
+          // 4. Set Images
+          if (group.images && group.images.length > 0) {
+            const previewContainer = row.find(".image-preview-container");
+            group.images.forEach((url) => {
+              previewContainer.append(`<img src="${url}" class="mini-thumb">`);
+            });
+          }
+
+          updateRowSku(row);
         });
-
-        box.find(".preview-slice").remove();
-        box.append(imgsHTML);
+      } else {
+        addVariantRow();
       }
+    } else {
+      addVariantRow();
     }
   }
 });

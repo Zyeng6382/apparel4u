@@ -21,7 +21,7 @@ function getProducts($_db, $col, $val, $limit = 4)
 // 1. GLOBAL SETUP (User & Wishlist)
 // ==========================================
 $current_user = $_SESSION['user'] ?? null;
-$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025';
+$current_user_id = $current_user ? $current_user->customer_id : 'CUS-022';
 
 $wishlist_arr = [];
 if ($current_user_id) {

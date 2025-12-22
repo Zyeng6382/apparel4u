@@ -1,54 +1,35 @@
 <?php
 include '../../_base.php';
 
-// 1. 验证登录
-// if (!isset($_SESSION['customer_id'])) {
-//     die("Please login first.");
-// }
-// $current_user_id = $_SESSION['customer_id'];
-$current_user_id = 'CUS-022'; // Testing purpose
+$current_user_id = 'CUS-022'; 
 
 
-// ============================================================================
-//  逻辑部分 (POST): 当用户点击 "Pay Now" 提交表单时执行
-// ============================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
-    // 使用 null coalescing operator (??) 防止 undefined warning
     $upgrade_level  = $_POST['upgrade_level'] ?? '';
     $amount         = floatval($_POST['amount'] ?? 0);
     $payment_method = $_POST['payment_method'] ?? 'Unknown';
 
-    // --------------------------------------------------------
-    // 【关键修复】安全阀：如果数据为空，立刻停止！
-    // --------------------------------------------------------
     if (empty($upgrade_level)) {
         die("Error: Upgrade level data is missing. Database update aborted to prevent data loss.");
     }
-    // --------------------------------------------------------
-
     try {
         $_db->beginTransaction();
 
-        // A. 生成 ID
         $pay_id = generate_new_id('payment', 'payment_id', 'PAY');
         $inv_id = generate_new_id('e_invoice', 'invoice_id', 'INV');
 
-        // B. 插入 Payment (Order ID 为 NULL)
         $stmt = $_db->prepare("INSERT INTO payment (payment_id, method, status, order_id) VALUES (?, ?, 'Successful', NULL)");
         $stmt->execute([$pay_id, $payment_method]);
 
-        // C. 插入 Invoice
         $stmt = $_db->prepare("INSERT INTO e_invoice (invoice_id, balance, payment_id) VALUES (?, ?, ?)");
         $stmt->execute([$inv_id, $amount, $pay_id]);
 
-        // D. 更新用户等级 (现在是安全的，因为上面检查过了)
         $stmt = $_db->prepare("UPDATE customer SET membership_lvl = ? WHERE customer_id = ?");
         $stmt->execute([$upgrade_level, $current_user_id]);
 
         $_db->commit();
 
-        // 成功！弹出提示并跳回 Profile
         echo "<script>
                 alert('Payment Successful! You are now a $upgrade_level member.');
                 window.location.href = '../../page/member/profile.php'; 
@@ -61,13 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ============================================================================
-//  界面部分 (GET): 当用户从 Profile 点击 "Upgrade" 进来时显示
-// ============================================================================
-// 获取 URL 参数
-// 【修复】如果没有参数，默认给个 "Gold"，防止前端 value 为空
 $level_display = $_GET['level'] ?? 'Gold'; 
-// 如果 $level_display 意外为空字符串，强行设为 Gold
 if (empty($level_display)) { $level_display = 'Gold'; }
 
 $price_display = $_GET['price'] ?? '0.00';
@@ -79,7 +54,6 @@ include '../../layout/_shop-header.php';
 <link rel="stylesheet" href="../../css/shop.css">
 
 <style>
-    /* 简单的内联样式，保持你的 #5e3f44 风格 */
     body { background-color: #f9f9f9; }
     .checkout-container {
         max-width: 500px;
