@@ -164,6 +164,79 @@ function update_product_multi($productData, $variants, $files)
     }
 }
 
+function delete_product($product_id)
+{
+    global $_db;
+
+    try {
+        validate_product_is_inactive($product_id);
+
+        $_db->beginTransaction();
+
+        // 2. Delete Content
+        delete_existing_images($product_id);
+
+        $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+
+        $stmt = $_db->prepare("DELETE FROM product WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+
+        $_db->commit();
+        return true;
+    } catch (Exception $e) {
+        if ($_db->inTransaction()) $_db->rollBack();
+        return $e->getMessage();
+    }
+}
+
+function delete_variant_by_sku($sku)
+{
+    global $_db;
+
+    try {
+        // 1. Get Parent Info
+        $stmt = $_db->prepare("SELECT product_id, color_id FROM product_variant WHERE sku = ?");
+        $stmt->execute([$sku]);
+        $target = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$target) throw new Exception("Variant not found.");
+
+        $pid = $target['product_id'];
+        $cid = $target['color_id'];
+
+        // 2. REUSED VALIDATION
+        validate_product_is_inactive($pid);
+
+        $_db->beginTransaction();
+
+        // 3. Delete Logic
+        $stmt = $_db->prepare("DELETE FROM product_variant WHERE sku = ?");
+        $stmt->execute([$sku]);
+
+        // Check if color is empty
+        $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ? AND color_id = ?");
+        $stmt->execute([$pid, $cid]);
+        if ($stmt->fetchColumn() == 0) {
+            delete_images_for_specific_color($pid, $cid);
+        }
+
+        // Check if product is empty
+        $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ?");
+        $stmt->execute([$pid]);
+        if ($stmt->fetchColumn() == 0) {
+            $stmt = $_db->prepare("DELETE FROM product WHERE product_id = ?");
+            $stmt->execute([$pid]);
+        }
+
+        $_db->commit();
+        return true;
+    } catch (Exception $e) {
+        if ($_db->inTransaction()) $_db->rollBack();
+        return $e->getMessage();
+    }
+}
+
 // =============================================================
 // SECTION 3: HELPERS
 // =============================================================
@@ -420,23 +493,11 @@ function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix)
 
 function sync_images_for_color($index, $product_id, $color_id, $files, $productName)
 {
-    global $_db;
-
-    // Check if new images were uploaded for this specific row index
+    // Check if new images were uploaded
     if (isset($files['variants']['name'][$index]['image']) && !empty($files['variants']['name'][$index]['image'][0])) {
 
-        // 1. Delete OLD images for this specific color
-        $stmt = $_db->prepare("SELECT image_url FROM image WHERE product_id = ? AND color_id = ?");
-        $stmt->execute([$product_id, $color_id]);
-        $oldImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($oldImages as $img) {
-            $path = '../../image/product/' . basename($img['image_url']);
-            if (file_exists($path)) unlink($path);
-        }
-
-        $stmt = $_db->prepare("DELETE FROM image WHERE product_id = ? AND color_id = ?");
-        $stmt->execute([$product_id, $color_id]);
+        // 1. Delete OLD images (REUSED HELPER)
+        delete_images_for_specific_color($product_id, $color_id);
 
         // 2. Insert NEW images
         process_images_for_row($files, $index, $product_id, $color_id, $productName);
@@ -485,4 +546,45 @@ function cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds)
         // Delete ALL images if no colors kept
         delete_existing_images($product_id);
     }
+}
+
+// New Helper: Deletes images for a specific Product + Color combo
+function delete_images_for_specific_color($product_id, $color_id)
+{
+    global $_db;
+
+    // 1. Find files to unlink
+    $stmt = $_db->prepare("SELECT image_url FROM image WHERE product_id = ? AND color_id = ?");
+    $stmt->execute([$product_id, $color_id]);
+    $images = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($images as $img) {
+        $path = '../../image/product/' . basename($img['image_url']);
+        if (file_exists($path)) unlink($path);
+    }
+
+    // 2. Delete Database Records
+    $stmt = $_db->prepare("DELETE FROM image WHERE product_id = ? AND color_id = ?");
+    $stmt->execute([$product_id, $color_id]);
+}
+
+// Helper: Throws an error if the product is NOT inactive
+function validate_product_is_inactive($product_id)
+{
+    global $_db;
+
+    $stmt = $_db->prepare("SELECT product_status, name FROM product WHERE product_id = ?");
+    $stmt->execute([$product_id]);
+    $product = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$product) {
+        throw new Exception("Product not found.");
+    }
+
+    if ($product['product_status'] !== 'Inactive') {
+        throw new Exception("Cannot delete '{$product['name']}' because it is currently Active. Please change status to Inactive first.");
+    }
+
+    // If we get here, validation passed.
+    return true;
 }

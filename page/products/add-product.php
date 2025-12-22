@@ -53,7 +53,19 @@ $colors = get_all_colors();
         <form method="POST" enctype="multipart/form-data" id="productForm">
 
             <div class="card-section">
-                <h3 class="section-title">1. General Information</h3>
+                <div class="section-header-flex">
+                    <h3 class="section-title" style="border:none; margin:0; padding:0;">1. General Information</h3>
+
+                    <?php if ($editData): ?>
+                        <a href="delete-product.php?id=<?php echo $editData['product_id']; ?>"
+                            class="btn-delete"
+                            onclick="return confirm('DANGER: This will delete the entire product and ALL variants. Are you sure?');">
+                            Delete Product
+                        </a>
+                    <?php endif; ?>
+                </div>
+
+                <div style="border-bottom: 1px solid #eee; margin-top: 5px; margin-bottom: 20px;"></div>
 
                 <div class="form-row">
                     <div class="form-group form-col-lg">
@@ -154,37 +166,44 @@ $colors = get_all_colors();
             <div class="inventory-grid">
                 <div class="inventory-item">
                     <span class="size-tag">XXS</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][XXS]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][XXS]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">XS</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][XS]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][XS]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">S</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][S]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][S]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">M</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][M]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][M]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">L</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][L]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][L]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">XL</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][XL]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][XL]" class="qty-input" placeholder="-" min="0">
                 </div>
                 <div class="inventory-item">
                     <span class="size-tag">XXL</span>
+                    <input type="hidden" name="variants[{INDEX}][ids][XXL]" class="id-input">
                     <input type="number" name="variants[{INDEX}][quantities][XXL]" class="qty-input" placeholder="-" min="0">
                 </div>
             </div>
         </td>
 
         <td style="width: 100px;">
-            <select name="variants[{INDEX}][status]" class="table-select">
+            <select name="variants[{INDEX}][status]" class="table-select variant-status">
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
             </select>

@@ -33,6 +33,15 @@ body, .main, #contentArea {
     margin-bottom: 15px;
 }
 
+/* --- Header Layout for Flex items --- */
+.section-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
 /* =========================================
    1. FORM LAYOUT & GROUPS
    ========================================= */

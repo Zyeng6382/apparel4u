@@ -255,6 +255,22 @@ select {
     background-color: #5a6268;
 }
 
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.btn-delete:hover {
+    background-color: #fb0019;
+    color: #fff;
+}
+
 /* 8. RESPONSIVE DESIGN (Global) */
 @media (max-width: 768px) {
     .sidebar {
