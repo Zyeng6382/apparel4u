@@ -175,6 +175,20 @@ $(document).ready(function () {
     }
 
     // 4. Event Listeners
+    $(document).on("change", ".status-checkbox", function () {
+      const container = $(this).closest(".inventory-item");
+      const hiddenInput = container.find(".status-value");
+      const label = container.find(".status-label");
+
+      if ($(this).is(":checked")) {
+        hiddenInput.val("Active");
+        label.text("Active").css("color", "#28a745"); // Green
+      } else {
+        hiddenInput.val("Inactive");
+        label.text("Inactive").css("color", "#ccc"); // Grey
+      }
+    });
+
     function changePage(newPage) {
       currentPage = newPage;
       renderTable();
@@ -410,6 +424,31 @@ $(document).ready(function () {
       }
     );
 
+    // 4. Listeners
+
+    // --- NEW: TOGGLE SWITCH LISTENER ---
+    $(document).on("change", ".status-checkbox", function () {
+      // 1. Find the container for this specific switch
+      const container = $(this).closest(".inventory-item");
+
+      // 2. Find the hidden input (for database) and the label (for display)
+      const hiddenInput = container.find(".status-value");
+      const label = container.find(".status-label");
+
+      // 3. Update them based on the checkbox state
+      if ($(this).is(":checked")) {
+        // Switch is ON -> Active
+        hiddenInput.val("Active");
+        label.text("Active").css("color", "#28a745"); // Green
+      } else {
+        // Switch is OFF -> Inactive
+        hiddenInput.val("Inactive");
+        label.text("Inactive").css("color", "#ccc"); // Grey
+      }
+    });
+
+    // ... (Your existing listeners for buttons/pagination go below here) ...
+
     // 5. PRE-FILL DATA (Edit Mode)
     if (window.currentProduct && window.currentProduct.product_id) {
       const p = window.currentProduct;
@@ -430,27 +469,31 @@ $(document).ready(function () {
       if (p.variants && p.variants.length > 0) {
         p.variants.forEach((group) => {
           const row = addVariantRow();
-
-          // 1. Set Color
           row.find(".variant-color").val(group.color_name);
-
-          // 2. Set Status
           row.find(".variant-status").val(group.status || "Active");
+          if (group.sizes) {
+            for (const [size, data] of Object.entries(group.sizes)) {
+              const sizeGroup = row.find(".inventory-item").filter(function () {
+                return $(this).find(".size-label").text().trim() === size;
+              });
 
-          // 3. Set Inventory Quantities & IDs
-          if (group.quantities) {
-            for (const [size, qty] of Object.entries(group.quantities)) {
-              const sizeItem = row
-                .find(".size-tag")
-                .filter(function () {
-                  return $(this).text().trim() === size;
-                })
-                .parent();
+              if (sizeGroup.length > 0) {
+                sizeGroup.find(".qty-input").val(data.qty);
+                if (data.id) sizeGroup.find(".id-input").val(data.id);
+                if (data.status) {
+                  const statusVal = data.status;
+                  sizeGroup.find(".status-value").val(statusVal);
 
-              if (sizeItem.length > 0) {
-                sizeItem.find(".qty-input").val(qty);
-                if (group.ids && group.ids[size]) {
-                  sizeItem.find(".id-input").val(group.ids[size]);
+                  const checkbox = sizeGroup.find(".status-checkbox");
+                  const label = sizeGroup.find(".status-label");
+
+                  if (statusVal === "Active") {
+                    checkbox.prop("checked", true);
+                    label.text("Active").css("color", "#28a745");
+                  } else {
+                    checkbox.prop("checked", false);
+                    label.text("Inactive").css("color", "#ccc");
+                  }
                 }
               }
             }
