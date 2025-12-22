@@ -25,17 +25,17 @@
                 <ul>
                     <li><a href="../cart/dashboard.php">Home</a></li>
 
-                    <li><a href="../cart/category.php?audience=Female">Female</a></li>
-                    <li><a href="../cart/category.php?audience=Male">Male</a></li>
-                    <li><a href="../cart/category.php?audience=Kids">Kids</a></li>
-                    <li><a href="../cart/category.php?audience=Baby">Baby</a></li>
+                    <li><a href="../products/category.php?audience=Female">Female</a></li>
+                    <li><a href="../products/category.php?audience=Male">Male</a></li>
+                    <li><a href="../products/category.php?audience=Kids">Kids</a></li>
+                    <li><a href="../products/category.php?audience=Baby">Baby</a></li>
 
                 </ul>
             </nav>
 
             <div class="header-icons">
                 <div class="search-form">
-                    <form action="dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
+                    <form action="../cart/dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
                         <input type="text" name="q" placeholder="Search..." class="search-input"
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
 

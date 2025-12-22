@@ -55,7 +55,7 @@ $display_products = $stmt->fetchAll();
     <div class="shop-container" style="padding-top: 40px; min-height: 60vh;">
 
         <div style="margin-bottom: 30px;">
-            <a href="dashboard.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
+            <a href="../cart/dashboard.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
             <span style="color: #ccc; margin: 0 10px;">/</span>
             <span style="color: #5e3f44; font-weight: bold; font-size: 14px;"><?php echo $display_title; ?></span>
         </div>
@@ -78,7 +78,7 @@ $display_products = $stmt->fetchAll();
                     $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                     ?>
 
-                    <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                    <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
 
                         <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                             <?php if ($current_user_id): ?>
@@ -100,7 +100,7 @@ $display_products = $stmt->fetchAll();
             <div style="text-align: center; padding: 80px; color: #999;">
                 <i class="fa-solid fa-shirt" style="font-size: 50px; margin-bottom: 20px; color: #ddd;"></i>
                 <h3>No products found in this section.</h3>
-                <a href="dashboard.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
+                <a href="../cart/dashboard.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
             </div>
         <?php endif; ?>
 

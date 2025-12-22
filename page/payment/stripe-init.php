@@ -61,7 +61,7 @@ try {
         'mode' => 'payment',
         // Success: Send data via GET (Not secure for real production, but okay for assignment)
         // Ideally, store data in temp DB and pass ID. Here we pass basic info encoded.
-        'success_url' => $domain . '/stripe_success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount,
+        'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount,
         'cancel_url' => $domain . '/checkout.php',
     ]);
 

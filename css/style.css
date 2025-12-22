@@ -247,6 +247,19 @@ select {
     background-color: #5a6268;
 }
 
+.error-msg {
+    color: #d9534f;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+    font-weight: bold;
+}
+
+.input-error {
+    border-color: #d9534f !important;
+    background-color: #fff6f6;
+}
+
 /* 8. RESPONSIVE DESIGN (Global) */
 @media (max-width: 768px) {
     .sidebar {

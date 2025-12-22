@@ -110,6 +110,19 @@ function toggleEdit(enable) {
     }
 }
 
+function cancelEdit() {
+    // 1. Hide Email Elements
+    document.getElementById('otpContainer').style.display = 'none';
+    document.getElementById('sendOtpBtn').style.display = 'none';
+    document.getElementById('otpInput').value = ''; // Optional: clear input
+
+    // 2. Hide Phone Elements (ADD THESE LINES)
+    document.getElementById('phoneOtpContainer').style.display = 'none';
+    document.getElementById('sendPhoneOtpBtn').style.display = 'none';
+    document.getElementById('phoneOtpInput').value = ''; // Clear the phone input
+    document.getElementById('phoneOtpMessage').innerText = ''; // Clear any success/error messages
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     // --- 1. 获取元素 ---
     const sendOtpBtn = document.getElementById('sendOtpBtn');
@@ -300,7 +313,6 @@ function openAddressModal(data = null) {
     const stateInput = document.getElementById('addr_state');
 
     if (data) {
-        // --- EDIT MODE ---
         title.innerText = "Edit Address";
         idInput.value = data.id;
         typeInput.value = data.type;
@@ -310,9 +322,7 @@ function openAddressModal(data = null) {
         zipInput.value = data.zip;
         stateInput.value = data.state;
     } else {
-        // --- ADD MODE ---
         title.innerText = "Add New Address";
-        // Clear all fields
         idInput.value = "";
         typeInput.value = "";
         houseInput.value = "";
@@ -321,79 +331,76 @@ function openAddressModal(data = null) {
         zipInput.value = "";
         stateInput.value = "";
     }
-
     modal.style.display = 'flex';
 }
 
-function addAddress() {
-    // Step A: Select the elements
-    var input = document.getElementById("addressInput");
-    var list = document.getElementById("addressBookList");
+async function handleAddressSubmit(event) {
+    event.preventDefault(); 
+    const saveBtn = event.submitter;
 
-    // Step B: Check if input is not empty
-    if (input.value === "") {
-      alert("Please write an address first!");
-      return;
+    const addressData = {
+        id: document.getElementById('addr_id').value, 
+        type: document.getElementById('addr_type').value,
+        house: document.getElementById('addr_house').value,
+        street: document.getElementById('addr_street').value,
+        city: document.getElementById('addr_city').value,
+        zip: document.getElementById('addr_zip').value,
+        state: document.getElementById('addr_state').value
+    };
+
+    try {
+        const response = await fetch('save-address.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(addressData)
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+            alert("Success!");
+            location.reload(); 
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (e) {
+        alert("System error occurs.");
     }
-
-    // Step C: Create a new list item (<li>)
-    var newItem = document.createElement("li");
-    
-    // Step D: Set the text of the new item to the input value
-    newItem.innerText = input.value;
-
-    // Step E: Add the new item to the list
-    list.appendChild(newItem);
-
-    // Step F: Clear the input box so it's ready for the next one
-    input.value = ""; 
-  }
+}
 
 function closeAddressModal() {
     document.getElementById('addressModal').style.display = 'none';
 }
 
-/**
- * Call this function after you successfully collect data from your form.
- * @param {Object} data - The address details
- */
 function appendNewAddress(data) {
     const container = document.getElementById('addressContainer');
     const emptyMsg = document.getElementById('noAddressMsg');
 
-    // 1. If the "No addresses saved" message is visible, hide it.
-    if (emptyMsg) {
-        emptyMsg.style.display = 'none';
-    }
+    if (emptyMsg) emptyMsg.style.display = 'none';
 
-    // 2. Create the HTML string using Template Literals (backticks ` `)
-    // This mimics the PHP structure exactly.
     const newCardHTML = `
         <div class="address-card" style="position: relative; padding-bottom: 40px;">
             <div class="addr-header">
                 <strong style="color:#5e3f44;">${data.type}</strong>
                 <i class="fa-solid fa-map-pin" style="color:#ccc;"></i>
             </div>
-
             <p style="margin: 0; color: #555; font-size: 14px; line-height: 1.6;">
                 ${data.house}, ${data.street}<br>
                 ${data.zip} ${data.city}<br>
                 ${data.state}
             </p>
-
             <div class="card-actions" style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px;">
                 <button type="button" class="btn-icon">
                     <i class="fa fa-pencil" style="color: #666;"></i>
                 </button>
-
-                <button type="button" class="btn-icon">
-                    <i class="fa fa-trash" style="color: #d9534f;"></i>
-                </button>
+                <form method="POST" onsubmit="return confirm('Delete this address?');" style="display:inline;">
+                    <input type="hidden" name="delete_address_id" value="${data.id}">
+                    <button type="submit" name="delete_address" class="btn-icon">
+                        <i class="fa fa-trash" style="color: #d9534f;"></i>
+                    </button>
+                </form>
             </div>
         </div>
     `;
-
-    // 3. Inject the HTML into the container
     container.insertAdjacentHTML('beforeend', newCardHTML);
 }
 

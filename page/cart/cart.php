@@ -1,20 +1,76 @@
 <?php
 include '../../_base.php';
 
-// 1. DETERMINE CHECKED ITEMS
+if (isset($_SESSION['customer_id'])) {
+    $current_user_id = $_SESSION['customer_id'];
+} else {
+    $current_user_id = 'CUS-022';
+}
+
+//Membership Level
+$currentLevel = 'Bronze';
+try {
+    $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
+    $stmt->execute([$current_user_id]);
+    $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($user_data && !empty($user_data['membership_lvl'])) {
+        $currentLevel = trim($user_data['membership_lvl']);
+    }
+} catch (Exception $e) {
+}
+
+//Voucher
+$used_voucher_ids = [];
+try {
+    $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
+    $stmt->execute([$current_user_id]);
+    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN); 
+} catch (Exception $e) {
+}
+
+$available_vouchers = [];
+try {
+    $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
+    $stmt->execute([$currentLevel]);
+    $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($db_vouchers as $v) {
+        $jsType = 'fixed';
+        if ($v['voucher_type'] === 'Percentage-Off') $jsType = 'percent';
+
+        $displayLabel = '';
+        if ($jsType === 'fixed') {
+            $displayLabel = 'RM ' . number_format($v['discount_value'], 2) . ' OFF';
+        } else {
+            $displayLabel = ($v['discount_value'] * 100) . '% Discount';
+        }
+
+        // Structure for JavaScript
+        $available_vouchers[] = [
+            'id'        => $v['voucher_id'],    
+            'code'      => 'VOUCHER-' . $v['voucher_id'],
+            'type'      => $jsType,
+            'value'     => (float)$v['discount_value'],
+            'min_spend' => (float)$v['minimum_spend'],
+            'label'     => $displayLabel 
+        ];
+    }
+} catch (Exception $e) {
+}
+
+//Handle Update
 $selected_keys_arr = [];
 $first_load = !isset($_GET['selected']);
 if (!$first_load) {
     $selected_keys_arr = explode(',', $_GET['selected']);
 }
 
-// 2. HANDLE UPDATES
 if (isset($_GET['mode'])) {
     $mode = $_GET['mode'];
 
     // A. Quantity / Delete
     if (isset($_GET['update_id']) && ($mode == 'plus' || $mode == 'minus' || $mode == 'delete')) {
-        // ★★★ 加上 urldecode，确保能读懂 JS 传过来的加密 Key ★★★
         $key = urldecode($_GET['update_id']);
 
         if (isset($_SESSION['cart'][$key])) {
@@ -31,7 +87,6 @@ if (isset($_GET['mode'])) {
 
     // B. Variant Update
     if ($mode == 'update_variant' && isset($_GET['key'])) {
-        // Decode the parameters sent by JS
         $old_key   = urldecode($_GET['key']);
         $new_color = urldecode($_GET['new_color']);
         $new_size  = urldecode($_GET['new_size']);
@@ -40,13 +95,10 @@ if (isset($_GET['mode'])) {
             $item = $_SESSION['cart'][$old_key];
             $prod_id = $item['product_id'];
 
-            // Create new key
             $new_key = $prod_id . '_' . $new_color . '_' . $new_size;
 
-            // Remove old item
             unset($_SESSION['cart'][$old_key]);
 
-            // Add or Merge new item
             if (isset($_SESSION['cart'][$new_key])) {
                 $_SESSION['cart'][$new_key]['qty'] += $item['qty'];
             } else {
@@ -56,7 +108,6 @@ if (isset($_GET['mode'])) {
             }
         }
     }
-
 
     // Maintain sorting parameters after update
     $redirect_url = "cart.php";
@@ -71,7 +122,7 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// 3. FETCH CART & CHECK REAL-TIME STOCK
+// FETCH CART & CHECK REAL-TIME STOCK
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
 $oos_list = [];
@@ -81,7 +132,6 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size = $item['size'];
 
-    // Get Color ID
     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
     $stmt->execute([$color]);
     $c_row = $stmt->fetch();
@@ -127,7 +177,17 @@ if ($sort_col && !empty($final_cart_display)) {
             $valA = $a['price'];
             $valB = $b['price'];
         }
-        return ($sort_dir == 'asc') ? ($valA < $valB ? -1 : 1) : ($valA > $valB ? -1 : 1);
+
+        if ($valA == $valB) {
+            return 0;
+        }
+
+        // 3. Handle Sort Direction
+        if ($sort_dir == 'asc') {
+            return ($valA < $valB) ? -1 : 1;
+        } else {
+            return ($valA > $valB) ? -1 : 1;
+        }
     });
 }
 
@@ -149,6 +209,14 @@ include '../../layout/_shop-header.php';
         </div>
         <h2 style="margin-bottom: 20px; font-size: 24px; font-family: 'Playfair Display', serif;">Shopping Cart</h2>
 
+        <?php if ($sort_col): ?>
+            <div style="margin-bottom: 10px;">
+                <a href="cart.php" style="color: red; font-size: 0.9rem;">
+                    <i class="fa-solid fa-times"></i> Clear Sorting
+                </a>
+            </div>
+        <?php endif; ?>
+
         <form action="checkout.php" method="POST" id="cartForm">
             <div class="cart-layout">
                 <div class="cart-items-section">
@@ -158,19 +226,28 @@ include '../../layout/_shop-header.php';
                             <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this)">
                             <span>Product</span>
                         </div>
+
                         <div class="col-price header-sortable">
                             Unit Price
                             <div class="sort-controls">
-                                <a href="cart.php?sort=price&dir=asc" class="sort-btn <?php echo is_active_sort('price', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
-                                <a href="cart.php?sort=price&dir=desc" class="sort-btn <?php echo is_active_sort('price', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                                <a href="javascript:void(0)" onclick="sortCart('price', 'asc')" class="sort-btn <?php echo is_active_sort('price', 'asc'); ?>">
+                                    <i class="fa-solid fa-caret-up"></i>
+                                </a>
+                                <a href="javascript:void(0)" onclick="sortCart('price', 'desc')" class="sort-btn <?php echo is_active_sort('price', 'desc'); ?>">
+                                    <i class="fa-solid fa-caret-down"></i>
+                                </a>
                             </div>
                         </div>
 
                         <div class="col-qty header-sortable">
                             Quantity
                             <div class="sort-controls">
-                                <a href="cart.php?sort=qty&dir=asc" class="sort-btn <?php echo is_active_sort('qty', 'asc'); ?>"><i class="fa-solid fa-caret-up"></i></a>
-                                <a href="cart.php?sort=qty&dir=desc" class="sort-btn <?php echo is_active_sort('qty', 'desc'); ?>"><i class="fa-solid fa-caret-down"></i></a>
+                                <a href="javascript:void(0)" onclick="sortCart('qty', 'asc')" class="sort-btn <?php echo is_active_sort('qty', 'asc'); ?>">
+                                    <i class="fa-solid fa-caret-up"></i>
+                                </a>
+                                <a href="javascript:void(0)" onclick="sortCart('qty', 'desc')" class="sort-btn <?php echo is_active_sort('qty', 'desc'); ?>">
+                                    <i class="fa-solid fa-caret-down"></i>
+                                </a>
                             </div>
                         </div>
 
@@ -190,13 +267,11 @@ include '../../layout/_shop-header.php';
                             $is_oos = ($row['real_stock'] <= 0);
                             $is_checked = (!$is_oos && ($first_load || in_array($key, $selected_keys_arr))) ? 'checked' : '';
 
-                            // --- FETCH VARIANTS FROM DB ---
+                            // --- Update Variants ---
                             $pid = $row['product_id'];
 
-                            // 1. Generate a Safe ID (MD5) to prevent issues with spaces in $key
                             $safe_dom_id = md5($key);
 
-                            // 2. Fetch Colors
                             $color_sql = "SELECT DISTINCT pc.color_name FROM product_variant pv
                                           JOIN product_color pc ON pv.color_id = pc.color_id
                                           WHERE pv.product_id = ? ORDER BY pc.color_name ASC";
@@ -204,7 +279,6 @@ include '../../layout/_shop-header.php';
                             $stmt->execute([$pid]);
                             $db_colors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                            // 3. Fetch Sizes
                             $size_sql = "SELECT DISTINCT size FROM product_variant 
                                          WHERE product_id = ? 
                                          ORDER BY FIELD(size, 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')";
@@ -224,7 +298,7 @@ include '../../layout/_shop-header.php';
                                     <img src="<?php echo $row['image']; ?>" alt="img" class="cart-thumb" style="<?php echo $is_oos ? 'filter:grayscale(100%);' : ''; ?>">
 
                                     <div class="cart-details">
-                                        <a href="product_detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
+                                        <a href="/products/product-detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
                                             <?php echo $row['name']; ?>
                                         </a>
 
@@ -263,8 +337,7 @@ include '../../layout/_shop-header.php';
                                     <?php else: ?>
                                         <div class="qty-wrapper-sm">
                                             <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'minus', <?php echo $row['qty']; ?>)">-</button>
-                                            <input type="text" value="<?php echo $row['qty']; ?>" readonly>
-                                            <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'plus', <?php echo $row['qty']; ?>)">+</button>
+                                            <input type="text" value="<?php echo $row['qty']; ?>" readonly class="qty-input"> <button type="button" class="qty-btn-sm" onclick="changeQty('<?php echo $key; ?>', 'plus', <?php echo $row['qty']; ?>)">+</button>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -282,21 +355,79 @@ include '../../layout/_shop-header.php';
                     <?php endif; ?>
                 </div>
 
+                <?php
+                $subtotal = 0;
+                foreach ($cart_items as $item) {
+                    $subtotal += $item['price'] * $item['qty'];
+                }
+
+                $shipping = 10.00;
+                $grand_total = $subtotal + $shipping;
+                ?>
+
+
                 <?php if (!empty($final_cart_display)): ?>
                     <div class="cart-summary-section">
                         <div class="summary-box sticky-summary">
+                            <input type="hidden" id="server-subtotal" value="<?php echo $subtotal; ?>">
+                            <input type="hidden" id="server-shipping" value="<?php echo $shipping; ?>">
+
                             <h3>Order Summary</h3>
-                            <div class="summary-row"><span>Subtotal</span><span id="display-subtotal">RM 0.00</span></div>
-                            <div class="summary-row"><span>Shipping</span><span id="display-shipping">RM 0.00</span></div>
-                            <div class="summary-row" id="discount-row" style="display:none; color: #28a745;"><span>Discount</span><span id="display-discount">- RM 0.00</span></div>
-                            <div class="voucher-section">
-                                <input type="text" id="voucher-code" placeholder="Enter Voucher Code" class="voucher-input">
-                                <button type="button" id="apply-btn" class="voucher-btn">Apply</button>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="display-subtotal">RM <?php echo number_format($subtotal, 2); ?></span>
                             </div>
-                            <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
-                            <div class="summary-total"><span>Total</span><span id="display-total" style="color: #5e3f44; font-size: 20px;">RM 0.00</span></div>
+
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span id="display-shipping">RM <?php echo number_format($shipping, 2); ?></span>
+                            </div>
+
+                            <div class="summary-row" id="discount-row" style="display:none; color: #28a745;">
+                                <span>Discount <small id="voucher-label" style="color:#999"></small></span>
+                                <span id="display-discount">- RM 0.00</span>
+                            </div>
+
+                            <div class="summary-total">
+                                <span>Total</span>
+                                <span id="display-total" style="color: #5e3f44; font-size: 20px;">
+                                    RM <?php echo number_format($grand_total, 2); ?>
+                                </span>
+                            </div>
+
                             <input type="hidden" name="discount_amount" id="input-discount" value="0">
+                            <input type="hidden" name="voucher_code" id="input-voucher-code" value="">
+
+                            <div id="system-user-data" data-level="<?php echo htmlspecialchars($currentLevel); ?>"></div>
+
+                            <div class="voucher-section-container">
+                                <div class="voucher-header">
+                                    <span style="color: #5e3f44; font-weight: 600;">Voucher Code</span>
+                                    <span class="badge-level"><?php echo $currentLevel; ?> Member</span>
+                                </div>
+                                <div class="voucher-input-group">
+                                    <input type="text" id="voucher-code" placeholder="Select a voucher" class="voucher-input" readonly>
+                                    <button type="button" id="open-voucher-modal" class="voucher-btn">Select</button>
+                                </div>
+                                <div id="remove-voucher-link" style="display:none; text-align:right; margin-top:5px;">
+                                    <small onclick="removeVoucher()" style="cursor:pointer; text-decoration:underline; color:#999;">Remove Voucher</small>
+                                </div>
+                            </div>
+
+                            <div id="voucher-modal" class="modal-overlay">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4>Available Vouchers</h4>
+                                        <span class="close-modal">&times;</span>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div id="voucher-list-container"></div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <button type="submit" id="checkout-btn" class="btn-buy" style="width:100%; margin-top:20px;">Check Out</button>
+
                         </div>
                     </div>
                 <?php endif; ?>
@@ -304,5 +435,12 @@ include '../../layout/_shop-header.php';
         </form>
     </div>
 </div>
+
+<script>
+    const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
+    const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
+    const currentUserLevel = "<?php echo $currentLevel; ?>";
+    const sessionVoucherId = "<?php echo isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : ''; ?>";
+</script>
 
 <?php include '../../layout/_foot.php'; ?>

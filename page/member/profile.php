@@ -39,9 +39,62 @@
         font-size: 13px;
     }
 </style>
+
 <?php
-// --- 1. MOCK LOGIN  ---
-$current_user_id = 'CUS-006';
+
+include '../../_base.php';
+
+if (isset($_SESSION['customer_id'])) {
+    $current_user_id = $_SESSION['customer_id'];
+} else {
+    $current_user_id = 'CUS-022';
+}
+
+try {
+    $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
+    $stmt->execute([$current_user_id]);
+    $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($user_data) {
+        $currentLevel = trim($user_data['membership_lvl']);
+
+        if (empty($currentLevel)) {
+            $currentLevel = 'Bronze';
+        }
+    } else {
+        echo "<div style='background:#f8d7da;color:#721c24;padding:15px;border:1px solid #f5c6cb;margin-bottom:20px;'>";
+        echo "<strong>Error:</strong> Could not find user <code>[$current_user_id]</code> in database.<br>";
+        echo "<hr><strong>Debugging: Here are the IDs actually in your database:</strong><br>";
+
+        $all_users = $_db->query("SELECT customer_id FROM customer LIMIT 5")->fetchAll();
+        foreach ($all_users as $u) {
+            echo "• [" . $u['customer_id'] . "]<br>";
+        }
+        echo "</div>";
+    }
+} catch (Exception $e) {
+    echo "SQL Error: " . $e->getMessage();
+}
+
+$memberLevels = ['Bronze', 'Silver', 'Gold', 'Diamond'];
+
+$memberPrices = [
+    'Bronze' => 0,
+    'Silver' => 80,
+    'Gold' => 150,
+    'Diamond' => 200
+];
+
+$memberBenefits = [
+    'Bronze' => 'RM5 OFF Voucher',
+    'Silver' => 'RM10 OFF + 5% Discount',
+    'Gold' => 'RM15 OFF + 10% Discount',
+    'Diamond' => 'RM20 OFF + 15% Discount'
+];
+
+$currentLevel = $currentLevel;
+
+
 
 // Calculate upgrade cost
 function calculateUpgradeCost($current, $target, $levels, $prices)
@@ -55,11 +108,8 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
     }
     return $total;
 }
-?>
 
-<?php
-
-include '../../_base.php';
+// --- 1. MOCK LOGIN (Demo User: Jun Wei Goh) ---
 
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
@@ -87,6 +137,28 @@ $stmt->execute([$current_user_id]);
 $user = $stmt->fetch();
 
 // --- 4. FETCH ADDRESSES ---
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_address'])) {
+    $del_addr_id = $_POST['delete_address_id'];
+
+    try {
+        $_db->beginTransaction();
+
+        $stmt1 = $_db->prepare("DELETE FROM customer_address WHERE address_id = ?");
+        $stmt1->execute([$del_addr_id]);
+
+        $stmt2 = $_db->prepare("DELETE FROM address WHERE address_id = ?");
+        $stmt2->execute([$del_addr_id]);
+
+        $_db->commit();
+
+        header("Location: profile.php#address");
+        exit();
+    } catch (Exception $e) {
+        $_db->rollBack();
+        echo "<script>alert('Delete failed: " . $e->getMessage() . "');</script>";
+    }
+}
+
 $stmt = $_db->prepare("
     SELECT a.* FROM customer_address ca
     JOIN address a ON ca.address_id = a.address_id
@@ -118,34 +190,23 @@ $stmt = $_db->prepare("
 $stmt->execute([$current_user_id]);
 $wishlist_items = $stmt->fetchAll();
 
-$_title = 'My Profile | Apparel4U';
-
-// Initialize variable to avoid "undefined variable" errors
-$update_msg = ''; // Initialize empty
+$update_msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
-    // 1. Get new data from form and Trim whitespace
     $u_fname = trim($_POST['first_name']);
     $u_lname = trim($_POST['last_name']);
     $u_email = trim($_POST['email']);
     $u_phone = trim($_POST['contact_no']);
 
-    // 2. CHECK: Compare New Data vs Existing Database Data ($user)
-    // We check if everything is exactly the same
     if (
         $u_fname == $user->first_name &&
         $u_lname == $user->last_name &&
         $u_email == $user->email &&
         $u_phone == $user->contact_no
     ) {
-
-        // No changes detected. 
-        // We leave $update_msg empty, so no alert appears.
         $update_msg = '';
     } else {
-        // 3. Changes detected! Proceed with Validation and Update.
-
         if ($u_fname && $u_lname && $u_email && $u_phone) {
             try {
                 $sql = "UPDATE customer SET 
@@ -160,7 +221,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
                 $update_msg = "Profile updated successfully!";
 
-                // IMPORTANT: Update the $user object immediately so the form shows the new data
                 $user->first_name = $u_fname;
                 $user->last_name  = $u_lname;
                 $user->email      = $u_email;
@@ -174,32 +234,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     }
 }
 
+// Update Profile
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $new_email = $_POST['email'];
 
-    // 如果邮箱发生了改变
     if ($new_email != $user->email) {
-        // 检查后端 Session 标记，确保用户不仅仅是修改了前端 JS，而是真的通过了 verify_otp_code.php
         if (!isset($_SESSION['email_verified_status']) || $_SESSION['email_verified_status'] !== true) {
             die("Error: You must verify your new email address first.");
         }
 
-        // 还要检查 Session 中验证的邮箱是否和现在提交的邮箱一致 (防止用户验证了邮箱A，然后偷偷改成邮箱B提交)
         if ($_SESSION['temp_email_target'] !== $new_email) {
             die("Error: The verified email does not match the submitted email.");
         }
     }
 
-    // ... 执行数据库更新代码 ...
-
-    // 更新完成后清除 session 标记
     unset($_SESSION['email_verified_status']);
     unset($_SESSION['temp_email_otp']);
 }
 
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
+
+$_title = 'My Profile | Apparel4U';
 ?>
+
+<link rel="stylesheet" href="../../css/shop.css">
+<link rel="stylesheet" href="../../css/member.css">
 
 <div class="shop-wrapper" style="background-color: #fafafa;">
 
@@ -220,7 +280,7 @@ include '../../layout/_shop-header.php';
                 <a href="#info" onclick="scrollToSection('info')"><i class="fa-regular fa-user"></i> My Details</a>
                 <a href="#address" onclick="scrollToSection('address')"><i class="fa-solid fa-location-dot"></i> Address Book</a>
                 <a href="#wishlist" onclick="scrollToSection('wishlist')"><i class="fa-solid fa-heart"></i> My Wishlist</a>
-                <a href="../delivery/customer-delivery.php">
+                <a href="customer-delivery.php">
                     <i class="fa-solid fa-box-open"></i> View All Orders
                 </a>
 
@@ -277,15 +337,6 @@ include '../../layout/_shop-header.php';
                                 </div>
                             </div>
 
-                            <!-- <div class="form-group">
-                                <label>Email Address</label>
-                                <div class="input-wrapper">
-                                    <span class="view-text"><?php echo htmlspecialchars($user->email); ?></span>
-                                    <input type="email" name="email" class="form-input"
-                                        value="<?php echo htmlspecialchars($user->email); ?>" required>
-                                </div>
-                            </div> -->
-
                             <div class="form-group">
                                 <label>Email Address</label>
                                 <div id="emailViewMode" class="input-wrapper">
@@ -300,7 +351,7 @@ include '../../layout/_shop-header.php';
                                     <button type="button" id="sendOtpBtn" class="btn-verify" style="display: none;">Verify</button>
                                 </div>
 
-                                <div id="otpContainer" style="display: none; margin-top: 10px;">
+                                <div id="otpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
                                     <label style="font-size: 0.9em; color: #666;">Enter 6-digit code:</label>
                                     <div style="display: flex; gap: 10px;">
                                         <input type="text" id="otpInput" class="form-input" placeholder="123456" maxlength="6" style="width: 120px;">
@@ -311,15 +362,6 @@ include '../../layout/_shop-header.php';
 
                                 <input type="hidden" id="isEmailVerified" name="isEmailVerified" value="false">
                             </div>
-
-                            <!-- <div class="form-group">
-                                <label>Phone Number</label>
-                                <div id="phoneViewMode" class="input-wrapper">
-                                    <span class="view-text"><?php echo htmlspecialchars($user->contact_no); ?></span>
-                                    <input type="text" name="contact_no" class="form-input"
-                                        value="<?php echo htmlspecialchars($user->contact_no); ?>" required>
-                                </div>
-                            </div> -->
 
                             <div class="form-group">
                                 <label>Phone Number</label>
@@ -341,7 +383,7 @@ include '../../layout/_shop-header.php';
                                 </div>
 
                                 <div id="phoneOtpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
-                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp_log.txt):</label>
+                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp-log.txt):</label>
                                     <div style="display: flex; gap: 10px;">
                                         <input type="text" id="phoneOtpInput" class="form-input" placeholder="654321" maxlength="6" style="width: 120px;">
                                         <button type="button" id="verifyPhoneOtpBtn" class="btn-confirm">Confirm</button>
@@ -402,19 +444,18 @@ include '../../layout/_shop-header.php';
                                 <div class="card-actions" style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px;">
                                     <button type="button" class="btn-icon"
                                         onclick="openAddressModal({
-                                id: '<?php echo $addr->id; ?>',
-                                type: '<?php echo $addr->address_type; ?>',
-                                house: '<?php echo $addr->house_no; ?>',
-                                street: '<?php echo $addr->street_line; ?>',
-                                city: '<?php echo $addr->city; ?>',
-                                zip: '<?php echo $addr->postal_code; ?>',
-                                state: '<?php echo $addr->state; ?>'
-                            })">
+        id: '<?php echo $addr->address_id; ?>',
+        type: '<?php echo $addr->address_type; ?>',
+        house: '<?php echo $addr->house_no; ?>',
+        street: '<?php echo $addr->street_line; ?>',
+        city: '<?php echo $addr->city; ?>',
+        zip: '<?php echo $addr->postal_code; ?>',
+        state: '<?php echo $addr->state; ?>'
+    })">
                                         <i class="fa fa-pencil" style="color: #666;"></i>
                                     </button>
-
                                     <form method="POST" onsubmit="return confirm('Delete this address?');" style="display:inline;">
-                                        <input type="hidden" name="delete_address_id" value="<?php echo $addr->id; ?>">
+                                        <input type="hidden" name="delete_address_id" value="<?php echo $addr->address_id; ?>">
                                         <button type="submit" name="delete_address" class="btn-icon">
                                             <i class="fa fa-trash" style="color: #d9534f;"></i>
                                         </button>
@@ -438,9 +479,8 @@ include '../../layout/_shop-header.php';
                         <span class="close-btn" onclick="closeAddressModal()">&times;</span>
                     </div>
 
-                    <form method="POST" action="">
+                    <form method="POST" action="" id="addressForm" onsubmit="handleAddressSubmit(event)">
                         <input type="hidden" id="addr_id" name="address_id" value="">
-
                         <div class="form-group">
                             <label>Address Type (e.g. Home, Work)</label>
                             <input type="text" id="addr_type" name="address_type" class="address-input" required>
@@ -497,7 +537,7 @@ include '../../layout/_shop-header.php';
                             $display_style = ($i > 3) ? 'display: none;' : '';
                             $extra_class   = ($i > 3) ? 'extra-wishlist-item' : '';
                         ?>
-                            <a href="product_detail.php?id=<?php echo $p->product_id; ?>"
+                            <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>"
                                 class="product-card <?php echo $extra_class; ?>"
                                 style="<?php echo $display_style; ?> transition: opacity 0.3s ease;">
 
@@ -541,7 +581,13 @@ include '../../layout/_shop-header.php';
             <section id="delivery" class="content-section">
                 <h2 class="section-title">Order Delivery</h2>
 
-                <div style="background:#f9f9f9; border:1px dashed #ddd; padding:30px; text-align:center; border-radius:8px">
+                <div style="
+        background:#f9f9f9;
+        border:1px dashed #ddd;
+        padding:30px;
+        text-align:center;
+        border-radius:8px;
+    ">
                     <i class="fa-solid fa-box-open" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
 
                     <p style="color:#777; margin-bottom:20px;">
@@ -554,72 +600,13 @@ include '../../layout/_shop-header.php';
                 </div>
             </section>
 
+
             <section id="member" class="content-section">
                 <h2 class="section-title">Membership</h2>
 
-                <?php
-                /* ================= MEMBERSHIP CONFIG ================= */
-                $memberLevels = ['Bronze', 'Silver', 'Gold', 'Diamond'];
-
-                $memberPrices = [
-                    'Bronze'  => 0,
-                    'Silver'  => 80,
-                    'Gold'    => 150,
-                    'Diamond' => 200
-                ];
-
-                $memberBenefits = [
-                    'Bronze'  => 'RM5 OFF Voucher',
-                    'Silver'  => 'RM10 OFF + 5% Discount',
-                    'Gold'    => 'RM15 OFF + 10% Discount',
-                    'Diamond' => 'RM20 OFF + 15% Discount'
-                ];
-
-                /* ================= GET CURRENT LEVEL FROM DB ================= */
-                $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
-                $stmt->execute([$current_user_id]);
-                $currentLevel = $stmt->fetchColumn();
-
-                /* ================= UPGRADE COST FUNCTION ================= */
-                function upgradeCost($from, $to, $levels, $prices)
-                {
-                    $cost = 0;
-                    $fromIndex = array_search($from, $levels);
-                    $toIndex   = array_search($to, $levels);
-
-                    for ($i = $fromIndex + 1; $i <= $toIndex; $i++) {
-                        $cost += $prices[$levels[$i]];
-                    }
-                    return $cost;
-                }
-
-                /* ================= HANDLE UPGRADE ================= */
-                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upgrade_level'])) {
-
-                    $targetLevel = $_POST['upgrade_level'];
-
-                    $currentIndex = array_search($currentLevel, $memberLevels);
-                    $targetIndex  = array_search($targetLevel, $memberLevels);
-
-                    // Safety check: only allow upgrade
-                    if ($targetIndex > $currentIndex) {
-
-                        $stmt = $_db->prepare("
-                UPDATE customer 
-                SET membership_lvl = ?
-                WHERE customer_id = ?
-            ");
-                        $stmt->execute([$targetLevel, $current_user_id]);
-
-                        // Refresh value after update
-                        $currentLevel = $targetLevel;
-                    }
-                }
-                ?>
-
                 <div class="profile-card">
 
-                    <div style="margin-bottom:20px;">
+                    <div style="margin-bottom: 20px;">
                         <strong>Current Level:</strong>
                         <span class="status-badge status-<?php echo strtolower($currentLevel); ?>">
                             <?php echo $currentLevel; ?>
@@ -627,64 +614,44 @@ include '../../layout/_shop-header.php';
                     </div>
 
                     <div class="member-grid">
-
-                        <?php foreach ($memberLevels as $level): ?>
-
-                            <?php
+                        <?php foreach ($memberLevels as $level):
+                            $isCurrent   = ($level === $currentLevel);
                             $currentIndex = array_search($currentLevel, $memberLevels);
-                            $levelIndex   = array_search($level, $memberLevels);
-
-                            $isCurrent  = ($level === $currentLevel);
-                            $canUpgrade = ($levelIndex > $currentIndex);
-                            $price      = upgradeCost($currentLevel, $level, $memberLevels, $memberPrices);
-                            ?>
-
+                            $targetIndex  = array_search($level, $memberLevels);
+                            $canUpgrade  = $targetIndex > $currentIndex;
+                            $price = calculateUpgradeCost($currentLevel, $level, $memberLevels, $memberPrices);
+                        ?>
                             <div class="member-card <?php echo $isCurrent ? 'active' : ''; ?>">
                                 <h3><?php echo $level; ?></h3>
-
-                                <p class="member-benefit">
-                                    <?php echo $memberBenefits[$level]; ?>
-                                </p>
+                                <p class="member-benefit"><?php echo $memberBenefits[$level]; ?></p>
 
                                 <?php if ($isCurrent): ?>
-
-                                    <span class="current-label">Current</span>
+                                    <span class="current-label">Current Plan</span>
 
                                 <?php elseif ($canUpgrade): ?>
+                                    <div class="upgrade-action">
+                                        <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo number_format($price, 2); ?></strong></p>
 
-                                    <p class="upgrade-price">
-                                        Upgrade Cost: <strong>RM <?php echo $price; ?></strong>
-                                    </p>
-
-                                    <form method="POST"
-                                        onsubmit="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">
-                                        <input type="hidden" name="upgrade_level" value="<?php echo $level; ?>">
-                                        <button class="btn btn-primary btn-sm">Upgrade</button>
-                                    </form>
-
+                                        <a href="../../page/payment/process-upgrade.php?level=<?php echo urlencode($level); ?>&price=<?php echo $price; ?>"
+                                            class="btn btn-primary"
+                                            style="display:inline-block; text-align:center; text-decoration:none; line-height:20px;"
+                                            onclick="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">
+                                            Upgrade
+                                        </a>
+                                    </div>
                                 <?php else: ?>
-
-                                    <p class="upgrade-price">Not Available</p>
-                                    <button class="btn btn-secondary btn-sm" disabled
-                                        style="opacity:0.6; cursor:not-allowed;">
-                                        Upgrade
-                                    </button>
-
+                                    <span class="disabled-label">Unavailable</span>
                                 <?php endif; ?>
-
                             </div>
-
                         <?php endforeach; ?>
-
                     </div>
 
                     <p style="margin-top:20px; font-size:13px; color:#777;">
-                        • Membership upgrade is permanent<br>
-                        • Downgrade is not allowed<br>
-                        • Vouchers are issued monthly<br>
-                        • Benefits apply immediately after upgrade
+                        • Monthly vouchers are issued automatically.<br>
+                        • Each voucher can be used once only.<br>
+                        • Membership downgrade is not allowed.<br>
+                        • Once upgraded, Forever member.
                     </p>
-
                 </div>
             </section>
         </main>

@@ -3,6 +3,7 @@ include '../../_base.php';
 $_title = 'Home | Apparel4U';
 include '../../layout/_shop-header.php';
 
+
 // --- HELPER: Get Products ---
 function getProducts($_db, $col, $val, $limit = 4)
 {
@@ -36,7 +37,7 @@ $recommend_category = 'Female'; // Default
 $scores = ['Female' => 0, 'Male' => 0, 'Kids' => 0, 'Baby' => 0];
 
 if ($current_user_id) {
-    // 1. Wishlist Points (+1)
+    // 1. Wishlist Points (+2)
     $stmt = $_db->prepare("
         SELECT p.audience_type, COUNT(*) as count 
         FROM wishlist w
@@ -62,7 +63,7 @@ if ($current_user_id) {
     $order_stats = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     foreach ($order_stats as $type => $qty) if (isset($scores[$type])) $scores[$type] += ($qty * 2);
 
-    // 3. Gender Bonus (+5)
+    // 3. Gender Bonus (+4)
     $stmt = $_db->prepare("SELECT gender FROM customer WHERE customer_id = ?");
     $stmt->execute([$current_user_id]);
     $db_user = $stmt->fetch();
@@ -82,24 +83,50 @@ $is_search_mode = false;
 
 if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
     $is_search_mode = true;
-    $ids = $_GET['img_search'];
-    if (preg_match('/^[0-9,]+$/', $ids)) {
-        $sql = "SELECT p.product_id, p.name, p.price, 
-               (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-               FROM product p 
-               WHERE p.product_id IN ($ids) AND p.product_status = 'Active'";
-        $stmt = $_db->query($sql);
+    $search_title = "Visual Search Results";
+
+    $filenames = explode(',', $_GET['img_search']);
+
+    $image_conditions = [];
+    $params = [];
+
+    foreach ($filenames as $name) {
+        $clean_name = trim($name);
+        $clean_name = preg_replace('/[^a-zA-Z0-9\-_]/', '', $clean_name);
+
+        if (!empty($clean_name)) {
+            $image_conditions[] = "i.image_url LIKE ?";
+            $params[] = "%" . $clean_name . "%";
+        }
+    }
+
+    if (!empty($image_conditions)) {
+        $sql_or = implode(' OR ', $image_conditions);
+
+        $sql = "SELECT DISTINCT p.product_id, p.name, p.price, 
+                (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
+                FROM product p
+                JOIN image i ON p.product_id = i.product_id
+                WHERE ($sql_or) AND p.product_status = 'Active'";
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
         $search_results = $stmt->fetchAll();
-        $search_title = "Visual Search Results";
+    }
+
+    if (empty($search_results)) {
+        $search_title = "No exact visual matches found.";
     }
 } elseif (isset($_GET['q'])) {
     $q = trim($_GET['q']);
+
     if (!empty($q)) {
         $is_search_mode = true;
         $search_title = 'Search Results for "' . htmlspecialchars($q) . '"';
         $keywords = explode(' ', $q);
         $params = [];
         $conditions = [];
+
         foreach ($keywords as $word) {
             if (!empty($word)) {
                 $conditions[] = "p.name LIKE ?";
@@ -138,22 +165,22 @@ if (!$is_search_mode) {
     $sections = [
         'Female' => [
             'title' => 'Female Apparel',
-            'link' => 'category.php?audience=Female',
+            'link' => '../products/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
-            'link' => 'category.php?audience=Male',
+            'link' => '../products/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
-            'link' => 'category.php?audience=Kids',
+            'link' => '../products/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
-            'link' => 'category.php?audience=Baby',
+            'link' => '../products/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
     ];
@@ -190,13 +217,12 @@ if (!$is_search_mode) {
                     <?php foreach ($search_results as $p): ?>
                         <?php
                         $img = $p->image ? $p->image : '../../image/testjeans.jpg';
-                        // Heart Logic Now Works because $wishlist_arr is defined globally
                         $is_fav = in_array($p->product_id, $wishlist_arr);
                         $active_class = $is_fav ? 'active' : '';
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
@@ -240,11 +266,11 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <?php if ($current_user_id): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
-                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
+                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this, 'wishlist-handler.php')">
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                     </button>
                                 <?php endif; ?>

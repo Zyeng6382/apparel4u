@@ -1,7 +1,17 @@
+// ============================================
+//  GLOBAL FUNCTIONS (Called by HTML)
+// ============================================
 
-// ============================================
-// 1. GLOBAL FUNCTIONS (Called by HTML)
-// ============================================
+let activeVoucher = null;
+
+// Define Membership Rules
+const membershipRules = {
+    'Bronze': [{ code: 'BRONZE5', type: 'fixed', value: 5, label: 'RM 5.00 OFF' }],
+    'Silver': [{ code: 'SILVER10', type: 'fixed', value: 10, label: 'RM 10.00 OFF' }, { code: 'SILVER05', type: 'percent', value: 0.05, label: '5% Discount' }],
+    'Gold': [{ code: 'GOLD15', type: 'fixed', value: 15, label: 'RM 15.00 OFF' }, { code: 'GOLD10', type: 'percent', value: 0.10, label: '10% Discount' }],
+    'Diamond': [{ code: 'DIAMOND20', type: 'fixed', value: 20, label: 'RM 20.00 OFF' }, { code: 'DIAMOND15', type: 'percent', value: 0.15, label: '15% Discount' }]
+};
+
 function reloadWithState(params) {
     const urlParams = new URLSearchParams(window.location.search);
 
@@ -29,21 +39,10 @@ function getSortParams() {
     return `&sort=${sort}&dir=${dir}`;
 }
 
-// // Variant Update
-// function updateVariant(oldKey, newColor, newSize) {
-//     reloadWithState({
-//         mode: 'update_variant',
-//         key: oldKey,
-//         new_color: newColor,
-//         new_size: newSize
-//     });
-// }
-
-
 function changeQty(prodId, mode, currentQty = 999) {
     if (mode === 'minus' && currentQty <= 1) {
         if (!confirm("Are you sure you want to remove this item from your cart?")) {
-            return; 
+            return;
         }
     }
 
@@ -53,45 +52,24 @@ function changeQty(prodId, mode, currentQty = 999) {
     });
 }
 
-// 这一步是为了解决函数名不匹配，并增加抓取 Value 的逻辑
+// Update Size & Color Variants
 function updateCartVariant(oldKey, uniqueId) {
-    // 1. 根据传入的 uniqueId 找到对应的 dropdown
     var colorSelect = document.getElementById('color-' + uniqueId);
-    var sizeSelect  = document.getElementById('size-' + uniqueId);
+    var sizeSelect = document.getElementById('size-' + uniqueId);
 
-    // 2. 获取用户当前选中的值
     var newColor = colorSelect.value;
-    var newSize  = sizeSelect.value;
+    var newSize = sizeSelect.value;
 
-    // 3. 构建 URL 参数 (这里替代了 reloadWithState，因为我不确定你那个函数内部逻辑是否完整)
-    // 我们直接用原生 JS 操作 URL，最稳妥
     var currentUrl = new URL(window.location.href);
-    
-    // 设置 PHP 需要的参数
+
     currentUrl.searchParams.set('mode', 'update_variant');
     currentUrl.searchParams.set('key', oldKey);
     currentUrl.searchParams.set('new_color', newColor);
     currentUrl.searchParams.set('new_size', newSize);
 
-    // 4. 刷新页面
+    //Refresh
     window.location.href = currentUrl.toString();
 }
-
-// // 你的 Quantity 逻辑似乎没贴出来，但我顺便给你补一个通用的，防止数量更新也有问题
-// function changeQty(key, action, currentQty) {
-//     // 简单的跳转刷新，假设你后端处理 update_qty 逻辑
-//     // 如果你已经有能用的 changeQty，可以忽略这个
-//     var newQty = parseInt(currentQty);
-//     if (action === 'plus') newQty++;
-//     if (action === 'minus' && newQty > 1) newQty--;
-    
-//     var currentUrl = new URL(window.location.href);
-//     currentUrl.searchParams.set('mode', 'update_qty'); // 确保后端有这个 mode
-//     currentUrl.searchParams.set('key', key);
-//     currentUrl.searchParams.set('qty', newQty);
-    
-//     window.location.href = currentUrl.toString();
-// }
 
 // Delete Item in cart
 function deleteItem(prodId) {
@@ -103,7 +81,7 @@ function deleteItem(prodId) {
     }
 }
 
-// TOGGLE SELECT ALL
+// Toggle Select All
 function toggleSelectAll(masterCheckbox) {
     const items = document.querySelectorAll('.item-checkbox');
 
@@ -114,8 +92,9 @@ function toggleSelectAll(masterCheckbox) {
     updateTotal();
 }
 
+// Cart Sorting
 function sortCart(col, dir) {
-    const checkedBoxes = document.querySelectorAll('.item-select:checked');
+    const checkedBoxes = document.querySelectorAll('.item-select:checked'); // Ensure your checkboxes have class 'item-select'
     let selectedIds = [];
     checkedBoxes.forEach(box => selectedIds.push(box.value));
     const selectedStr = selectedIds.join(',');
@@ -123,6 +102,7 @@ function sortCart(col, dir) {
     window.location.href = `cart.php?sort=${col}&dir=${dir}&selected=${selectedStr}`;
 }
 
+//Update Product Quantity
 function updateDetailQty(change) {
     const input = document.getElementById('qtyInput');
     if (input) {
@@ -133,89 +113,270 @@ function updateDetailQty(change) {
     }
 }
 
-
-// UPDATE TOTAL
+// Update Total
 function updateTotal() {
     const subtotalEl = document.getElementById('display-subtotal');
     if (!subtotalEl) return;
 
     let subtotal = 0;
-
-    // CHANGE THIS SELECTOR: Use '.item-checkbox' to only find products
     const checkboxes = document.querySelectorAll('.item-checkbox:checked');
-
     checkboxes.forEach(box => {
-        // Safety check: ensure it has a price attribute
-        if (box.dataset.price) {
-            let val = parseFloat(box.dataset.price);
-            if (!isNaN(val)) {
-                subtotal += val;
-            }
-        }
+        if (box.dataset.price) subtotal += parseFloat(box.dataset.price) || 0;
     });
 
-    let shipping = subtotal > 0 ? 10.00 : 0;
-
-    // --- VOUCHER LOGIC ---
+    let shipping = 10.00;
     let discount = 0;
-    const savedCode = localStorage.getItem('activeVoucherCode');
 
-    if (savedCode && subtotal > 0) {
-        if (savedCode === 'SAVE10') discount = 10.00;
-        else if (savedCode === 'WELCOME5') discount = subtotal * 0.05;
+    // Check Voucher logic
+    if (activeVoucher) {
+        // Validate Min Spend again
+        if (subtotal < activeVoucher.min_spend) {
+            alert(`Purchase amount must be at least RM ${activeVoucher.min_spend.toFixed(2)} to use this voucher.`);
+            removeVoucher();
+            return;
+        }
 
-        // Auto-fill Visuals
-        const codeInput = document.getElementById('voucher-code');
-        const applyBtn = document.getElementById('apply-btn');
-        if (codeInput && applyBtn) {
-            if (codeInput.value === '') codeInput.value = savedCode;
-            applyBtn.innerText = "Update";
-            applyBtn.style.background = "#5e3f44";
+        if (activeVoucher.type === 'fixed') {
+            discount = activeVoucher.value;
+        } else if (activeVoucher.type === 'percent') {
+            discount = subtotal * activeVoucher.value;
+        }
+
+        if (discount > subtotal + shipping) discount = subtotal + shipping;
+    } if (activeVoucher) {
+
+        let safeSubtotal = subtotal || 0;
+
+        let minSpend = 0;
+        if (activeVoucher.min_spend) {
+            minSpend = parseFloat(activeVoucher.min_spend);
+        }
+
+        console.log(`Checking: Subtotal ${safeSubtotal} vs MinSpend ${minSpend}`);
+
+        if (safeSubtotal < minSpend) {
+            alert(`Purchase amount must be at least RM ${minSpend.toFixed(2)} to use this voucher.`);
+            removeVoucher();
+            return;
+        }
+
+        if (activeVoucher.type === 'fixed') {
+            discount = parseFloat(activeVoucher.value);
+        } else if (activeVoucher.type === 'percent') {
+            discount = safeSubtotal * parseFloat(activeVoucher.value);
+        }
+
+        if (discount > safeSubtotal + shipping) {
+            discount = safeSubtotal + shipping;
         }
     }
 
-    if (discount > subtotal) discount = subtotal;
-
-    const discountInput = document.getElementById('input-discount');
-    if (discountInput) discountInput.value = discount.toFixed(2);
-
     let grandTotal = subtotal + shipping - discount;
-    if (grandTotal < 0) grandTotal = 0;
 
-    // Update Text (Force 2 decimal places to avoid format errors)
+    // Update UI Texts
+    subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
     document.getElementById('display-shipping').innerText = 'RM ' + shipping.toFixed(2);
     document.getElementById('display-total').innerText = 'RM ' + grandTotal.toFixed(2);
-    subtotalEl.innerText = 'RM ' + subtotal.toFixed(2);
 
-    const discountRow = document.getElementById('discount-row');
-    const discountDisplay = document.getElementById('display-discount');
-    if (discountDisplay && discountRow) {
-        discountDisplay.innerText = '- RM ' + discount.toFixed(2);
-        discountRow.style.display = (discount > 0) ? 'flex' : 'none';
+    // Update Discount UI
+    const discRow = document.getElementById('discount-row');
+    if (discount > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('display-discount').innerText = '- RM ' + discount.toFixed(2);
+        document.getElementById('voucher-label').innerText = `(${activeVoucher.code})`;
+    } else {
+        discRow.style.display = 'none';
     }
 
-    // Toggle Checkout Button
-    const btn = document.getElementById('checkout-btn');
-    if (subtotal === 0) {
-        btn.disabled = true;
-        btn.style.opacity = '0.6';
-        btn.innerText = 'Select Items';
+    // Update Hidden Inputs
+    const inputDisc = document.getElementById('input-discount');
+    if (inputDisc) inputDisc.value = discount.toFixed(2);
+
+    // Pass the Voucher ID 
+    const inputCode = document.getElementById('input-voucher-code');
+    if (inputCode) {
+        inputCode.value = (activeVoucher) ? activeVoucher.id : '';
+    }
+}
+
+function getUserLevel() {
+    const levelElement = document.getElementById('system-user-data');
+    return levelElement ? levelElement.getAttribute('data-level').trim() : 'Bronze';
+}
+
+function renderVouchers() {
+    const listContainer = document.getElementById('voucher-list-container');
+    if (!listContainer) return;
+
+    listContainer.innerHTML = '';
+
+    // Get Subtotal for Min Spend Check
+    const subtotal = parseFloat(document.getElementById('server-subtotal').value) || 0;
+
+    if (dbAvailableVouchers.length > 0) {
+        dbAvailableVouchers.forEach(v => {
+            // Check if ID is in the used list
+            const isUsed = dbUsedIds.includes(v.id);
+            // Check Min Spend
+            const notEligible = subtotal < v.min_spend;
+
+            let btnText = "Apply";
+            let btnState = "";
+            let opacity = "1";
+
+            if (isUsed) {
+                btnText = "Redeemed";
+                btnState = "disabled";
+                opacity = "0.5";
+            } else if (notEligible) {
+                btnText = `Min RM${v.min_spend}`;
+                btnState = "disabled";
+                opacity = "0.5";
+            }
+
+            const div = document.createElement('div');
+            div.className = 'styled-voucher-box';
+            div.style.padding = "10px";
+            div.style.marginBottom = "10px";
+
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="color:#5e3f44">${v.label}</strong><br>
+                        <small style="color:#777">Min Spend: RM ${v.min_spend.toFixed(2)}</small>
+                    </div>
+                    <button type="button" 
+                        style="background:#5e3f44; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; opacity:${opacity}"
+                        onclick="selectVoucher(${v.id})" 
+                        ${btnState}>
+                        ${btnText}
+                    </button>
+                </div>`;
+            listContainer.appendChild(div);
+        });
     } else {
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.innerText = 'Checkout Selected';
+        listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
+    }
+
+    if (sessionVoucherId && sessionVoucherId !== '') {
+        console.log("Auto-selecting voucher from session:", sessionVoucherId);
+        setTimeout(() => {
+            selectVoucher(sessionVoucherId);
+        }, 100);
+    }
+}
+
+window.selectVoucher = function (id) {
+    console.log("正在尝试选择 Voucher ID:", id);
+    console.log("当前可用的 Vouchers:", dbAvailableVouchers);
+
+    const selected = dbAvailableVouchers.find(v => v.id == id);
+
+    if (selected) {
+        activeVoucher = selected;
+        console.log("Success apply voucher:", activeVoucher);
+
+        const voucherInput = document.getElementById('voucher-code');
+        const removeLink = document.getElementById('remove-voucher-link');
+        const modal = document.getElementById('voucher-modal');
+        const openBtn = document.getElementById('open-voucher-modal');
+
+        if (voucherInput) voucherInput.value = selected.label;
+
+        if (removeLink) removeLink.style.display = 'block';
+        if (modal) modal.style.display = "none";
+        if (openBtn) openBtn.innerText = "Change";
+
+        updateTotal();
+    } else {
+        console.error("Fail to find voucher with id:" + id);
+        alert("Unable to use this voucher");
+    }
+}
+
+// Remove Voucher
+window.removeVoucher = function () {
+    activeVoucher = null;
+    document.getElementById('voucher-code').value = '';
+    document.getElementById('remove-voucher-link').style.display = 'none';
+    updateTotal();
+}
+
+// Render Voucher List inside Modal
+function renderVouchers() {
+    const listContainer = document.getElementById('voucher-list-container');
+    if (!listContainer) return;
+
+    listContainer.innerHTML = '';
+
+    const subInput = document.getElementById('server-subtotal');
+    let currentSubtotal = 0;
+    if (subInput) currentSubtotal = parseFloat(subInput.value) || 0;
+
+    if (typeof dbAvailableVouchers !== 'undefined' && dbAvailableVouchers.length > 0) {
+
+        dbAvailableVouchers.forEach(v => {
+            const isUsed = dbUsedIds.some(usedId => usedId == v.id);
+
+            const minSpend = parseFloat(v.min_spend) || 0;
+            const notEligible = currentSubtotal < minSpend;
+
+            let btnText = "Apply";
+            let btnState = "";
+            let opacity = "1";
+            let cursor = "pointer";
+
+            if (isUsed) {
+                btnText = "Redeemed";
+                btnState = "disabled";
+                opacity = "0.5";
+                cursor = "not-allowed";
+            } else if (notEligible) {
+                btnText = `Min RM${minSpend}`;
+                btnState = "disabled";
+                opacity = "0.5";
+                cursor = "not-allowed";
+            }
+
+            const div = document.createElement('div');
+            div.className = 'styled-voucher-box';
+
+            div.style.cssText = "border:1px dashed #5e3f44; border-radius:6px; padding:12px; margin-bottom:10px; background:#fff;";
+
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="color:#5e3f44; font-size:14px;">${v.label}</strong>
+                        <br>
+                        <small style="color:#777; font-size:11px;">Min Spend: RM ${minSpend.toFixed(2)}</small>
+                    </div>
+                    <button type="button" 
+                        style="background:#5e3f44; color:#fff; border:none; padding:6px 15px; border-radius:4px; font-size:12px; cursor:${cursor}; opacity:${opacity}; transition:0.2s;"
+                        onclick="selectVoucher('${v.id}')" 
+                        ${btnState}>
+                        ${btnText}
+                    </button>
+                </div>`;
+
+            listContainer.appendChild(div);
+        });
+
+    } else {
+        listContainer.innerHTML = `
+            <div style="text-align:center; padding:20px; color:#999;">
+                <p>No vouchers available for your level.</p>
+            </div>`;
     }
 }
 
 // ============================================
-// 2. DOM EVENT LISTENERS
+//  DOM EVENT LISTENERS
 // ============================================
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Run initial calculation
     updateTotal();
 
-    // --- NEW: STOCK CHECKER LOGIC ---
+    // Check Stock
     const stockDisplay = document.getElementById('stockDisplay');
     const qtyInput = document.getElementById('qtyInput');
     const colorInputs = document.querySelectorAll('input[name="color"]');
@@ -227,23 +388,20 @@ document.addEventListener("DOMContentLoaded", function () {
         const selectedSize = document.querySelector('input[name="size"]:checked');
 
         if (selectedColor && selectedSize) {
-            // Create Key (e.g. "Red_M")
             const key = selectedColor.value + '_' + selectedSize.value;
-            
+
             if (typeof stockData !== 'undefined' && stockData[key] !== undefined) {
                 const limit = parseInt(stockData[key]);
-                
-                // Update Text
+
                 if (limit > 0) {
                     stockDisplay.innerText = limit + " pieces available";
                     stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888"; // Orange if low
-                    
-                    // Enable Buttons
-                    if(addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
-                    if(buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
-                    
+
+                    if (addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
+                    if (buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
+
                     // Set Max Limit on Input
-                    if(qtyInput) {
+                    if (qtyInput) {
                         qtyInput.setAttribute('data-max', limit);
                         if (parseInt(qtyInput.value) > limit) qtyInput.value = limit;
                     }
@@ -251,36 +409,34 @@ document.addEventListener("DOMContentLoaded", function () {
                     // OUT OF STOCK
                     stockDisplay.innerText = "Out of Stock";
                     stockDisplay.style.color = "#dc3545";
-                    
+
                     // Disable Buttons
-                    if(addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
-                    if(buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
-                    
-                    if(qtyInput) qtyInput.value = 0;
+                    if (addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
+                    if (buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
+
+                    if (qtyInput) qtyInput.value = 0;
                 }
             }
         } else {
-            if(stockDisplay) stockDisplay.innerText = "";
+            if (stockDisplay) stockDisplay.innerText = "";
         }
     }
 
-    // Attach Listeners
     if (colorInputs.length > 0) colorInputs.forEach(input => input.addEventListener('change', checkStock));
     if (sizeInputs.length > 0) sizeInputs.forEach(input => input.addEventListener('change', checkStock));
 
-    // OVERRIDE: Update Qty Logic to Check Limit
-    window.updateDetailQty = function(change) {
+    // Update Qty Logic to Check Limit
+    window.updateDetailQty = function (change) {
         const input = document.getElementById('qtyInput');
         if (input) {
             let val = parseInt(input.value) || 1;
             const max = parseInt(input.getAttribute('data-max')) || 999;
-            
-            // Allow going to 0 only if max is 0 (OOS)
+
             if (max === 0) return;
 
             val += change;
             if (val < 1) val = 1;
-            
+
             if (val > max) {
                 val = max;
                 alert("Sorry, only " + max + " units available.");
@@ -290,46 +446,31 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // Voucher Button
-    const applyBtn = document.getElementById('apply-btn');
-    if (applyBtn) {
-        applyBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            const codeInput = document.getElementById('voucher-code');
-            const code = codeInput.value.trim().toUpperCase();
+    const vModal = document.getElementById('voucher-modal');
+    const vOpenBtn = document.getElementById('open-voucher-modal');
+    const vCloseBtn = document.querySelector('.close-modal');
 
-            if (code === "") {
-                localStorage.removeItem('activeVoucherCode');
-                document.getElementById('input-discount').value = 0;
-                alert("Voucher removed.");
-                applyBtn.innerText = "Apply";
-                updateTotal();
-                return;
-            }
-
-            let isValid = false;
-            let message = "";
-
-            if (code === 'SAVE10') {
-                isValid = true;
-                message = "Voucher SAVE10 Applied!";
-            } else if (code === 'WELCOME5') {
-                isValid = true;
-                message = "Voucher WELCOME5 Applied!";
-            } else {
-                alert("Invalid voucher code.");
-                return;
-            }
-
-            if (isValid) {
-                alert(message);
-                localStorage.setItem('activeVoucherCode', code);
-                updateTotal();
-                applyBtn.innerText = "Update";
-            }
+    if (vOpenBtn) {
+        vOpenBtn.addEventListener('click', () => {
+            renderVouchers();
+            if (vModal) vModal.style.display = "block";
         });
     }
 
-    // GALLERY SWAP
+    if (vCloseBtn) {
+        vCloseBtn.addEventListener('click', () => {
+            if (vModal) vModal.style.display = "none";
+        });
+    }
+
+    // Close modal if clicked outside
+    window.addEventListener('click', (e) => {
+        if (e.target == vModal) {
+            vModal.style.display = "none";
+        }
+    });
+
+    // Gallery Swap
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
     if (mainImg && thumbnails.length > 0) {
@@ -376,7 +517,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 actionInput.value = 'buy_now';
             }
 
-            // 3. Submit Form
             addToCartForm.submit();
         });
     }
@@ -385,7 +525,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('status') === 'success') {
         alert("Added to cart successfully!");
-        // Optional: Clean URL
         const newUrl = window.location.pathname + "?id=" + urlParams.get('id');
         window.history.replaceState({}, document.title, newUrl);
     }
@@ -416,37 +555,37 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ============================================
-    // H. PDF RECEIPT GENERATION
+    //  PDF RECEIPT GENERATION
     // ============================================
-    // const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
-    // if (downloadPdfBtn) {
-    //     downloadPdfBtn.addEventListener('click', function () {
-    //         const element = document.getElementById('receipt-content');
+    if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', function () {
+            const element = document.getElementById('receipt-content');
 
-    //         const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
+            const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-    //         // Set PDF options
-    //         const opt = {
-    //             margin: 0.5,
-    //             filename: filename,
-    //             image: { type: 'jpeg', quality: 0.98 },
-    //             html2canvas: { scale: 2 },
-    //             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-    //         };
+            // Set PDF options
+            const opt = {
+                margin: 0.5,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
 
-    //         // Generate
-    //         if (typeof html2pdf !== 'undefined') {
-    //             html2pdf().set(opt).from(element).save();
-    //         } else {
-    //             alert("Error: PDF Library not loaded.");
-    //         }
-    //     });
-    // }
+            // Generate
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(element).save();
+            } else {
+                alert("Error: PDF Library not loaded.");
+            }
+        });
+    }
 
-   
+
     // ============================================
-    // J. CHECKOUT ADDRESS & INFO SELECTION
+    //  CHECKOUT ADDRESS & INFO SELECTION
     // ============================================
 
     function updateAddressField() {
@@ -493,7 +632,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Attach Listeners
     const addrRadios = document.querySelectorAll('.addr-radio');
     if (addrRadios.length > 0) {
         addrRadios.forEach(radio => {
@@ -505,7 +643,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ============================================
-// 3. PROFILE PAGE LOGIC
+//  PROFILE PAGE LOGIC
 // ============================================
 function scrollToSection(id) {
     const element = document.getElementById(id);
@@ -520,7 +658,7 @@ function scrollToSection(id) {
 window.scrollToSection = scrollToSection;
 
 // ============================================
-// 4. VISUAL SEARCH LOGIC (NEW)
+//  VISUAL SEARCH LOGIC (NEW)
 // ============================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -561,8 +699,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const fileInput = document.getElementById("vsFileInput");
 
         // Reset to original state
-        if (scanAnim) scanAnim.style.display = 'none';      
-        if (initialContent) initialContent.style.display = 'block'; 
+        if (scanAnim) scanAnim.style.display = 'none';
+        if (initialContent) initialContent.style.display = 'block';
         if (fileInput) fileInput.value = '';
     }
 
@@ -597,43 +735,66 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 4. Handle Upload & "Scan"
     function handleImageUpload(file) {
+        showScanningState();
 
+        const formData = new FormData();
+        formData.append('visual_file', file);
+
+        fetch('../../page/cart/search-image-handler.php', { // Make sure this path is correct relative to your JS file!
+            method: 'POST',
+            body: formData
+        })
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error(`Server Error: ${response.status}`);
+                }
+
+                const text = await response.text();
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error("Server returned non-JSON:", text);
+                    throw new Error("Invalid server response");
+                }
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    if (!data.ids || data.ids.trim() === "") {
+                        alert("No similar products found. Try a different image!");
+                        resetModal();
+                    } else {
+                        setTimeout(() => {
+                            window.location.href = '/Apparel4U/page/cart/dashboard.php?img_search=' + encodeURIComponent(data.ids);
+                        }, 800);
+                    }
+
+                } else {
+                    alert("Search failed: " + (data.message || "Unknown error"));
+                    resetModal();
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                alert("An error occurred. Check console for details.");
+                resetModal();
+            });
+    }
+
+    // --- NEW HELPER FUNCTION ---
+    function showScanningState() {
         const initialContent = document.getElementById("vsInitialContent");
         const scanAnim = document.getElementById("vsScanning");
 
         if (initialContent) initialContent.style.display = 'none';
+
         if (scanAnim) scanAnim.style.display = 'block';
-
-        // Prepare AJAX
-        const formData = new FormData();
-        formData.append('image', file);
-
-        setTimeout(() => {
-            fetch('../../page/member/search_image_handler.php', {
-                method: 'POST',
-                body: formData
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        window.location.href = 'dashboard.php?q=' + encodeURIComponent(data.keyword);
-                    } else {
-                        resetModal();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert("An error occurred during scanning.");
-                    resetModal();
-                });
-        }, 1500);
     }
 });
 
 // ============================================
 // 5. WISHLIST LOGIC
 // ============================================
-window.toggleWishlistVisibility = function(btn) {
+window.toggleWishlistVisibility = function (btn) {
     const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
     const isExpanded = btn.getAttribute('data-expanded') === 'true';
 
@@ -652,8 +813,9 @@ window.toggleWishlistVisibility = function(btn) {
         btn.setAttribute('data-expanded', 'true');
     }
 };
-window.toggleWishlist = function(e, productId, btnElement) {
-    if(e) {
+
+window.toggleWishlist = function (e, productId, btnElement, handlerPath) {
+    if (e) {
         e.preventDefault();
         e.stopPropagation();
     }
@@ -678,29 +840,35 @@ window.toggleWishlist = function(e, productId, btnElement) {
     const formData = new FormData();
     formData.append('product_id', productId);
 
-    // Adjust path if needed, but relative path should work from page/member/
-    fetch('wishlist_handler.php', {
+    const finalPath = handlerPath || '../cart/wishlist-handler.php';
+
+    fetch(finalPath, {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
-    .catch(error => console.error('Wishlist Error:', error));
-    
-    return false; // Extra safety
+        .then(response => response.json())
+        .catch(error => console.error('Wishlist Error:', error));
+
+    return false;
 };
 
-window.showAllWishlist = function() {
+window.showAllWishlist = function () {
     // 1. Find all hidden items
     const hiddenItems = document.querySelectorAll('.extra-wishlist-item');
-    
+
     // 2. Reveal them
     hiddenItems.forEach(item => {
-        item.style.display = ''; 
-        item.style.opacity = '0'; 
-        setTimeout(() => item.style.opacity = '1', 50); 
+        item.style.display = '';
+        item.style.opacity = '0';
+        setTimeout(() => item.style.opacity = '1', 50);
     });
 
     // 3. Hide the "See All" button
     const btn = document.getElementById('seeAllWishlistBtn');
-    if(btn) btn.style.display = 'none';
+    if (btn) btn.style.display = 'none';
 };
+
+function submitBuyNow() {
+    document.getElementById('is_buy_now').value = "1";
+    document.getElementById('addToCartForm').submit();
+}
