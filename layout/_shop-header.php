@@ -2,9 +2,9 @@
 $profile_pic = '/Apparel4U/image/user/nouser.png';
 
 if (!empty($_user['id']) && !empty($_user['role'])) {
-    if ($_user['role'] === 'customer') {
+    if ($_user['role'] === 'Customer') {
         $sql = "SELECT profile_pic FROM customer WHERE customer_id = ?";
-    } elseif ($_user['role'] === 'admin') {
+    } elseif ($_user['role'] === 'Admin') {
         $sql = "SELECT profile_pic FROM admin WHERE admin_id = ?";
     }
 
@@ -61,13 +61,6 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
             </div>
         </div>
 
-        <a href="<?php echo $_user['role'] === 'Admin' ? '/Apparel4U/page/admin/profile.php' : '/Apparel4U/page/member/profile.php'; ?>" class="icon-btn">
-            <img src="<?php echo $profile_pic; ?>"
-                alt="Profile Picture"
-                class="user-icon"
-                style="width:35px; height:35px; border-radius:50%; object-fit:cover;">
-        </a>
-
         <?php if ($_user['role'] === 'Customer'): ?>
             <a href="/Apparel4U/page/cart/cart.php" class="icon-btn cart-icon">
                 <i class="fa-solid fa-cart-shopping"></i>
@@ -80,6 +73,13 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                 <span class="cart-count"><?php echo $total_qty; ?></span>
             </a>
         <?php endif; ?>
+
+        <a href="<?php echo $_user['role'] === 'Admin' ? '/Apparel4U/page/admin/profile.php' : '/Apparel4U/page/member/profile.php'; ?>" class="icon-btn">
+            <img src="<?php echo $profile_pic; ?>"
+                alt="Profile Picture"
+                class="user-icon"
+                style="width:35px; height:35px; border-radius:50%; object-fit:cover;">
+        </a>
     </div>
 
     <script src="../../js/shop.js?v=<?php echo time(); ?>"></script>
