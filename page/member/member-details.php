@@ -72,7 +72,6 @@ if (!$member) {
         padding: 25px;
         border-radius: 12px;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        max-width: 720px;
         margin-top: 20px;
     }
 

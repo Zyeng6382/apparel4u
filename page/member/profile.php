@@ -283,8 +283,9 @@ $_title = 'My Profile | Apparel4U';
                 <a href="../delivery/customer-delivery.php">
                     <i class="fa-solid fa-box-open"></i> View All Orders
                 </a>
-
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
+                <!-- update password -->
+                <a href="#password" onclick="scrollToSection('password')"><i class="fa-solid fa-key"></i> Update Password</a>
                 <a href="#" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </a>
@@ -348,7 +349,6 @@ $_title = 'My Profile | Apparel4U';
                                         value="<?php echo htmlspecialchars($user->email); ?>"
                                         data-original="<?php echo htmlspecialchars($user->email); ?>"
                                         required>
-                                    <button type="button" id="sendOtpBtn" class="btn-verify" style="display: none;">Verify</button>
                                 </div>
 
                                 <div id="otpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
@@ -371,15 +371,10 @@ $_title = 'My Profile | Apparel4U';
                                 </div>
 
                                 <div id="phoneEditMode" class="input-wrapper" style="display: none; gap: 10px; align-items: center;">
-
                                     <input type="text" id="phoneInput" name="contact_no" class="form-input"
                                         value="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         data-original="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         required>
-
-                                    <button type="button" id="sendPhoneOtpBtn" class="btn-verify" style="display: none;">
-                                        Verify
-                                    </button>
                                 </div>
 
                                 <div id="phoneOtpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
@@ -606,7 +601,6 @@ $_title = 'My Profile | Apparel4U';
                 <h2 class="section-title">Membership</h2>
 
                 <div class="profile-card">
-
                     <div style="margin-bottom: 20px;">
                         <strong>Current Level:</strong>
                         <span class="status-badge status-<?php echo strtolower($currentLevel); ?>">
@@ -652,6 +646,41 @@ $_title = 'My Profile | Apparel4U';
                         • Each voucher can be used once only.<br>
                         • Membership downgrade is not allowed.<br>
                         • Once upgraded, Forever member.
+                    </p>
+                </div>
+            </section>
+
+            <section id="password" class="content-section">
+                <h2 class="section-title">Update Password</h2>
+
+                <div class="profile-card">
+                    <div class="profile-grid">
+
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" class="form-input" placeholder="Enter current password">
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" class="form-input" placeholder="Enter new password">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" class="form-input" placeholder="Confirm new password">
+                        </div>
+
+                    </div>
+
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-primary" disabled>
+                            Update Password
+                        </button>
+                    </div>
+
+                    <p style="font-size:13px; color:#777; margin-top:10px;">
+                        * Password update functionality will be enabled soon.
                     </p>
                 </div>
             </section>
