@@ -1,11 +1,10 @@
 <?php
 require '../../_base.php';
 
-auth('Customer');
+include '../../_base.php';
 
 // 1. LOAD STRIPE LIBRARY
 // require_once '../../vendor/autoload.php';  
-require_once '../../library/stripe-php/init.php';
 require_once '../../library/stripe-php/init.php';
 
 // 2. SET API KEY
@@ -26,10 +25,7 @@ foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
         $item = $_SESSION['cart'][$key];
 
-
         // Convert to Cents
-        $unit_amount = (int)($item['price'] * 100);
-
         $unit_amount = (int)($item['price'] * 100);
 
         $line_items[] = [
@@ -57,7 +53,7 @@ $line_items[] = [
 ];
 
 // 6. CREATE CHECKOUT SESSION
-$domain = "http://localhost/Apparel4U/page/cart";
+$domain = "http://localhost/Apparel4U/page/payment";
 
 try {
     $checkout_session = \Stripe\Checkout\Session::create([
@@ -75,4 +71,3 @@ try {
 } catch (Error $e) {
     echo "Error: " . $e->getMessage();
 }
-

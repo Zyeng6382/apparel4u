@@ -151,6 +151,7 @@ include '../../layout/_shop-header.php';
             <?php echo $product->audience_type; ?>
         </a>
 
+
         <span style="margin: 0 5px;">&gt;</span>
         <span style="color: #333; font-weight: bold;"><?php echo $product->name; ?></span>
     </div>

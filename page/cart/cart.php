@@ -45,10 +45,12 @@ try {
         $available_vouchers[] = [
             'id'        => $v['voucher_id'],
             'id'        => $v['voucher_id'],
+            'id'        => $v['voucher_id'],
             'code'      => 'VOUCHER-' . $v['voucher_id'],
             'type'      => $jsType,
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
+            'label'     => $displayLabel
             'label'     => $displayLabel
         ];
     }
