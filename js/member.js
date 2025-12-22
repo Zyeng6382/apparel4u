@@ -25,16 +25,6 @@ function isValidMYPhone(phone) {
   return /^01\d-?\d{7,8}$/.test(phone);
 }
 
-function formatMYPhone(phone) {
-  phone = phone.replace(/\s|-/g, "");
-
-  if (phone.startsWith("01")) return "+6" + phone;
-  if (phone.startsWith("601")) return "+" + phone;
-  if (phone.startsWith("+601")) return phone;
-
-  return phone;
-}
-
 function toggleEdit(enable) {
   const form = document.getElementById("profileForm");
   const editBtn = document.getElementById("editBtn");
