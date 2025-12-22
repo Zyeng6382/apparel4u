@@ -134,7 +134,7 @@ include '../../layout/_shop-header.php';
             <i class="fa-solid fa-arrow-left"></i> Back to Previous
         </a>
 
-        <form action="../payment/payment_gateway.php" method="POST" id="checkoutForm">
+        <form action="../payment/payment-gateway.php" method="POST" id="checkoutForm">
 
             <input type="hidden" name="final_total" value="<?php echo $grand_total; ?>">
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">

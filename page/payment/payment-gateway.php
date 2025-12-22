@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $post_data = $_POST;
 $method = $_POST['payment_method'] ?? 'COD';
-$form_action = ($method === 'STRIPE') ? 'stripe_init.php' : 'place_order.php';
+$form_action = ($method === 'STRIPE') ? 'stripe-init.php' : 'place-order.php';
 
 $_title = 'Payment Gateway | Apparel4U';
 include '../../layout/_shop-header.php';

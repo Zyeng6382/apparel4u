@@ -60,7 +60,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <?php
         exit(); 
     }
-    header("Location: " . $_SERVER['HTTP_REFERER']);
+    $referer = $_SERVER['HTTP_REFERER'];
+    
+    // 检查原链接是否已经有 ? (例如 product_detail.php?id=P001)
+    $connector = (strpos($referer, '?') !== false) ? '&' : '?';
+    
+    header("Location: " . $referer . $connector . "success=1");
     exit();
 }
 ?>

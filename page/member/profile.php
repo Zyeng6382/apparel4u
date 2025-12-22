@@ -819,7 +819,7 @@ $_title = 'My Profile | Apparel4U';
                                     <div class="upgrade-action">
                                         <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo number_format($price, 2); ?></strong></p>
 
-                                        <a href="../../page/payment/process_upgrade.php?level=<?php echo urlencode($level); ?>&price=<?php echo $price; ?>"
+                                        <a href="../../page/payment/process-upgrade.php?level=<?php echo urlencode($level); ?>&price=<?php echo $price; ?>"
                                             class="btn btn-primary"
                                             style="display:inline-block; text-align:center; text-decoration:none; line-height:20px;"
                                             onclick="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">

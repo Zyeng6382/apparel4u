@@ -78,7 +78,7 @@ $display_products = $stmt->fetchAll();
                     $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                     ?>
 
-                    <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                    <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
 
                         <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                             <?php if ($current_user_id): ?>

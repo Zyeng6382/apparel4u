@@ -222,7 +222,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
@@ -266,11 +266,11 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="../products/product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <?php if ($current_user_id): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
-                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this, 'wishlist_handler.php')">
+                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this, 'wishlist-handler.php')">
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                     </button>
                                 <?php endif; ?>

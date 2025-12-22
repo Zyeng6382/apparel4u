@@ -140,7 +140,12 @@ include '../../layout/_shop-header.php';
     console.log("Loaded Stock Data:", stockData);
 </script>
 
+
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
+    <div id="cart-toast" class="cart-toast" style="display: none;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Item successfully added to cart!</span>
+    </div>
 
     <div class="shop-container" style="padding: 20px 0; font-size: 14px; color: #666;">
         <a href="dashboard.php" style="color: #666; text-decoration:none;">Home</a>
@@ -184,7 +189,7 @@ include '../../layout/_shop-header.php';
 
                     <button class="wishlist-btn <?php echo $active_class; ?>"
                         style="position:relative; top:0; right:0; background:#f9f9f9;"
-                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../member/wishlist_handler.php')">
+                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../member/wishlist-handler.php')">
                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                     </button>
                 </div>
@@ -203,7 +208,7 @@ include '../../layout/_shop-header.php';
                     <?php echo nl2br($product->description); ?>
                 </div>
 
-                <form action="../cart/cart_action.php" method="POST" id="addToCartForm">
+                <form action="../cart/cart-action.php" method="POST" id="addToCartForm">
                     <input type="hidden" name="is_buy_now" id="is_buy_now" value="0">
                     <input type="hidden" name="product_id" value="<?php echo $product->product_id; ?>">
                     <input type="hidden" name="action" value="add">
@@ -297,6 +302,20 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
+    window.onload = function() {
+        // 1. 检查 URL 中是否有 success=1
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === '1') {
+            // 2. 弹出你之前的提示信息
+            alert("Item successfully added to cart!");
+
+            // 3. 清理 URL（可选，防止刷新页面重复弹出）
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    };
+
     // 1. Pass PHP Data to JS
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
@@ -389,7 +408,7 @@ include '../../layout/_shop-header.php';
     function submitBuyNow() {
         // 1. Set the hidden input to 1
         document.getElementById('is_buy_now').value = "1";
-        
+
         // 2. Submit the form (This sends Product + Qty + Voucher ID)
         document.getElementById('addToCartForm').submit();
     }
