@@ -123,44 +123,87 @@ if (isset($_GET['mode'])) {
 }
 
 // FETCH CART & CHECK REAL-TIME STOCK
+// $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
+// $available_list = [];
+// $oos_list = [];
+
+// foreach ($cart_items as $key => $item) {
+//     $pid = $item['product_id'];
+//     $color = $item['color'];
+//     $size = $item['size'];
+
+//     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
+//     $stmt->execute([$color]);
+//     $c_row = $stmt->fetch();
+
+//     $current_stock = 0;
+//     if ($c_row) {
+//         $cid = $c_row->color_id;
+//         $stmt = $_db->prepare("SELECT product_qty FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ?");
+//         $stmt->execute([$pid, $cid, $size]);
+//         $v_row = $stmt->fetch();
+//         if ($v_row) $current_stock = $v_row->product_qty;
+//     }
+
+//     $item['real_stock'] = $current_stock;
+
+//     // Separate into lists
+//     if ($current_stock > 0) {
+//         if ($item['qty'] > $current_stock) {
+//             $item['qty'] = $current_stock;
+//             $_SESSION['cart'][$key]['qty'] = $current_stock;
+//         }
+//         $available_list[$key] = $item;
+//     } else {
+//         $oos_list[$key] = $item;
+//     }
+// }
+
+// --- 1. 获取 Session 购物车数据 ---
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
 $oos_list = [];
 
 foreach ($cart_items as $key => $item) {
-    $pid = $item['product_id'];
+    $pid   = $item['product_id'];
     $color = $item['color'];
-    $size = $item['size'];
+    $size  = $item['size'];
 
-    $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
-    $stmt->execute([$color]);
-    $c_row = $stmt->fetch();
+    $stmt = $_db->prepare("
+        SELECT 
+            p.product_status,
+            pv.product_qty
+        FROM product p
+        LEFT JOIN product_color pc ON pc.color_name = ?
+        LEFT JOIN product_variant pv ON p.product_id = pv.product_id 
+            AND pv.color_id = pc.color_id 
+            AND pv.size = ?
+        WHERE p.product_id = ?
+    ");
+    $stmt->execute([$color, $size, $pid]);
+    $db_info = $stmt->fetch();
 
-    $current_stock = 0;
-    if ($c_row) {
-        $cid = $c_row->color_id;
-        $stmt = $_db->prepare("SELECT product_qty FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ?");
-        $stmt->execute([$pid, $cid, $size]);
-        $v_row = $stmt->fetch();
-        if ($v_row) $current_stock = $v_row->product_qty;
-    }
+    $item['product_status'] = $db_info->product_status ?? 'Inactive';
+    $item['real_stock']     = (int)($db_info->product_qty ?? 0);
 
-    $item['real_stock'] = $current_stock;
-
-    // Separate into lists
-    if ($current_stock > 0) {
-        if ($item['qty'] > $current_stock) {
-            $item['qty'] = $current_stock;
-            $_SESSION['cart'][$key]['qty'] = $current_stock;
+    if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
+        if ($item['qty'] > $item['real_stock']) {
+            $item['qty'] = $item['real_stock'];
+            $_SESSION['cart'][$key]['qty'] = $item['real_stock'];
         }
         $available_list[$key] = $item;
     } else {
+        if ($item['product_status'] !== 'Active') {
+            $item['real_stock'] = 0;
+        }
         $oos_list[$key] = $item;
     }
 }
 
-// Merge: Available first, then OOS at bottom
 $final_cart_display = $available_list + $oos_list;
+
+// // Merge: Available first, then OOS at bottom
+// $final_cart_display = $available_list + $oos_list;
 
 // Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';

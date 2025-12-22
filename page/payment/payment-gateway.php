@@ -4,7 +4,7 @@ include '../../_base.php';
 
 // 1. RECEIVE DATA
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: cart.php");
+    header("Location: /Apparel4U/page/cart/cart.php");
     exit();
 }
 
