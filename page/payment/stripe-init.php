@@ -6,6 +6,7 @@ auth('Customer');
 // 1. LOAD STRIPE LIBRARY
 // require_once '../../vendor/autoload.php';  
 require_once '../../library/stripe-php/init.php';
+require_once '../../library/stripe-php/init.php';
 
 // 2. SET API KEY
 \Stripe\Stripe::setApiKey('STRIPE_SECRET_REMOVED');
@@ -25,7 +26,10 @@ foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
         $item = $_SESSION['cart'][$key];
 
+
         // Convert to Cents
+        $unit_amount = (int)($item['price'] * 100);
+
         $unit_amount = (int)($item['price'] * 100);
 
         $line_items[] = [
@@ -63,7 +67,7 @@ try {
         // Success: Send data via GET (Not secure for real production, but okay for assignment)
         // Ideally, store data in temp DB and pass ID. Here we pass basic info encoded.
         'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount,
-        'cancel_url' => $domain . '/checkout.php',
+        'cancel_url'  => "http://localhost/Apparel4U/page/cart/checkout.php",  
     ]);
 
     header("HTTP/1.1 303 See Other");
@@ -71,3 +75,4 @@ try {
 } catch (Error $e) {
     echo "Error: " . $e->getMessage();
 }
+

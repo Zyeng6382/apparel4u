@@ -15,18 +15,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
 
     function generate_next_id($pdo, $prefix, $table, $column)
     {
-        // Get the latest / larger ID
-        $stmt = $pdo->prepare("SELECT $column FROM `$table` WHERE $column LIKE ? ORDER BY LENGTH($column) DESC, $column DESC LIMIT 1");
-        $stmt->execute(["$prefix-%"]);
+        $stmt = $pdo->prepare("SELECT $column FROM `$table` 
+                               WHERE $column REGEXP ? 
+                               ORDER BY LENGTH($column) DESC, $column DESC 
+                               LIMIT 1");
+
+        $pattern = "^" . $prefix . "-[0-9]+$";
+        $stmt->execute([$pattern]);
+
         $last_id = $stmt->fetchColumn();
 
         if ($last_id) {
-            $num = intval(substr($last_id, 4));
+            $num = intval(substr($last_id, strlen($prefix) + 1));
             $new_num = $num + 1;
         } else {
             $new_num = 1;
         }
-
         return sprintf("%s-%03d", $prefix, $new_num);
     }
 
@@ -100,6 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
 
                     $pid   = $item['product_id'];
                     $qty   = $item['qty'];
+                    $color = $item['color'];
+                    $size  = $item['size'];
                     $color = $item['color'];
                     $size  = $item['size'];
 
@@ -179,6 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
 $_title = 'Order Confirmed';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
+include '../../page/e-invoice/invoice.php';
 ?>
 
 <div class="receipt-wrapper">

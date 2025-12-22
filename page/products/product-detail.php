@@ -150,6 +150,7 @@ include '../../layout/_shop-header.php';
         <a href="category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
             <?php echo $product->audience_type; ?>
         </a>
+
         <span style="margin: 0 5px;">&gt;</span>
         <span style="color: #333; font-weight: bold;"><?php echo $product->name; ?></span>
     </div>
@@ -401,12 +402,9 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    // --- ★ NEW: Submit Buy Now Function ---
     function submitBuyNow() {
-        // 1. Set the hidden input to 1
         document.getElementById('is_buy_now').value = "1";
 
-        // 2. Submit the form (This sends Product + Qty + Voucher ID)
         document.getElementById('addToCartForm').submit();
     }
 </script>

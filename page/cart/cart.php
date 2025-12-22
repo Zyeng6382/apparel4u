@@ -44,10 +44,12 @@ try {
         // Structure for JavaScript
         $available_vouchers[] = [
             'id'        => $v['voucher_id'],
+            'id'        => $v['voucher_id'],
             'code'      => 'VOUCHER-' . $v['voucher_id'],
             'type'      => $jsType,
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
+            'label'     => $displayLabel
             'label'     => $displayLabel
         ];
     }
@@ -117,43 +119,6 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// FETCH CART & CHECK REAL-TIME STOCK
-// $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
-// $available_list = [];
-// $oos_list = [];
-
-// foreach ($cart_items as $key => $item) {
-//     $pid = $item['product_id'];
-//     $color = $item['color'];
-//     $size = $item['size'];
-
-//     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
-//     $stmt->execute([$color]);
-//     $c_row = $stmt->fetch();
-
-//     $current_stock = 0;
-//     if ($c_row) {
-//         $cid = $c_row->color_id;
-//         $stmt = $_db->prepare("SELECT product_qty FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ?");
-//         $stmt->execute([$pid, $cid, $size]);
-//         $v_row = $stmt->fetch();
-//         if ($v_row) $current_stock = $v_row->product_qty;
-//     }
-
-//     $item['real_stock'] = $current_stock;
-
-//     // Separate into lists
-//     if ($current_stock > 0) {
-//         if ($item['qty'] > $current_stock) {
-//             $item['qty'] = $current_stock;
-//             $_SESSION['cart'][$key]['qty'] = $current_stock;
-//         }
-//         $available_list[$key] = $item;
-//     } else {
-//         $oos_list[$key] = $item;
-//     }
-// }
-
 // --- 1. 获取 Session 购物车数据 ---
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
@@ -174,9 +139,11 @@ foreach ($cart_items as $key => $item) {
     $stmt->execute([$pid, $color, $size]);
     $db_info = $stmt->fetch();
 
+    // Assign status and stock from the variant table
     $item['product_status'] = $db_info->product_status ?? 'Inactive';
     $item['real_stock']     = (int)($db_info->product_qty ?? 0);
 
+    // Decision Logic: Must be 'Active' AND have stock > 0
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
         if ($item['qty'] > $item['real_stock']) {
             $item['qty'] = $item['real_stock'];
@@ -184,6 +151,7 @@ foreach ($cart_items as $key => $item) {
         }
         $available_list[$key] = $item;
     } else {
+        // Force real_stock to 0 if variant is Inactive for UI display
         if ($item['product_status'] !== 'Active') {
             $item['real_stock'] = 0;
         }
@@ -192,9 +160,6 @@ foreach ($cart_items as $key => $item) {
 }
 
 $final_cart_display = $available_list + $oos_list;
-
-// // Merge: Available first, then OOS at bottom
-// $final_cart_display = $available_list + $oos_list;
 
 // Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
@@ -358,8 +323,14 @@ include '../../layout/_shop-header.php';
                                             </select>
                                         </div>
 
-                                        <?php if ($is_oos): ?>
-                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">OUT OF STOCK</div>
+                                        <?php if ($row['product_status'] !== 'Active'): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                VARIANT UNAVAILABLE (INACTIVE)
+                                            </div>
+                                        <?php elseif ($is_oos): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                OUT OF STOCK
+                                            </div>
                                         <?php endif; ?>
                                     </div>
                                 </div>

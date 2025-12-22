@@ -10,25 +10,51 @@ if (!isset($_GET['session_id'])) {
     exit();
 }
 
-// 2. GET DATA FROM URL
-$fullname       = $_GET['fullname'] ?? 'Customer';
-$address        = $_GET['address'] ?? '';
-$purchased_keys_str = $_GET['keys'] ?? '';
-$discount       = $_GET['discount'] ?? 0;
-$payment_method = "Credit Card (Stripe)";
+// 1. Generate New ID
+function generate_next_id($pdo, $prefix, $table, $column)
+{
+    $stmt = $pdo->prepare("SELECT $column FROM `$table` 
+                           WHERE $column REGEXP ? 
+                           ORDER BY LENGTH($column) DESC, $column DESC 
+                           LIMIT 1");
 
-$purchased_keys_arr = explode(',', $purchased_keys_str);
+    $pattern = "^" . $prefix . "-[0-9]+$";
+    $stmt->execute([$pattern]);
 
-// 3. CALCULATE FINAL TOTAL AGAIN (For DB Security)
+    $last_id = $stmt->fetchColumn();
+
+    if ($last_id) {
+        $num = intval(substr($last_id, strlen($prefix) + 1));
+        $new_num = $num + 1;
+    } else {
+        $new_num = 1;
+    }
+    return sprintf("%s-%03d", $prefix, $new_num);
+}
+
+// 2. Variable
+$purchased_keys_arr = explode(',', $keys_str);
+$current_user_id    = $_SESSION['customer_id'] ?? 'CUS-022';
+$payment_method     = "Credit Card (Stripe)";
+$current_date       = date("d M Y, h:i A");
+
+$order_id   = generate_next_id($_db, 'ORD', 'order', 'order_id');
+$pay_id     = generate_next_id($_db, 'PAY', 'payment', 'payment_id');
+$del_id     = generate_next_id($_db, 'DEL', 'delivery', 'delivery_id');
+$inv_id     = generate_next_id($_db, 'INV', 'e_invoice', 'invoice_id');
+
+// 3. Calculate Amount
 $total_amount = 0;
-if (isset($_SESSION['cart'])) {
-    foreach ($purchased_keys_arr as $key) {
-        if (isset($_SESSION['cart'][$key])) {
-            $item = $_SESSION['cart'][$key];
-            $total_amount += ($item['price'] * $item['qty']);
-        }
+$total_qty = 0;
+
+foreach ($purchased_keys_arr as $key) {
+    if (isset($_SESSION['cart'][$key])) {
+        $item = $_SESSION['cart'][$key];
+        $total_amount += ($item['price'] * $item['qty']);
+        $total_qty += $item['qty'];
     }
 }
+$final_total = ($total_amount + 10) - $discount;
 $final_total = ($total_amount + 10) - $discount;
 
 $order_id = 'ORD-' . strtoupper(uniqid());
