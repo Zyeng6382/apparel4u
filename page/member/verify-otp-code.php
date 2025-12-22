@@ -1,5 +1,8 @@
 <?php
-session_start();
+require '../../_base.php';
+
+auth('Customer');
+
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['otp']) && isset($_POST['type'])) {
@@ -15,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['otp']) && isset($_POS
     }
 
     if ($session_otp && $user_otp == $session_otp) {
-        
+
         if ($type === 'email') {
             $_SESSION['email_verified_status'] = true;
         } elseif ($type === 'phone') {
@@ -27,4 +30,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['otp']) && isset($_POS
         echo json_encode(['status' => 'error']);
     }
 }
-?>

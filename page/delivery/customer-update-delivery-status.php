@@ -1,5 +1,8 @@
 <?php
 require '../../_base.php';
+
+auth('Customer');
+
 header('Content-Type: application/json');
 
 $deliveryId = $_POST['delivery_id'] ?? null;

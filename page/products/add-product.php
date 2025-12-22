@@ -1,5 +1,8 @@
 <?php
 require '../../_base.php';
+
+auth('Admin');
+
 require 'functions.php';
 $_title = 'Add New Product';
 
@@ -37,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 $colors = get_all_colors();
 ?>
 
@@ -46,8 +50,6 @@ $colors = get_all_colors();
 </script>
 
 <div class="main">
-    <?php include '../../layout/_admin-header.php'; ?>
-
     <div id="contentArea">
         <h2 style="margin-bottom: 20px;">Add New Product</h2>
         <form method="POST" enctype="multipart/form-data" id="productForm">
@@ -220,4 +222,5 @@ $colors = get_all_colors();
 </template>
 
 <script src="/Apparel4U/js/product.js"></script>
+
 <?php include '../../layout/_foot.php'; ?>

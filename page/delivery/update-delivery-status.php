@@ -1,6 +1,7 @@
 <?php
-session_start();
 require '../../_base.php'; // your PDO connection
+
+auth('Admin', 'Customer');
 
 header('Content-Type: application/json');
 

@@ -1,10 +1,12 @@
 <?php
 // page/member/payment_gateway.php
-include '../../_base.php';
+require '../../_base.php';
+
+auth('Customer');
 
 // 1. RECEIVE DATA
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: /Apparel4U/page/cart/cart.php");
+    redirect('../cart/cart.php');
     exit();
 }
 
@@ -12,11 +14,10 @@ $post_data = $_POST;
 $method = $_POST['payment_method'] ?? 'COD';
 $form_action = ($method === 'STRIPE') ? 'stripe-init.php' : 'place-order.php';
 
-$_title = 'Payment Gateway | Apparel4U';
+$_title = 'Payment Gateway';
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-
-<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #fafafa; min-height: 80vh; padding-bottom: 50px;">
     <div class="shop-container" style="padding-top: 60px; max-width: 550px; margin: 0 auto;">
@@ -136,9 +137,9 @@ include '../../layout/_shop-header.php';
 
                 const btn = document.getElementById('payBtn');
                 if (btn) {
-                    btn.disabled = false; 
+                    btn.disabled = false;
                     btn.innerText = btn.getAttribute('data-original-text');
-                    btn.style.opacity = '1'; 
+                    btn.style.opacity = '1';
                     btn.style.cursor = 'pointer';
                 }
             }

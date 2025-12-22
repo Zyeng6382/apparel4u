@@ -3,8 +3,8 @@
 
         <div class="footer-col footer-left">
             <h4>Contact Us</h4>
-            <p>Tel: 123-456-7890</p>
-            <p>Email: info@apparelstore.com</p>
+            <a href="tel:1234567890">123-456-7890</a>
+            <a href="mailto:apparel4u.onlineshopping@gmail.com">apparel4u.onlineshopping@gmail.com</a>
             <p>Location: Kuala Lumpur, Malaysia</p>
         </div>
 
@@ -30,11 +30,11 @@
         <div id="vsInitialContent">
             <h3 style="font-family: 'Playfair Display', serif; color: #5e3f44; margin-top:0;">Visual Search</h3>
             <p style="color:#777; font-size:14px; margin-bottom:20px;">Find similar products by uploading a photo</p>
-            
+
             <div class="vs-drop-zone" id="vsDropZone" style="display: flex; align-items: center; justify-content: center; gap: 20px; text-align: left;">
-                
+
                 <i class="fa-solid fa-cloud-arrow-up" style="font-size: 40px; color: #5e3f44;"></i>
-                
+
                 <div class="vs-text-group">
                     <div style="font-size: 16px; font-weight: bold; color: #333;">Drop Image Here</div>
                     <div style="font-size: 13px; color: #888;">Supports JPG, PNG</div>
@@ -57,4 +57,5 @@
 </div>
 
 </body>
+
 </html>

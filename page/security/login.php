@@ -5,8 +5,6 @@ $error = '';
 $max_attempts = 3;
 $lockout_time = 15 * 60; // 15 minutes
 
-session_start();
-
 // Initialize login attempts
 if (!isset($_SESSION['login_attempts'])) {
     $_SESSION['login_attempts'] = 0;
@@ -44,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($admin && password_verify($password, $admin->password)) {
                 $user = $admin;
                 $role = 'Admin';
-                $redirect_url = '/Apparel4U/page/products/dashboard.php';
+                $redirect_url = '/Apparel4U/page/admin/dashboard.php';
             }
 
             // 2️⃣ Check CUSTOMER only if admin login failed
@@ -98,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $_title = 'Login';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
 <div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
@@ -141,4 +140,6 @@ include '../../layout/_head.php';
 
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
-<?php include '../../layout/_foot.php'; ?>
+</body>
+
+</html>

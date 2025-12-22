@@ -14,7 +14,7 @@ if (!file_exists($target_dir)) {
 }
 
 if (isset($_FILES['pdf_file'])) {
-    $filename = $_POST['filename']; 
+    $filename = $_POST['filename'];
     $target_file = $target_dir . basename($filename);
 
     if (move_uploaded_file($_FILES['pdf_file']['tmp_name'], $target_file)) {
@@ -25,4 +25,3 @@ if (isset($_FILES['pdf_file'])) {
 } else {
     echo "Error: No file received.";
 }
-?>

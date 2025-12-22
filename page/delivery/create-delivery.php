@@ -8,6 +8,8 @@
 
 require '../../_base.php'; // adjust path if needed
 
+auth('Customer');
+
 try {
     // 1. Default admin (must exist in admin table)
     $defaultAdminId = 'ADMN-01'; // change if needed

@@ -1,7 +1,6 @@
 /* 1. GLOBAL & RESET */
 body {
     font-family: 'Playfair Display';
-    display: flex;
     background-color: #f4f6f9;
     color: #333;
     margin: 0;

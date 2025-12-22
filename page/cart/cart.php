@@ -1,17 +1,12 @@
 <?php
-include '../../_base.php';
+require '../../_base.php';
 
-if (isset($_SESSION['customer_id'])) {
-    $current_user_id = $_SESSION['customer_id'];
-} else {
-    $current_user_id = 'CUS-022';
-}
+auth('Customer');
 
 //Membership Level
-$currentLevel = 'Bronze';
 try {
     $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($user_data && !empty($user_data['membership_lvl'])) {
@@ -24,8 +19,8 @@ try {
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$current_user_id]);
-    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN); 
+    $stmt->execute([$_user['id']]);
+    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
 }
 
@@ -48,12 +43,12 @@ try {
 
         // Structure for JavaScript
         $available_vouchers[] = [
-            'id'        => $v['voucher_id'],    
+            'id'        => $v['voucher_id'],
             'code'      => 'VOUCHER-' . $v['voucher_id'],
             'type'      => $jsType,
             'value'     => (float)$v['discount_value'],
             'min_spend' => (float)$v['minimum_spend'],
-            'label'     => $displayLabel 
+            'label'     => $displayLabel
         ];
     }
 } catch (Exception $e) {
@@ -118,7 +113,7 @@ if (isset($_GET['mode'])) {
 
     if (!empty($params)) $redirect_url .= "?" . implode('&', $params);
 
-    header("Location: " . $redirect_url);
+    redirect($redirect_url);
     exit();
 }
 
@@ -169,18 +164,14 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size  = $item['size'];
 
-    $stmt = $_db->prepare("
-        SELECT 
-            p.product_status,
-            pv.product_qty
-        FROM product p
-        LEFT JOIN product_color pc ON pc.color_name = ?
-        LEFT JOIN product_variant pv ON p.product_id = pv.product_id 
-            AND pv.color_id = pc.color_id 
-            AND pv.size = ?
-        WHERE p.product_id = ?
-    ");
-    $stmt->execute([$color, $size, $pid]);
+    $stmt = $_db->prepare("SELECT product_status, product_qty
+                            FROM product_variant
+                            WHERE product_id = ?
+                            AND color_id = ?
+                            AND size = ?
+                            LIMIT 1
+                        ");
+    $stmt->execute([$pid, $color, $size]);
     $db_info = $stmt->fetch();
 
     $item['product_status'] = $db_info->product_status ?? 'Inactive';
@@ -240,10 +231,10 @@ function is_active_sort($col, $dir)
     return ($sort_col == $col && $sort_dir == $dir) ? 'active' : '';
 }
 
-$_title = 'Shopping Cart | Apparel4U';
+$_title = 'Shopping Cart';
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; min-height: 80vh; padding-bottom: 50px;">
     <div class="shop-container" style="padding-top: 30px;">
@@ -341,7 +332,7 @@ include '../../layout/_shop-header.php';
                                     <img src="<?php echo $row['image']; ?>" alt="img" class="cart-thumb" style="<?php echo $is_oos ? 'filter:grayscale(100%);' : ''; ?>">
 
                                     <div class="cart-details">
-                                        <a href="/products/product-detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
+                                        <a href="../products/product-detail.php?id=<?php echo $row['product_id']; ?>" class="cart-name">
                                             <?php echo $row['name']; ?>
                                         </a>
 
@@ -393,7 +384,7 @@ include '../../layout/_shop-header.php';
                     <?php else: ?>
                         <div class="empty-cart-box">
                             <p>Your cart is empty</p>
-                            <a href="dashboard.php" class="btn-buy" style="display:inline-block; margin-top:10px;">Go Shopping</a>
+                            <a href="/Apparel4U/index.php" class="btn-buy" style="display:inline-block; margin-top:10px;">Go Shopping</a>
                         </div>
                     <?php endif; ?>
                 </div>

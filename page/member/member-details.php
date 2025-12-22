@@ -1,8 +1,11 @@
 <?php
-$currentPage = 'members';
-$_title = 'Member Detail';
 require '../../_base.php';
+
+auth('Admin');
+
+$_title = 'Member Detail';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
 /* =========================
    CSRF TOKEN
@@ -62,9 +65,6 @@ if (!$member) {
     die('Member not found');
 }
 ?>
-
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
     .detail-card {
@@ -157,74 +157,70 @@ if (!$member) {
     }
 </style>
 
-<div class="main">
-    <?php include '../../layout/_admin-header.php'; ?>
+<div id="contentArea">
+    <h2>Member Detail</h2>
 
-    <div id="contentArea">
-        <h2>Member Detail</h2>
+    <div class="detail-card">
 
-        <div class="detail-card">
+        <!-- Hidden values for AJAX -->
+        <input type="hidden" id="customerId" value="<?= $member->customer_id ?>">
+        <input type="hidden" id="csrfToken" value="<?= $_SESSION['csrf_token'] ?>">
 
-            <!-- Hidden values for AJAX -->
-            <input type="hidden" id="customerId" value="<?= $member->customer_id ?>">
-            <input type="hidden" id="csrfToken" value="<?= $_SESSION['csrf_token'] ?>">
+        <div class="profile-section">
+            <img src="<?= htmlspecialchars($member->profile_pic) ?>" alt="Profile Picture">
 
-            <div class="profile-section">
-                <img src="<?= htmlspecialchars($member->profile_pic) ?>" alt="Profile Picture">
+            <h3>
+                <i class="fa-solid fa-user"></i>
+                <?= htmlspecialchars($member->first_name . ' ' . $member->last_name) ?>
+            </h3>
 
-                <h3>
-                    <i class="fa-solid fa-user"></i>
-                    <?= htmlspecialchars($member->first_name . ' ' . $member->last_name) ?>
-                </h3>
-
-                <span id="statusBadge"
-                    class="badge <?= $member->status === 'Active' ? 'badge-active' : 'badge-inactive' ?>">
-                    <?= $member->status === 'Active'
-                        ? '<i class="fa-solid fa-circle-check"></i> Active'
-                        : '<i class="fa-solid fa-circle-xmark"></i> Inactive' ?>
-                </span>
-            </div>
-
-            <div class="info-grid">
-                <div class="info-item">
-                    <i class="fa-solid fa-envelope"></i>
-                    <strong>Email:</strong> <?= htmlspecialchars($member->email) ?>
-                </div>
-
-                <div class="info-item">
-                    <i class="fa-solid fa-phone"></i>
-                    <strong>Contact:</strong> <?= htmlspecialchars($member->contact_no) ?>
-                </div>
-
-                <div class="info-item">
-                    <i class="fa-solid fa-cake-candles"></i>
-                    <strong>DOB:</strong> <?= htmlspecialchars($member->dob) ?>
-                </div>
-
-                <div class="info-item">
-                    <i class="fa-solid fa-venus-mars"></i>
-                    <strong>Gender:</strong> <?= htmlspecialchars($member->gender) ?>
-                </div>
-
-                <div class="info-item">
-                    <i class="fa-solid fa-crown"></i>
-                    <strong>Membership:</strong> <?= htmlspecialchars($member->membership_lvl) ?>
-                </div>
-            </div>
-
-            <div class="action-area">
-                <button
-                    id="statusBtn"
-                    class="action-btn <?= $member->status === 'Active' ? 'btn-block' : 'btn-unblock' ?>"
-                    onclick="updateStatus()">
-
-                    <?= $member->status === 'Active'
-                        ? '<i class="fa-solid fa-ban"></i> Block Member'
-                        : '<i class="fa-solid fa-unlock"></i> Unblock Member' ?>
-                </button>
-            </div>
-
+            <span id="statusBadge"
+                class="badge <?= $member->status === 'Active' ? 'badge-active' : 'badge-inactive' ?>">
+                <?= $member->status === 'Active'
+                    ? '<i class="fa-solid fa-circle-check"></i> Active'
+                    : '<i class="fa-solid fa-circle-xmark"></i> Inactive' ?>
+            </span>
         </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <i class="fa-solid fa-envelope"></i>
+                <strong>Email:</strong> <?= htmlspecialchars($member->email) ?>
+            </div>
+
+            <div class="info-item">
+                <i class="fa-solid fa-phone"></i>
+                <strong>Contact:</strong> <?= htmlspecialchars($member->contact_no) ?>
+            </div>
+
+            <div class="info-item">
+                <i class="fa-solid fa-cake-candles"></i>
+                <strong>DOB:</strong> <?= htmlspecialchars($member->dob) ?>
+            </div>
+
+            <div class="info-item">
+                <i class="fa-solid fa-venus-mars"></i>
+                <strong>Gender:</strong> <?= htmlspecialchars($member->gender) ?>
+            </div>
+
+            <div class="info-item">
+                <i class="fa-solid fa-crown"></i>
+                <strong>Membership:</strong> <?= htmlspecialchars($member->membership_lvl) ?>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <button
+                id="statusBtn"
+                class="action-btn <?= $member->status === 'Active' ? 'btn-block' : 'btn-unblock' ?>"
+                onclick="updateStatus()">
+
+                <?= $member->status === 'Active'
+                    ? '<i class="fa-solid fa-ban"></i> Block Member'
+                    : '<i class="fa-solid fa-unlock"></i> Unblock Member' ?>
+            </button>
+        </div>
+
     </div>
 </div>
 
@@ -281,3 +277,5 @@ if (!$member) {
             .finally(() => btn.disabled = false);
     }
 </script>
+
+<?php include '../../layout/_foot.php'; ?>

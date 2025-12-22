@@ -1,12 +1,11 @@
 <?php
-
-include '../../_base.php';
+require '../../_base.php';
 
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
 if (empty($product_id)) {
-    header("Location: dashboard.php");
+    redirect('/Apparel4U/index.php');
     exit();
 }
 
@@ -53,10 +52,10 @@ $stmt->execute([$product_id]);
 $img_rows = $stmt->fetchAll();
 
 foreach ($img_rows as $row) $images[] = $row->image_url;
-if (empty($images)) $images[] = '../../image/testjeans.jpg';
+if (empty($images)) $images[] = '';
 
 // 6. FETCH WISHLIST (FIX: This was missing!)
-$customer_id = 'CUS-025';
+$customer_id = $_user['id'];
 $wishlist_arr = [];
 try {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
@@ -82,10 +81,9 @@ foreach ($variants as $v) {
 }
 
 // 8. FETCH VOUCHER DATA (For "Buy Now" Logic)
-$current_user_id = $_SESSION['customer_id'] ?? 'CUS-022'; // Fallback
+$current_user_id = $_user['id'];
 
 // A. Get Membership Level
-$currentLevel = 'Bronze';
 try {
     $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
     $stmt->execute([$current_user_id]);
@@ -129,11 +127,10 @@ try {
 } catch (Exception $e) {
 }
 
-$_title = $product->name . ' | Apparel4U';
+$_title = $product->name;
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-
-<link rel="stylesheet" href="../../css/shop.css">
 
 <script>
     var stockData = <?php echo json_encode($stock_data); ?>;
@@ -148,9 +145,9 @@ include '../../layout/_shop-header.php';
     </div>
 
     <div class="shop-container" style="padding: 20px 0; font-size: 14px; color: #666;">
-        <a href="dashboard.php" style="color: #666; text-decoration:none;">Home</a>
+        <a href="/Apparel4U/index.php" style="color: #666; text-decoration:none;">Home</a>
         <span style="margin: 0 5px;">&gt;</span>
-        <a href="/products/category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
+        <a href="category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
             <?php echo $product->audience_type; ?>
         </a>
         <span style="margin: 0 5px;">&gt;</span>
@@ -162,7 +159,7 @@ include '../../layout/_shop-header.php';
 
             <div class="gallery-section">
                 <div class="main-image-box">
-                    <img src="<?php echo $images[0]; ?>" alt="Main" id="mainImg" onerror="this.src='../../image/testjeans.jpg'">
+                    <img src="<?php echo $images[0]; ?>" alt="Main" id="mainImg" onerror="this.src=''">
                 </div>
                 <div class="thumbnail-list">
                     <?php foreach ($images as $img): ?>
@@ -189,7 +186,7 @@ include '../../layout/_shop-header.php';
 
                     <button class="wishlist-btn <?php echo $active_class; ?>"
                         style="position:relative; top:0; right:0; background:#f9f9f9;"
-                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../member/wishlist-handler.php')">
+                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../cart/wishlist-handler.php')">
                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                     </button>
                 </div>
@@ -413,4 +410,5 @@ include '../../layout/_shop-header.php';
         document.getElementById('addToCartForm').submit();
     }
 </script>
+
 <?php include '../../layout/_foot.php'; ?>

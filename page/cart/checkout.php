@@ -1,12 +1,12 @@
 <?php
 // page/cart/checkout.php
-include '../../_base.php';
+require '../../_base.php';
+
+auth('Customer');
 
 // 1. 获取用户信息
-$current_user_id = isset($_SESSION['customer_id']) ? $_SESSION['customer_id'] : 'CUS-022';
-
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $user = $stmt->fetch();
 
 $stmt = $_db->prepare("
@@ -14,7 +14,7 @@ $stmt = $_db->prepare("
     JOIN address a ON ca.address_id = a.address_id
     WHERE ca.customer_id = ?
 ");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $saved_addresses = $stmt->fetchAll();
 
 // ======================================================
@@ -36,7 +36,7 @@ if (!empty($selected_keys)) {
 
 // Redirect if empty
 if (empty($selected_keys)) {
-    header("Location: ../cart/cart.php");
+    redirect('cart.php');
     exit();
 }
 
@@ -66,7 +66,7 @@ if (isset($_POST['voucher_code'])) {
     // Always update the session with the new value.
     // If $_POST['voucher_code'] is empty, the Session becomes empty (Voucher Removed).
     $voucher_id = $_POST['voucher_code'];
-    $_SESSION['checkout_voucher_code'] = $voucher_id; 
+    $_SESSION['checkout_voucher_code'] = $voucher_id;
 } else {
     // Only if 'voucher_code' is NOT in POST (e.g. page refresh), read from session
     $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
@@ -75,7 +75,7 @@ if (isset($_POST['voucher_code'])) {
 
 // B. Calculate Discount
 $discount_val = 0.00;
-$voucher_info_str = ""; 
+$voucher_info_str = "";
 
 if (!empty($voucher_id)) {
     try {
@@ -116,10 +116,10 @@ if ($grand_total < 0) {
     $grand_total = 0;
 }
 
-$_title = 'Checkout | Apparel4U';
+$_title = 'Checkout';
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
 
@@ -140,7 +140,7 @@ include '../../layout/_shop-header.php';
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">
             <input type="hidden" name="purchased_keys" value="<?php echo htmlspecialchars($keys_string); ?>">
             <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_id); ?>">
-            
+
             <div class="checkout-layout">
 
                 <div class="checkout-main">
@@ -293,7 +293,7 @@ include '../../layout/_shop-header.php';
                             Place Order
                         </button>
 
-                        <a href="../cart/cart.php" style="display:block; text-align:center; margin-top:15px; font-size:13px; color:#777; text-decoration:none;">
+                        <a href="cart.php" style="display:block; text-align:center; margin-top:15px; font-size:13px; color:#777; text-decoration:none;">
                             Change selection
                         </a>
                     </div>

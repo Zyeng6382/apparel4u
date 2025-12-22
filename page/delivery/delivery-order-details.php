@@ -1,6 +1,7 @@
 <?php
-session_start();
 require '../../_base.php';
+
+auth('Admin');
 
 /* ================= AJAX HANDLER ================= */
 if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
@@ -33,9 +34,9 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
 }
 
 /* ================= NORMAL PAGE LOAD ================= */
-$currentPage = 'admin-orders';
-$_title = 'Order Details | Apparel4U';
+$_title = 'Order Details';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
 $order_id = $_GET['order_id'] ?? null;
 if (!$order_id) die('Invalid order');
@@ -133,76 +134,72 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
     }
 </style>
 
-<div class="main">
-    <?php include '../../layout/_admin-header.php'; ?>
+<div id="contentArea">
+    <h2>Order Details</h2>
 
-    <div id="contentArea">
-        <h2>Order Details</h2>
-
-        <!-- ORDER INFO -->
-        <div class="detail-box">
-            <div class="detail-grid">
-                <div>
-                    <strong>Order ID:</strong> <?= $order->order_id ?><br>
-                    <strong>Date:</strong> <?= $order->order_date ?><br>
-                    <strong>Total Items:</strong> <?= $order->total_qty ?>
-                </div>
-                <div>
-                    <strong>Customer:</strong> <?= htmlspecialchars($order->first_name . ' ' . $order->last_name) ?><br>
-                    <strong>Email:</strong> <?= htmlspecialchars($order->email) ?>
-                </div>
+    <!-- ORDER INFO -->
+    <div class="detail-box">
+        <div class="detail-grid">
+            <div>
+                <strong>Order ID:</strong> <?= $order->order_id ?><br>
+                <strong>Date:</strong> <?= $order->order_date ?><br>
+                <strong>Total Items:</strong> <?= $order->total_qty ?>
+            </div>
+            <div>
+                <strong>Customer:</strong> <?= htmlspecialchars($order->first_name . ' ' . $order->last_name) ?><br>
+                <strong>Email:</strong> <?= htmlspecialchars($order->email) ?>
             </div>
         </div>
-
-        <!-- DELIVERY INFO -->
-        <div class="detail-box">
-            <strong>Delivery Information</strong><br><br>
-            Delivery ID: <?= $order->delivery_id ?? '—' ?><br>
-            Delivery Date: <?= $order->delivery_date ?? '—' ?><br>
-            Status: <span id="statusBadge" class="status-<?= strtolower($order->delivery_status) ?>"><?= $order->delivery_status ?></span>
-
-            <?php if (!in_array($order->delivery_status, $finalStatuses)): ?>
-                <div style="margin-top:10px">
-                    <select id="statusSelect">
-                        <?php foreach ($nextStatus[$order->delivery_status] ?? [] as $s): ?>
-                            <option value="<?= $s ?>"><?= $s ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button class="btn-small" onclick="updateStatus()">Update</button>
-                </div>
-            <?php endif; ?>
-            <div id="statusMsg" style="margin-top:8px;font-size:14px"></div>
-        </div>
-
-        <!-- PRODUCT LIST -->
-        <div class="detail-box">
-            <strong>Products Purchased</strong><br><br>
-            <table class="admin-table">
-                <tr>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Price (RM)</th>
-                    <th>Subtotal (RM)</th>
-                </tr>
-                <?php $total = 0;
-                foreach ($items as $i): $sub = $i->order_qty * $i->price;
-                    $total += $sub; ?>
-                    <tr>
-                        <td><?= htmlspecialchars($i->name) ?></td>
-                        <td><?= $i->order_qty ?></td>
-                        <td><?= number_format($i->price, 2) ?></td>
-                        <td><?= number_format($sub, 2) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                <tr>
-                    <th colspan="3" style="text-align:right">Total</th>
-                    <th>RM <?= number_format($total, 2) ?></th>
-                </tr>
-            </table>
-        </div>
-
-        <a href="admin-delivery.php" class="btn-small">Back</a>
     </div>
+
+    <!-- DELIVERY INFO -->
+    <div class="detail-box">
+        <strong>Delivery Information</strong><br><br>
+        Delivery ID: <?= $order->delivery_id ?? '—' ?><br>
+        Delivery Date: <?= $order->delivery_date ?? '—' ?><br>
+        Status: <span id="statusBadge" class="status-<?= strtolower($order->delivery_status) ?>"><?= $order->delivery_status ?></span>
+
+        <?php if (!in_array($order->delivery_status, $finalStatuses)): ?>
+            <div style="margin-top:10px">
+                <select id="statusSelect">
+                    <?php foreach ($nextStatus[$order->delivery_status] ?? [] as $s): ?>
+                        <option value="<?= $s ?>"><?= $s ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button class="btn-small" onclick="updateStatus()">Update</button>
+            </div>
+        <?php endif; ?>
+        <div id="statusMsg" style="margin-top:8px;font-size:14px"></div>
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <div class="detail-box">
+        <strong>Products Purchased</strong><br><br>
+        <table class="admin-table">
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price (RM)</th>
+                <th>Subtotal (RM)</th>
+            </tr>
+            <?php $total = 0;
+            foreach ($items as $i): $sub = $i->order_qty * $i->price;
+                $total += $sub; ?>
+                <tr>
+                    <td><?= htmlspecialchars($i->name) ?></td>
+                    <td><?= $i->order_qty ?></td>
+                    <td><?= number_format($i->price, 2) ?></td>
+                    <td><?= number_format($sub, 2) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <tr>
+                <th colspan="3" style="text-align:right">Total</th>
+                <th>RM <?= number_format($total, 2) ?></th>
+            </tr>
+        </table>
+    </div>
+
+    <a href="admin-delivery.php" class="btn-small">Back</a>
 </div>
 
 <script>
@@ -239,3 +236,5 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
             });
     }
 </script>
+
+<?php include '../../layout/_foot.php'; ?>

@@ -1,15 +1,11 @@
 <?php
-session_start();
+require '../../_base.php';
 
-$currentPage = 'customer-delivery';
+auth('Customer');
+
 $_title = 'My Orders & Deliveries';
-
-include '../../_base.php';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
-
-/* ===== TEMP CUSTOMER ===== */
-$customerId = 'CUS-001';
 
 /* ================= MODEL ================= */
 $stmt = $_db->prepare("
@@ -21,7 +17,7 @@ $stmt = $_db->prepare("
     WHERE c.customer_id = ?
     ORDER BY d.delivery_date ASC
 ");
-$stmt->execute([$customerId]);
+$stmt->execute([$_user['id']]);
 $deliveries = $stmt->fetchAll();
 
 /* ===== N+1 FIX ===== */
@@ -227,6 +223,7 @@ if ($deliveries) {
         </main>
     </div>
 </div>
+
 <?php include '../../layout/_foot.php'; ?>
 
 <script>

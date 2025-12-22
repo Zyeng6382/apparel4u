@@ -1,6 +1,8 @@
 <?php
 //page/payment/place_order.php
-include '../../_base.php';
+require '../../_base.php';
+
+auth('Customer');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') {
     $phone = $_POST['tng_phone'];
@@ -30,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
 
     // VALIDATE REQUEST
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header("Location: dashboard.php");
+        redirect('/Apparel4U/index.php');
         exit();
     }
 
@@ -45,12 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
     $purchased_keys_str = $_POST['purchased_keys'] ?? '';
     $purchased_keys_arr = explode(',', $purchased_keys_str);
 
-    if (isset($_SESSION['customer_id'])) {
-        $current_user_id = $_SESSION['customer_id'];
-    } else {
-        // Fallback for testing or non-logged in users
-        $current_user_id = 'CUS-022';
-    }
+    $current_user_id = $_user['user_id'];
 
     try {
         $_db->beginTransaction();
@@ -103,8 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
 
                     $pid   = $item['product_id'];
                     $qty   = $item['qty'];
-                    $color = $item['color']; 
-                    $size  = $item['size'];  
+                    $color = $item['color'];
+                    $size  = $item['size'];
 
                     $stmt_color->execute([$color]);
                     $color_id = $stmt_color->fetchColumn();
@@ -179,11 +176,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['payment_method'] === 'TNG') 
     $current_date_display = date("d M Y, h:i A");
 }
 
-$_title = 'Order Confirmed | Apparel4U';
+$_title = 'Order Confirmed';
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-
-<link rel="stylesheet" href="../../css/shop.css">
 
 <div class="receipt-wrapper">
 
@@ -251,7 +247,7 @@ include '../../layout/_shop-header.php';
             <i class="fa-solid fa-file-pdf"></i> Download Receipt
         </button>
 
-        <a href="../../page/member/profile.php#orders" class="action-btn btn-theme">
+        <a href="../member/profile.php#orders" class="action-btn btn-theme">
             View Order History
         </a>
     </div>

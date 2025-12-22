@@ -1,16 +1,26 @@
 <?php
-include '../../_base.php';
-$_title = 'Home | Apparel4U';
-include '../../layout/_shop-header.php';
+require '_base.php';
+$_title = 'Homepage';
+include 'layout/_head.php';
+include 'layout/_shop-header.php';
 
 // --- HELPER: Get Products ---
 function getProducts($_db, $col, $val, $limit = 4)
 {
-    $sql = "SELECT p.product_id, p.name, p.price, 
-            (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-            FROM product p 
-            WHERE p.$col = ? AND p.product_status = 'Active' 
-            LIMIT $limit";
+    $sql = "SELECT DISTINCT p.product_id, p.name, p.price,
+    (
+        SELECT image_url 
+        FROM image 
+        WHERE product_id = p.product_id 
+        LIMIT 1
+    ) AS image
+    FROM product p
+    JOIN product_variant pv 
+        ON pv.product_id = p.product_id
+    WHERE p.$col = ?
+    AND pv.product_status = 'Active'
+    LIMIT $limit
+";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$val]);
     return $stmt->fetchAll();
@@ -19,13 +29,11 @@ function getProducts($_db, $col, $val, $limit = 4)
 // ==========================================
 // 1. GLOBAL SETUP (User & Wishlist)
 // ==========================================
-$current_user = $_SESSION['user'] ?? null;
-$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025';
-
 $wishlist_arr = [];
-if ($current_user_id) {
+
+if ($_user['id']) {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $wishlist_arr = $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
@@ -35,7 +43,7 @@ if ($current_user_id) {
 $recommend_category = 'Female'; // Default
 $scores = ['Female' => 0, 'Male' => 0, 'Kids' => 0, 'Baby' => 0];
 
-if ($current_user_id) {
+if ($_user['id']) {
     // 1. Wishlist Points (+1)
     $stmt = $_db->prepare("
         SELECT p.audience_type, COUNT(*) as count 
@@ -44,7 +52,7 @@ if ($current_user_id) {
         WHERE w.customer_id = ?
         GROUP BY p.audience_type
     ");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $wish_stats = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     foreach ($wish_stats as $type => $count) if (isset($scores[$type])) $scores[$type] += ($count * 2);
 
@@ -58,13 +66,13 @@ if ($current_user_id) {
         WHERE c.customer_id = ?
         GROUP BY p.audience_type
     ");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $order_stats = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     foreach ($order_stats as $type => $qty) if (isset($scores[$type])) $scores[$type] += ($qty * 2);
 
     // 3. Gender Bonus (+5)
     $stmt = $_db->prepare("SELECT gender FROM customer WHERE customer_id = ?");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $db_user = $stmt->fetch();
 
     if ($db_user) {
@@ -84,10 +92,21 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
     $is_search_mode = true;
     $ids = $_GET['img_search'];
     if (preg_match('/^[0-9,]+$/', $ids)) {
-        $sql = "SELECT p.product_id, p.name, p.price, 
-               (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-               FROM product p 
-               WHERE p.product_id IN ($ids) AND p.product_status = 'Active'";
+        $sql = "SELECT p.product_id, p.name, p.price,
+        (
+            SELECT image_url 
+            FROM image 
+            WHERE product_id = p.product_id 
+            LIMIT 1
+        ) AS image
+        FROM product p
+        WHERE p.product_id IN ($ids)
+        AND EXISTS (
+            SELECT 1
+            FROM product_variant pv
+            WHERE pv.product_id = p.product_id
+                AND pv.product_status = 'Active'
+        )";
         $stmt = $_db->query($sql);
         $search_results = $stmt->fetchAll();
         $search_title = "Visual Search Results";
@@ -108,20 +127,42 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
         }
         if (!empty($conditions)) {
             $sql_strict = implode(' AND ', $conditions);
-            $sql = "SELECT p.product_id, p.name, p.price, 
-                   (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-                   FROM product p 
-                   WHERE ($sql_strict) AND p.product_status = 'Active'";
+            $sql = "SELECT p.product_id, p.name, p.price,
+                    (
+                        SELECT image_url 
+                        FROM image 
+                        WHERE product_id = p.product_id 
+                        LIMIT 1
+                    ) AS image
+                    FROM product p
+                    WHERE ($sql_strict)
+                        AND EXISTS (
+                        SELECT 1
+                        FROM product_variant pv
+                        WHERE pv.product_id = p.product_id
+                            AND pv.product_status = 'Active'
+                    )";
             $stmt = $_db->prepare($sql);
             $stmt->execute($params);
             $search_results = $stmt->fetchAll();
         }
         if (empty($search_results) && count($conditions) > 1) {
             $sql_broad = implode(' OR ', $conditions);
-            $sql = "SELECT p.product_id, p.name, p.price, 
-                   (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-                   FROM product p 
-                   WHERE ($sql_broad) AND p.product_status = 'Active'";
+            $sql = "SELECT p.product_id, p.name, p.price,
+                    (
+                        SELECT image_url 
+                        FROM image 
+                        WHERE product_id = p.product_id 
+                        LIMIT 1
+                    ) AS image
+                    FROM product p
+                    WHERE ($sql_broad)
+                        AND EXISTS (
+                        SELECT 1
+                        FROM product_variant pv
+                        WHERE pv.product_id = p.product_id
+                            AND pv.product_status = 'Active'
+                    )";
             $stmt = $_db->prepare($sql);
             $stmt->execute($params);
             $search_results = $stmt->fetchAll();
@@ -174,8 +215,6 @@ if (!$is_search_mode) {
 }
 ?>
 
-<link rel="stylesheet" href="../../css/shop.css">
-
 <div class="shop-wrapper">
 
     <?php if ($is_search_mode): ?>
@@ -183,13 +222,13 @@ if (!$is_search_mode) {
             <h2 class="section-title" style="margin-top: 0; text-align: left;">
                 <?php echo $search_title; ?>
             </h2>
-            <a href="dashboard.php" style="color:#777; text-decoration:none;">&larr; Back to Home</a>
+            <a href="/" style="color:#777; text-decoration:none;">&larr; Back to Home</a>
 
             <?php if (!empty($search_results)): ?>
                 <div class="product-grid" style="margin-top:20px;">
                     <?php foreach ($search_results as $p): ?>
                         <?php
-                        $img = $p->image ? $p->image : '../../image/testjeans.jpg';
+                        $img = $p->image ? $p->image : '';
                         // Heart Logic Now Works because $wishlist_arr is defined globally
                         $is_fav = in_array($p->product_id, $wishlist_arr);
                         $active_class = $is_fav ? 'active' : '';
@@ -221,7 +260,7 @@ if (!$is_search_mode) {
 
     <?php else: ?>
         <div class="hero-banner">
-            <img src="../../image/testjeans.jpg" alt="Hero Banner">
+            <img src="image/product/urban-graphic-hoodie-black-back.png" alt="Hero Banner">
             <div class="hero-overlay"></div>
         </div>
 
@@ -234,7 +273,7 @@ if (!$is_search_mode) {
                 <div class="product-grid">
                     <?php foreach ($sec['products'] as $p): ?>
                         <?php
-                        $img = $p->image ? $p->image : '../../image/testjeans.jpg';
+                        $img = $p->image ? $p->image : '';
                         $is_fav = in_array($p->product_id, $wishlist_arr);
                         $active_class = $is_fav ? 'active' : '';
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
@@ -242,7 +281,7 @@ if (!$is_search_mode) {
                         ?>
                         <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
-                                <?php if ($current_user_id): ?>
+                                <?php if ($_user['id']): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
                                         onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
@@ -263,4 +302,4 @@ if (!$is_search_mode) {
 
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+<?php include 'layout/_foot.php'; ?>

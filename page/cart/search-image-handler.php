@@ -3,9 +3,9 @@
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['visual_file'])) {
-    
+
     $python_api_url = "http://127.0.0.1:5000/scan"; // Local Python Service
-    
+
     // Create a cURL file object
     $cfile = new CURLFile(
         $_FILES['visual_file']['tmp_name'],
@@ -21,17 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['visual_file'])) {
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    
+
     $result = curl_exec($ch);
     $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
     if ($httpcode == 200) {
-        echo $result; 
+        echo $result;
     } else {
         echo json_encode(['status' => 'error', 'message' => 'AI Engine Offline']);
     }
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid Request']);
 }
-?>

@@ -1,70 +1,19 @@
-<style>
-    .member-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 20px;
-    }
-
-    .member-card {
-        border: 1px solid #eee;
-        border-radius: 8px;
-        padding: 20px;
-        background: #fff;
-        text-align: center;
-    }
-
-    .member-card.active {
-        border: 2px solid #FFD700;
-        background: #fffbea;
-    }
-
-    .member-benefit {
-        color: #555;
-        font-size: 14px;
-        margin: 10px 0;
-    }
-
-    .upgrade-price {
-        font-size: 14px;
-        margin-bottom: 10px;
-    }
-
-    .current-label {
-        color: #28a745;
-        font-weight: bold;
-    }
-
-    .disabled-label {
-        color: #aaa;
-        font-size: 13px;
-    }
-</style>
-
 <?php
+require '../../_base.php';
 
-include '../../_base.php';
-
-if (isset($_SESSION['customer_id'])) {
-    $current_user_id = $_SESSION['customer_id'];
-} else {
-    $current_user_id = 'CUS-022';
-}
+auth('Customer');
 
 try {
     $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]);
     $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($user_data) {
         $currentLevel = trim($user_data['membership_lvl']);
-
-        if (empty($currentLevel)) {
-            $currentLevel = 'Bronze';
-        }
     } else {
-        echo "<div style='background:#f8d7da;color:#721c24;padding:15px;border:1px solid #f5c6cb;margin-bottom:20px;'>";
-        echo "<strong>Error:</strong> Could not find user <code>[$current_user_id]</code> in database.<br>";
-        echo "<hr><strong>Debugging: Here are the IDs actually in your database:</strong><br>";
+        // echo "<div style='background:#f8d7da;color:#721c24;padding:15px;border:1px solid #f5c6cb;margin-bottom:20px;'>";
+        // echo "<strong>Error:</strong> Could not find user <code>[$current_user_id]</code> in database.<br>";
+        // echo "<hr><strong>Debugging: Here are the IDs actually in your database:</strong><br>";
 
         $all_users = $_db->query("SELECT customer_id FROM customer LIMIT 5")->fetchAll();
         foreach ($all_users as $u) {
@@ -92,10 +41,6 @@ $memberBenefits = [
     'Diamond' => 'RM20 OFF + 15% Discount'
 ];
 
-$currentLevel = $currentLevel;
-
-
-
 // Calculate upgrade cost
 function calculateUpgradeCost($current, $target, $levels, $prices)
 {
@@ -109,8 +54,6 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
     return $total;
 }
 
-// --- 1. MOCK LOGIN (Demo User: Jun Wei Goh) ---
-
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
@@ -122,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
                            JOIN cart c ON o.cart_id = c.cart_id
                            SET d.status = 'Cancelled' 
                            WHERE d.order_id = ? AND d.status = 'Preparing' AND c.customer_id = ?");
-    $stmt->execute([$oid_to_cancel, $current_user_id]);
+    $stmt->execute([$oid_to_cancel, $_user['id']]);
 
     if ($stmt->rowCount() > 0) {
         $cancel_msg = "Order #$oid_to_cancel has been successfully cancelled.";
@@ -133,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
 
 // --- 3. FETCH USER DATA ---
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $user = $stmt->fetch();
 
 // --- 4. FETCH ADDRESSES ---
@@ -164,7 +107,7 @@ $stmt = $_db->prepare("
     JOIN address a ON ca.address_id = a.address_id
     WHERE ca.customer_id = ?
 ");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $addresses = $stmt->fetchAll();
 
 // --- 5. FETCH ORDERS ---
@@ -176,7 +119,7 @@ $stmt = $_db->prepare("
     WHERE c.customer_id = ?
     ORDER BY o.date_time DESC
 ");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $orders = $stmt->fetchAll();
 
 // --- 6. FETCH WISHLIST PRODUCTS ---
@@ -187,7 +130,7 @@ $stmt = $_db->prepare("
     JOIN product p ON w.product_id = p.product_id
     WHERE w.customer_id = ?
 ");
-$stmt->execute([$current_user_id]);
+$stmt->execute([$_user['id']]);
 $wishlist_items = $stmt->fetchAll();
 
 $update_msg = '';
@@ -252,14 +195,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     unset($_SESSION['temp_email_otp']);
 }
 
+$_title = 'My Profile';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
-
-$_title = 'My Profile | Apparel4U';
 ?>
 
-<link rel="stylesheet" href="../../css/shop.css">
-<link rel="stylesheet" href="../../css/member.css">
+<style>
+    .member-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .member-card {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 20px;
+        background: #fff;
+        text-align: center;
+    }
+
+    .member-card.active {
+        border: 2px solid #FFD700;
+        background: #fffbea;
+    }
+
+    .member-benefit {
+        color: #555;
+        font-size: 14px;
+        margin: 10px 0;
+    }
+
+    .upgrade-price {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .current-label {
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .disabled-label {
+        color: #aaa;
+        font-size: 13px;
+    }
+</style>
 
 <div class="shop-wrapper" style="background-color: #fafafa;">
 
@@ -286,7 +267,7 @@ $_title = 'My Profile | Apparel4U';
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
                 <!-- update password -->
                 <a href="#password" onclick="scrollToSection('password')"><i class="fa-solid fa-key"></i> Update Password</a>
-                <a href="#" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
+                <a href="../security/logout.php" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </a>
             </nav>
@@ -526,7 +507,7 @@ $_title = 'My Profile | Apparel4U';
                         $i = 0;
                         foreach ($wishlist_items as $p):
                             $i++;
-                            $img = $p->image ? $p->image : '../../image/testjeans.jpg';
+                            $img = $p->image ? $p->image : '';
 
                             // Hide items > 3 by default
                             $display_style = ($i > 3) ? 'display: none;' : '';
@@ -568,7 +549,7 @@ $_title = 'My Profile | Apparel4U';
                     <div style="text-align:center; padding:40px; color:#999;">
                         <i class="fa-regular fa-heart" style="font-size:40px; margin-bottom:15px; color:#ddd;"></i>
                         <p>Your wishlist is empty.</p>
-                        <a href="dashboard.php" style="color:#5e3f44; font-weight:bold; font-size:13px;">Explore Products</a>
+                        <a href="/Apparel4U/index.php" style="color:#5e3f44; font-weight:bold; font-size:13px;">Explore Products</a>
                     </div>
                 <?php endif; ?>
             </section>
@@ -626,7 +607,7 @@ $_title = 'My Profile | Apparel4U';
                                     <div class="upgrade-action">
                                         <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo number_format($price, 2); ?></strong></p>
 
-                                        <a href="../../page/payment/process-upgrade.php?level=<?php echo urlencode($level); ?>&price=<?php echo $price; ?>"
+                                        <a href="../payment/process-upgrade.php?level=<?php echo urlencode($level); ?>&price=<?php echo $price; ?>"
                                             class="btn btn-primary"
                                             style="display:inline-block; text-align:center; text-decoration:none; line-height:20px;"
                                             onclick="return confirm('Upgrade to <?php echo $level; ?> for RM <?php echo $price; ?>?');">

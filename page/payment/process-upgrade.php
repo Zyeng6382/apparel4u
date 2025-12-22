@@ -1,11 +1,12 @@
 <?php
-include '../../_base.php';
+require '../../_base.php';
 
-$current_user_id = 'CUS-022'; 
+auth('Customer');
 
+$current_user_id = $_user['id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    
+
     $upgrade_level  = $_POST['upgrade_level'] ?? '';
     $amount         = floatval($_POST['amount'] ?? 0);
     $payment_method = $_POST['payment_method'] ?? 'Unknown';
@@ -35,49 +36,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 window.location.href = '../../page/member/profile.php'; 
               </script>";
         exit();
-
     } catch (Exception $e) {
         $_db->rollBack();
         die("Error: " . $e->getMessage());
     }
 }
 
-$level_display = $_GET['level'] ?? 'Gold'; 
-if (empty($level_display)) { $level_display = 'Gold'; }
+$level_display = $_GET['level'] ?? 'Gold';
+if (empty($level_display)) {
+    $level_display = 'Gold';
+}
 
 $price_display = $_GET['price'] ?? '0.00';
 
 $_title = 'Membership Checkout';
-include '../../layout/_shop-header.php'; 
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
-<link rel="stylesheet" href="../../css/shop.css">
-
 <style>
-    body { background-color: #f9f9f9; }
+    body {
+        background-color: #f9f9f9;
+    }
+
     .checkout-container {
         max-width: 500px;
         margin: 50px auto;
         background: #fff;
         padding: 40px;
         border-radius: 8px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         text-align: center;
     }
+
     .summary-box {
         background: #f4f4f4;
         padding: 20px;
         border-radius: 5px;
         margin-bottom: 30px;
     }
+
     .price-tag {
         font-size: 32px;
         color: #5e3f44;
         font-weight: bold;
         margin: 10px 0;
     }
-    .form-group { text-align: left; margin-bottom: 20px; }
-    .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #555;
+    }
+
     .form-control {
         width: 100%;
         padding: 12px;
@@ -85,6 +102,7 @@ include '../../layout/_shop-header.php';
         border-radius: 4px;
         font-size: 14px;
     }
+
     .btn-pay {
         background-color: #5e3f44;
         color: white;
@@ -96,8 +114,18 @@ include '../../layout/_shop-header.php';
         cursor: pointer;
         transition: 0.3s;
     }
-    .btn-pay:hover { background-color: #4a3236; }
-    .back-link { display: block; margin-top: 15px; color: #999; text-decoration: none; font-size: 13px; }
+
+    .btn-pay:hover {
+        background-color: #4a3236;
+    }
+
+    .back-link {
+        display: block;
+        margin-top: 15px;
+        color: #999;
+        text-decoration: none;
+        font-size: 13px;
+    }
 </style>
 
 <div class="checkout-container">
@@ -111,7 +139,7 @@ include '../../layout/_shop-header.php';
     </div>
 
     <form method="POST" id="upgradeForm">
-        
+
         <input type="hidden" name="upgrade_level" value="<?php echo htmlspecialchars($level_display); ?>">
         <input type="hidden" name="amount" value="<?php echo htmlspecialchars($price_display); ?>">
 
@@ -151,22 +179,22 @@ include '../../layout/_shop-header.php';
             Confirm & Pay RM <?php echo number_format($price_display, 2); ?>
         </button>
 
-        <a href="../../page/member/profile.php" class="back-link">Cancel Upgrade</a>
+        <a href="../member/profile.php" class="back-link">Cancel Upgrade</a>
     </form>
 </div>
 
 <script>
-function toggleFields() {
-    const method = document.getElementById('methodSelect').value;
-    document.getElementById('card-fields').style.display = 'none';
-    document.getElementById('tng-fields').style.display = 'none';
+    function toggleFields() {
+        const method = document.getElementById('methodSelect').value;
+        document.getElementById('card-fields').style.display = 'none';
+        document.getElementById('tng-fields').style.display = 'none';
 
-    if (method === 'Credit Card') {
-        document.getElementById('card-fields').style.display = 'block';
-    } else if (method === 'TNG E-Wallet') {
-        document.getElementById('tng-fields').style.display = 'block';
+        if (method === 'Credit Card') {
+            document.getElementById('card-fields').style.display = 'block';
+        } else if (method === 'TNG E-Wallet') {
+            document.getElementById('tng-fields').style.display = 'block';
+        }
     }
-}
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

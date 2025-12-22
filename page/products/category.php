@@ -1,11 +1,10 @@
 <?php
 // page/member/category.php
-include '../../_base.php';
+require '../../_base.php';
 
 // 1. GLOBAL SETUP (User & Wishlist)
 // A. Identify User
-$current_user = $_SESSION['user'] ?? null;
-$current_user_id = $current_user ? $current_user->customer_id : 'CUS-025';
+$current_user_id = $_user['id'];
 
 // B. Fetch Wishlist 
 $wishlist_arr = [];
@@ -34,7 +33,8 @@ if (isset($_GET['audience'])) {
     $display_title = "Woman's Collection";
 }
 
-$_title = "$display_title | Apparel4U";
+$_title = "$display_title";
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 
 // 3. FETCH FROM DB
@@ -49,13 +49,11 @@ $stmt->execute([$filter_val]);
 $display_products = $stmt->fetchAll();
 ?>
 
-<link rel="stylesheet" href="../../css/shop.css">
-
 <div class="shop-wrapper">
     <div class="shop-container" style="padding-top: 40px; min-height: 60vh;">
 
         <div style="margin-bottom: 30px;">
-            <a href="../cart/dashboard.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
+            <a href="/Apparel4U/index.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
             <span style="color: #ccc; margin: 0 10px;">/</span>
             <span style="color: #5e3f44; font-weight: bold; font-size: 14px;"><?php echo $display_title; ?></span>
         </div>
@@ -69,7 +67,7 @@ $display_products = $stmt->fetchAll();
                 <?php foreach ($display_products as $p): ?>
 
                     <?php
-                    $img = $p->image ? $p->image : '../../image/testjeans.jpg';
+                    $img = $p->image ? $p->image : '';
 
                     // Heart Logic
                     $is_fav = in_array($p->product_id, $wishlist_arr);
@@ -78,7 +76,7 @@ $display_products = $stmt->fetchAll();
                     $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                     ?>
 
-                    <a href="../products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                    <a href="product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
 
                         <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                             <?php if ($current_user_id): ?>
@@ -100,7 +98,7 @@ $display_products = $stmt->fetchAll();
             <div style="text-align: center; padding: 80px; color: #999;">
                 <i class="fa-solid fa-shirt" style="font-size: 50px; margin-bottom: 20px; color: #ddd;"></i>
                 <h3>No products found in this section.</h3>
-                <a href="../cart/dashboard.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
+                <a href="/Apparel4U/index.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
             </div>
         <?php endif; ?>
 
