@@ -84,7 +84,7 @@ function deleteItem(prodId) {
 // Toggle Select All
 function toggleSelectAll(source) {
     const checkboxes = document.querySelectorAll('.item-checkbox');
-    
+
     checkboxes.forEach(cb => {
         if (!cb.disabled) {
             cb.checked = source.checked;
@@ -92,7 +92,7 @@ function toggleSelectAll(source) {
             cb.checked = false;
         }
     });
-    
+
     updateTotal();
 }
 // Cart Sorting
@@ -485,51 +485,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (newSrc) mainImg.src = newSrc;
             });
         });
-    }
-
-    //Validation: Add to Cart 
-    const addToCartForm = document.getElementById('addToCartForm');
-    if (addToCartForm) {
-        addToCartForm.addEventListener('submit', function (e) {
-            const color = document.querySelector('input[name="color"]:checked');
-            const size = document.querySelector('input[name="size"]:checked');
-            if (!color || !size) {
-                e.preventDefault();
-                alert("Please select both a Color and a Size."); // <--- HERE
-            }
-        });
-    }
-
-
-    // Validation: Buy Now Button
-    const buyNowBtn = document.querySelector('.btn-buy');
-    if (buyNowBtn && addToCartForm) {
-        buyNowBtn.addEventListener('click', function (e) {
-            // 1. Validate Selection
-            const color = document.querySelector('input[name="color"]:checked');
-            const size = document.querySelector('input[name="size"]:checked');
-
-            if (!color || !size) {
-                alert("Please select both a Color and a Size.");
-                return;
-            }
-
-            // 2. Change Action to 'buy_now'
-            const actionInput = addToCartForm.querySelector('input[name="action"]');
-            if (actionInput) {
-                actionInput.value = 'buy_now';
-            }
-
-            addToCartForm.submit();
-        });
-    }
-
-    //Success Added to Cart
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('status') === 'success') {
-        alert("Added to cart successfully!");
-        const newUrl = window.location.pathname + "?id=" + urlParams.get('id');
-        window.history.replaceState({}, document.title, newUrl);
     }
 
     //Payment Gateway Validation

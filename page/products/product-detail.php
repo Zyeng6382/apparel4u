@@ -64,7 +64,7 @@ try {
 } catch (Exception $e) {
 }
 
-// 7. FETCH VARIANT STOCK DATA (Fixed)
+// 7. FETCH VARIANT STOCK DATA (Separated Logic)
 $stmt = $_db->prepare("
     SELECT c.color_name, pv.size, pv.product_qty, pv.product_status 
     FROM product_variant pv
@@ -74,14 +74,13 @@ $stmt = $_db->prepare("
 $stmt->execute([$product_id]);
 $variants = $stmt->fetchAll();
 
-$stock_data = [];   
-$status_data = [];  
+$stock_data = [];
+$status_data = [];
 
 foreach ($variants as $v) {
     $key = $v->color_name . '_' . $v->size;
-    
     $stock_data[$key] = (int)$v->product_qty;
-    $status_data[$key] = $v->product_status; 
+    $status_data[$key] = $v->product_status;
 }
 
 // 8. FETCH VOUCHER DATA (For "Buy Now" Logic)
@@ -137,9 +136,6 @@ include '../../layout/_shop-header.php';
 ?>
 
 <script>
-    var stockData = <?php echo json_encode($stock_data); ?>;
-    var statusData = <?php echo json_encode($status_data); ?>;
-    
     console.log("Stock:", stockData);
     console.log("Status:", statusData);
 </script>
@@ -298,7 +294,10 @@ include '../../layout/_shop-header.php';
                         <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
                             <i class="fa-solid fa-cart-plus"></i> Add To Cart
                         </button>
-                        <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">Buy Now</button>
+
+                        <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
+                            Buy Now
+                        </button>
                     </div>
                 </form>
 
@@ -308,18 +307,9 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
-    window.onload = function() {
-        const urlParams = new URLSearchParams(window.location.search);
-
-        if (urlParams.get('success') === '1') {
-            alert("Item successfully added to cart!");
-
-            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
-            window.history.replaceState({}, '', cleanUrl);
-        }
-    };
-
     // 1. Pass PHP Data to JS
+    const stockData = <?php echo json_encode($stock_data ?: []); ?>;
+    const statusData = <?php echo json_encode($status_data ?: []); ?>;
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const productPrice = <?php echo (float)$product->price; ?>;
@@ -411,7 +401,18 @@ include '../../layout/_shop-header.php';
 
         document.getElementById('addToCartForm').submit();
     }
-    
+
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === '1') {
+            alert("Item successfully added to cart!");
+
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    };
+
     function validateAndAdd(actionType) {
         const colorInput = document.querySelector('input[name="color"]:checked');
         const sizeInput = document.querySelector('input[name="size"]:checked');
@@ -431,23 +432,23 @@ include '../../layout/_shop-header.php';
         const status = statusData[key];
         if (status !== 'Active') {
             alert("Sorry, this product is currently Inactive and cannot be purchased.");
-            return; 
+            return;
         }
 
         const qty = stockData[key];
         if (qty <= 0) {
             alert("Sorry, this item is Out of Stock.");
-            return; 
+            return;
         }
 
         const form = document.getElementById('addToCartForm');
-        
+
         if (actionType === 'buy_now') {
             document.getElementById('is_buy_now').value = "1";
         } else {
             document.getElementById('is_buy_now').value = "0";
         }
-        
+
         form.submit();
     }
 
@@ -457,13 +458,13 @@ include '../../layout/_shop-header.php';
             const c = document.querySelector('input[name="color"]:checked');
             const s = document.querySelector('input[name="size"]:checked');
             const display = document.getElementById('stockDisplay');
-            
-            if(c && s && display) {
+
+            if (c && s && display) {
                 const key = c.value + '_' + s.value;
                 const v = stockData[key];
-                if(v) {
-                    if(v.status !== 'Active') display.innerText = "Unavailable";
-                    else if(v.qty <= 0) display.innerText = "Out of Stock";
+                if (v) {
+                    if (v.status !== 'Active') display.innerText = "Unavailable";
+                    else if (v.qty <= 0) display.innerText = "Out of Stock";
                     else display.innerText = "Stock: " + v.qty;
                 } else {
                     display.innerText = "";
