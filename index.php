@@ -179,22 +179,26 @@ if (!$is_search_mode) {
     $sections = [
         'Female' => [
             'title' => 'Female Apparel',
-            'link' => 'category.php?audience=Female',
+            'link' => 'page/products/category.php?audience=Female',
+            'link' => 'page/products/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
-            'link' => 'category.php?audience=Male',
+            'link' => 'page/products/category.php?audience=Male',
+            'link' => 'page/products/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
-            'link' => 'category.php?audience=Kids',
+            'link' => 'page/products/category.php?audience=Kids',
+            'link' => 'page/products/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
-            'link' => 'category.php?audience=Baby',
+            'link' => 'page/products/category.php?audience=Baby',
+            'link' => 'page/products/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
     ];
@@ -260,7 +264,7 @@ if (!$is_search_mode) {
 
     <?php else: ?>
         <div class="hero-banner">
-            <img src="image/product/urban-graphic-hoodie-black-back.png" alt="Hero Banner">
+            <img src="image/product/testjeans.jpg" alt="Hero Banner">
             <div class="hero-overlay"></div>
         </div>
 

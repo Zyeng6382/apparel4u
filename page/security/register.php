@@ -22,22 +22,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($stmt->fetch()) {
         $error = 'Email already registered';
     } else {
+        $dob    = $_POST['dob'];
+        $gender = $_POST['gender'];
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $id = generate_new_id('customer', 'customer_id', 'CUS-');
 
+        $_db->beginTransaction();
+
         // Insert customer (status = Inactive)
         $stmt = $_db->prepare(
-            "INSERT INTO customer
-            (customer_id, first_name, last_name, email, password, status, membership_lvl)
-            VALUES (:id, :fn, :ln, :email, :pw, 'Inactive', 'Bronze')"
+            "INSERT INTO customer (customer_id, first_name, last_name, dob, gender, email, password, status, membership_lvl)
+            VALUES (:id, :fn, :ln, :dob, :gender, :email, :pw, 'Inactive', 'Bronze')"
         );
 
         $stmt->execute([
-            'id'    => $id,
-            'fn'    => $_POST['first_name'],
-            'ln'    => $_POST['last_name'],
-            'email' => $email,
-            'pw'    => $hash
+            'id'     => $id,
+            'fn'     => $_POST['first_name'],
+            'ln'     => $_POST['last_name'],
+            'dob'    => $dob,
+            'gender' => $gender,
+            'email'  => $email,
+            'pw'     => $hash
         ]);
 
         // Generate verification token
@@ -48,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "INSERT INTO customer_verifications (customer_id, token, expires_at)
              VALUES (:id, :token, :expires)"
         );
+
         $stmt->execute([
             'id' => $id,
             'token' => $token,
@@ -90,7 +96,7 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
+<div class="card" style="max-width:400px;margin:5% auto;background:#d8c8bf;">
     <h2 style="margin:0 0 20px 0;font-size:24px;color:#5e3f44">Register</h2>
 
     <form method="POST">
@@ -102,6 +108,20 @@ include '../../layout/_shop-header.php';
         <div class="form-group">
             <label for="last_name">Last Name</label>
             <input type="text" id="last_name" name="last_name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="dob" required max="<?= date('Y-m-d') ?>">
+        </div>
+
+        <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+                <option value="">-- Select --</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select>
         </div>
 
         <div class="form-group">

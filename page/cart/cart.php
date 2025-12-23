@@ -19,7 +19,8 @@ try {
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$_user['id']]);
+    $stmt->execute([$_user['id']]); 
+    
     $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
 }
@@ -117,44 +118,7 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// FETCH CART & CHECK REAL-TIME STOCK
-// $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
-// $available_list = [];
-// $oos_list = [];
-
-// foreach ($cart_items as $key => $item) {
-//     $pid = $item['product_id'];
-//     $color = $item['color'];
-//     $size = $item['size'];
-
-//     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
-//     $stmt->execute([$color]);
-//     $c_row = $stmt->fetch();
-
-//     $current_stock = 0;
-//     if ($c_row) {
-//         $cid = $c_row->color_id;
-//         $stmt = $_db->prepare("SELECT product_qty FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ?");
-//         $stmt->execute([$pid, $cid, $size]);
-//         $v_row = $stmt->fetch();
-//         if ($v_row) $current_stock = $v_row->product_qty;
-//     }
-
-//     $item['real_stock'] = $current_stock;
-
-//     // Separate into lists
-//     if ($current_stock > 0) {
-//         if ($item['qty'] > $current_stock) {
-//             $item['qty'] = $current_stock;
-//             $_SESSION['cart'][$key]['qty'] = $current_stock;
-//         }
-//         $available_list[$key] = $item;
-//     } else {
-//         $oos_list[$key] = $item;
-//     }
-// }
-
-// --- 1. 获取 Session 购物车数据 ---
+// --- Session Cart Data ---
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
 $oos_list = [];
@@ -164,28 +128,33 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size  = $item['size'];
 
+    // 1. Get Variant Data
     $stmt = $_db->prepare("SELECT product_status, product_qty
-                            FROM product_variant
-                            WHERE product_id = ?
-                            AND color_id = ?
-                            AND size = ?
-                            LIMIT 1
-                        ");
+                           FROM product_variant
+                           WHERE product_id = ?
+                           AND color_id = (SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1)
+                           AND size = ?
+                           LIMIT 1");
+
     $stmt->execute([$pid, $color, $size]);
-    $db_info = $stmt->fetch();
+    $db_info = $stmt->fetch(PDO::FETCH_ASSOC); 
 
-    $item['product_status'] = $db_info->product_status ?? 'Inactive';
-    $item['real_stock']     = (int)($db_info->product_qty ?? 0);
+    // 2. Set Status 
+    $item['product_status'] = $db_info['product_status'] ?? 'Inactive';
+    $item['real_stock']     = (int)($db_info['product_qty'] ?? 0);
 
+    // 3. Categorize Item
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
+        // Stock Check
         if ($item['qty'] > $item['real_stock']) {
             $item['qty'] = $item['real_stock'];
             $_SESSION['cart'][$key]['qty'] = $item['real_stock'];
         }
         $available_list[$key] = $item;
     } else {
+        // If inactive or OOS
         if ($item['product_status'] !== 'Active') {
-            $item['real_stock'] = 0;
+            $item['real_stock'] = 0; 
         }
         $oos_list[$key] = $item;
     }
@@ -193,14 +162,12 @@ foreach ($cart_items as $key => $item) {
 
 $final_cart_display = $available_list + $oos_list;
 
-// // Merge: Available first, then OOS at bottom
-// $final_cart_display = $available_list + $oos_list;
-
 // Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
 $sort_dir = isset($_GET['dir']) ? $_GET['dir'] : '';
-if ($sort_col && !empty($final_cart_display)) {
-    uasort($final_cart_display, function ($a, $b) use ($sort_col, $sort_dir) {
+
+if ($sort_col && !empty($available_list)) {
+    uasort($available_list, function ($a, $b) use ($sort_col, $sort_dir) {
         if ($sort_col == 'total') {
             $valA = $a['price'] * $a['qty'];
             $valB = $b['price'] * $b['qty'];
@@ -213,10 +180,9 @@ if ($sort_col && !empty($final_cart_display)) {
         }
 
         if ($valA == $valB) {
-            return 0;
+            return 0; 
         }
 
-        // 3. Handle Sort Direction
         if ($sort_dir == 'asc') {
             return ($valA < $valB) ? -1 : 1;
         } else {
@@ -224,6 +190,8 @@ if ($sort_col && !empty($final_cart_display)) {
         }
     });
 }
+
+$final_cart_display = $available_list + $oos_list;
 
 function is_active_sort($col, $dir)
 {
@@ -358,8 +326,14 @@ include '../../layout/_shop-header.php';
                                             </select>
                                         </div>
 
-                                        <?php if ($is_oos): ?>
-                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">OUT OF STOCK</div>
+                                        <?php if ($row['product_status'] !== 'Active'): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                VARIANT UNAVAILABLE
+                                            </div>
+                                        <?php elseif ($is_oos): ?>
+                                            <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
+                                                OUT OF STOCK
+                                            </div>
                                         <?php endif; ?>
                                     </div>
                                 </div>

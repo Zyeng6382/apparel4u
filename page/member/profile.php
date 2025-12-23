@@ -56,6 +56,7 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
 
 // --- 2. HANDLE ORDER CANCELLATION ---
 $cancel_msg = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
     $oid_to_cancel = $_POST['cancel_order_id'];
 
@@ -195,6 +196,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     unset($_SESSION['temp_email_otp']);
 }
 
+// update password
+$pw_msg = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
+
+    $current = $_POST['current_password'];
+    $new     = $_POST['new_password'];
+    $confirm = $_POST['confirm_password'];
+
+    if (!password_verify($current, $user->password)) {
+        $pw_msg = 'Current password is incorrect.';
+    } elseif ($new !== $confirm) {
+        $pw_msg = 'New passwords do not match.';
+    } elseif (strlen($new) < 8) {
+        $pw_msg = 'Password must be at least 8 characters.';
+    } else {
+        $hash = password_hash($new, PASSWORD_DEFAULT);
+
+        $stmt = $_db->prepare("
+            UPDATE customer SET password = ? WHERE customer_id = ?
+        ");
+        $stmt->execute([$hash, $_user['id']]);
+
+        $pw_msg = 'Password updated successfully.';
+    }
+}
+
 $_title = 'My Profile';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
@@ -240,6 +268,19 @@ include '../../layout/_shop-header.php';
         color: #aaa;
         font-size: 13px;
     }
+
+    .user-avatar:hover .photo-preview {
+        opacity: 0.8;
+        /* subtle hover feedback */
+        transition: 0.3s;
+    }
+
+    .btn-change-photo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+    }
 </style>
 
 <div class="shop-wrapper" style="background-color: #fafafa;">
@@ -248,8 +289,24 @@ include '../../layout/_shop-header.php';
 
         <aside class="profile-sidebar">
             <div class="user-badge">
-                <div class="user-avatar">
-                    <img src="<?php echo $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                <div class="user-avatar photo-uploader"
+                    data-upload-url="/Apparel4U/page/reusable/update-photo.php"
+                    data-id="<?= $_user['id'] ?>"
+                    data-table="customer"
+                    data-id-column="customer_id"
+                    data-column="profile_pic"
+                    data-folder="/Apparel4U/image/user"
+                    style="position: relative; width:120px; height:120px; border-radius:50%; overflow:hidden; cursor:pointer;">
+
+                    <img class="photo-preview"
+                        src="<?= $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                        alt="User Avatar"
+                        style="width:100%; height:100%; object-fit:cover;">
+
+                    <button type="button" class="btn-change-photo"
+                        style="position:absolute; bottom:0; right:0; background:#000000aa; color:#fff; border:none; border-radius:50%; width:30px; height:30px;">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
                 </div>
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
@@ -645,38 +702,79 @@ include '../../layout/_shop-header.php';
                 </div>
             </section>
 
+            <!-- UPDATE PASSWORD -->
             <section id="password" class="content-section">
-                <h2 class="section-title">Update Password</h2>
+                <?php if (!empty($pw_msg)): ?>
+                    <div id="statusAlert" class="alert-box <?= str_contains($pw_msg, 'successfully') ? 'success' : 'error' ?>">
+                        <i class="fa-solid <?= str_contains($pw_msg, 'successfully')
+                                                ? 'fa-check-circle'
+                                                : 'fa-circle-exclamation'
+                                            ?>"></i>
+                        <?php echo htmlspecialchars($pw_msg); ?>
+                    </div>
+                <?php endif; ?>
 
                 <div class="profile-card">
-                    <div class="profile-grid">
+                    <div class="card-header">
+                        <h2 class="section-title">Update Password</h2>
 
-                        <div class="form-group">
-                            <label>Current Password</label>
-                            <input type="password" class="form-input" placeholder="Enter current password">
-                        </div>
-
-                        <div class="form-group">
-                            <label>New Password</label>
-                            <input type="password" class="form-input" placeholder="Enter new password">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Confirm New Password</label>
-                            <input type="password" class="form-input" placeholder="Confirm new password">
-                        </div>
-
-                    </div>
-
-                    <div style="text-align: right; margin-top: 20px;">
-                        <button class="btn btn-primary" disabled>
-                            Update Password
+                        <button type="button"
+                            id="pwEditBtn"
+                            class="btn btn-primary btn-sm"
+                            onclick="togglePasswordEdit(true)">
+                            <i class="fa-solid fa-pen"></i> Update Password
                         </button>
+
+                        <div id="pwEditActions" class="action-buttons" style="display:none;">
+                            <button type="button"
+                                class="btn btn-secondary"
+                                onclick="togglePasswordEdit(false)">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                form="passwordForm"
+                                class="btn btn-success">
+                                Save Changes
+                            </button>
+                        </div>
                     </div>
 
-                    <p style="font-size:13px; color:#777; margin-top:10px;">
-                        * Password update functionality will be enabled soon.
-                    </p>
+                    <form method="POST" id="passwordForm">
+                        <input type="hidden" name="update_password" value="1">
+                        <input type="hidden" id="pwHasError"
+                            value="<?= !empty($pw_msg) && !str_contains($pw_msg, 'successfully') ? '1' : '0' ?>">
+
+
+                        <div class="profile-grid" style="grid-template-columns:1fr;max-width:400px;">
+                            <div class=" form-group">
+                                <label>Current Password</label>
+                                <input type="password"
+                                    name="current_password"
+                                    class="form-input pw-input"
+                                    placeholder="Enter current password"
+                                    disabled required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password"
+                                    name="new_password"
+                                    class="form-input pw-input"
+                                    placeholder="Enter new password"
+                                    disabled required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password"
+                                    name="confirm_password"
+                                    class="form-input pw-input"
+                                    placeholder="Confirm new password"
+                                    disabled required>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>
@@ -684,5 +782,6 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script src="/Apparel4U/js/member.js"></script>
+<script src="/Apparel4U/js/photo-uploader.js"></script>
 
 <?php include '../../layout/_foot.php'; ?>

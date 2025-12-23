@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $_title = 'Reset Password';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
 <div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">

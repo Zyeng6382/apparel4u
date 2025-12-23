@@ -39,10 +39,11 @@ include '../../layout/_shop-header.php';
 
 // 3. FETCH FROM DB
 $display_products = [];
-$sql = "SELECT p.product_id, p.name, p.price, 
-       (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
-       FROM product p 
-       WHERE p.$filter_col = ? AND p.product_status = 'Active'";
+$sql = "SELECT DISTINCT p.product_id, p.name, p.price, 
+        (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
+        FROM product p 
+        JOIN product_variant pv ON p.product_id = pv.product_id
+        WHERE p.audience_type = ? AND pv.product_status = 'Active'";
 
 $stmt = $_db->prepare($sql);
 $stmt->execute([$filter_val]);
