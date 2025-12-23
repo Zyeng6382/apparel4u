@@ -2,7 +2,6 @@
 require '../../_base.php';
 require 'functions.php';
 include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
 
 $_title = 'Product Management';
 
@@ -19,6 +18,7 @@ $jsonColors   = json_encode($colors);
 </script>
 
 <div class="main">
+    <?php include '../../layout/_shop-header.php'; ?>
     <div id="contentArea">
         <div class="product-controls">
 
@@ -87,7 +87,7 @@ $jsonColors   = json_encode($colors);
             </div>
 
             <div style="flex: 1;"></div>
-            <div class="item-count" style="margin-right: 15px; margin-top: 15px; align-self: center;">
+            <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
                 <span id="totalItems">0</span> items found
             </div>
             <a href="add-product.php" class="add-product-btn" style="text-decoration:none;">+ Add Product</a>
@@ -139,5 +139,3 @@ $jsonColors   = json_encode($colors);
 </div>
 
 <script src="/Apparel4U/js/product.js"></script>
-
-<?php include '../../layout/_foot.php'; ?>

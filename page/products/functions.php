@@ -224,14 +224,16 @@ function group_variants_for_grid($rawVariants, $rawImages)
             $grouped[$cid] = [
                 'color_name' => $v['color_name'],
                 'color_code' => $v['color_code'],
-                'quantities' => [],
-                'ids'        => [],
-                'status'     => $v['product_status'],
+                'sizes'      => [],
                 'images'     => []
             ];
         }
-        $grouped[$cid]['quantities'][$v['size']] = $v['product_qty'];
-        $grouped[$cid]['ids'][$v['size']] = $v['variant_id'];
+
+        $grouped[$cid]['sizes'][$v['size']] = [
+            'qty'    => $v['product_qty'],
+            'id'     => $v['variant_id'],
+            'status' => $v['product_status']
+        ];
     }
     foreach ($rawImages as $img) {
         $cid = $img['color_id'];
@@ -281,7 +283,7 @@ function update_main_product_info($id, $data)
     ]);
 }
 
-function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix, $status)
+function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix)
 {
     global $_db;
     $createdOrUpdatedIds = [];
@@ -290,24 +292,30 @@ function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix, $st
     $stmt->execute([$color_id]);
     $colorCode = $stmt->fetchColumn();
 
-    $quantities = $row['quantities'] ?? [];
-    $submittedIds = $row['ids'] ?? [];
+    // The data now comes from $row['sizes']
+    $sizesData = $row['sizes'] ?? [];
 
-    foreach ($quantities as $sizeLabel => $qtyValue) {
-        $qty = intval($qtyValue);
-        $existingVid = $submittedIds[$sizeLabel] ?? '';
+    foreach ($sizesData as $sizeLabel => $data) {
+        $qty = intval($data['qty'] ?? 0);
+        $status = $data['status'] ?? 'Active'; // <--- Get Status from Size
+        $existingVid = $data['id'] ?? '';
 
-        if ($qty > 0) {
+        // Only save if Qty > 0 OR if it's an existing record we are updating
+        if ($qty > 0 || !empty($existingVid)) {
             $finalSKU = $prodCodePrefix . '-' . $colorCode . '-' . $sizeLabel;
 
             if (!empty($existingVid)) {
+                // UPDATE
                 $sql = "UPDATE product_variant SET sku = ?, product_qty = ?, color_id = ?, product_status = ? WHERE variant_id = ?";
                 $stmt = $_db->prepare($sql);
                 $stmt->execute([$finalSKU, $qty, $color_id, $status, $existingVid]);
                 $createdOrUpdatedIds[] = $existingVid;
             } else {
-                $newVid = insert_variant_record($product_id, $color_id, $finalSKU, $qty, $sizeLabel, $status);
-                $createdOrUpdatedIds[] = $newVid;
+                // INSERT
+                if ($qty > 0) { // Only insert new if qty > 0
+                    $newVid = insert_variant_record($product_id, $color_id, $finalSKU, $qty, $sizeLabel, $status);
+                    $createdOrUpdatedIds[] = $newVid;
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 <?php
 require '../../_base.php';
-
+include '../../layout/_head.php';
 auth('Admin');
 
 require 'functions.php';
@@ -38,9 +38,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo "<script>alert('" . addslashes($result) . "');</script>";
     }
 }
-
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
 $colors = get_all_colors();
 ?>
 
@@ -50,6 +47,7 @@ $colors = get_all_colors();
 </script>
 
 <div class="main">
+    <?php include '../../layout/_shop-header.php'; ?>
     <div id="contentArea">
         <h2 style="margin-bottom: 20px;">Add New Product</h2>
         <form method="POST" enctype="multipart/form-data" id="productForm">
@@ -122,12 +120,11 @@ $colors = get_all_colors();
                     <table class="variants-table">
                         <thead>
                             <tr>
-                                <th style="width: 200px;">Image</th>
-                                <th style="width: 150px;">Color</th>
-                                <th>Inventory (Size & Qty)</th>
-                                <th style="width: 100px;">Status</th>
-                                <th style="width: 150px;">SKU (Preview)</th>
-                                <th style="width: 50px;"></th>
+                                <th class="col-image">Image</th>
+                                <th class="col-color">Color</th>
+                                <th>Inventory (Size, Qty & Status)</th>
+                                <th class="col-sku">SKU (Preview)</th>
+                                <th class="col-action"></th>
                             </tr>
                         </thead>
                         <tbody id="variantTableBody">
@@ -147,17 +144,15 @@ $colors = get_all_colors();
 
 <template id="variantRowTemplate">
     <tr class="variant-row">
-
-        <td style="width: 200px;">
+        <td class="col-image">
             <div class="image-upload-wrapper">
                 <input type="file" name="variants[{INDEX}][image][]" multiple accept="image/*" class="table-input-file">
                 <div class="image-preview-container"></div>
             </div>
         </td>
 
-        <td style="width: 140px;">
-            <select name="variants[{INDEX}][color]" class="variant-color table-select" required>
-            </select>
+        <td class="col-color">
+            <select name="variants[{INDEX}][color]" class="variant-color table-select" required></select>
             <div class="custom-color-wrapper custom-color-box">
                 <input type="text" name="variants[{INDEX}][custom_name]" placeholder="Name" class="input-custom-name">
                 <input type="text" name="variants[{INDEX}][custom_code]" class="custom-code input-custom-code" placeholder="Code" maxlength="4">
@@ -166,61 +161,47 @@ $colors = get_all_colors();
 
         <td>
             <div class="inventory-grid">
-                <div class="inventory-item">
-                    <span class="size-tag">XXS</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][XXS]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][XXS]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">XS</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][XS]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][XS]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">S</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][S]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][S]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">M</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][M]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][M]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">L</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][L]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][L]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">XL</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][XL]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][XL]" class="qty-input" placeholder="-" min="0">
-                </div>
-                <div class="inventory-item">
-                    <span class="size-tag">XXL</span>
-                    <input type="hidden" name="variants[{INDEX}][ids][XXL]" class="id-input">
-                    <input type="number" name="variants[{INDEX}][quantities][XXL]" class="qty-input" placeholder="-" min="0">
-                </div>
+                <?php
+                $sizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+                foreach ($sizes as $size):
+                ?>
+                    <div class="inventory-item">
+                        <span class="size-label"><?= $size ?></span>
+
+                        <input type="hidden" name="variants[{INDEX}][sizes][<?= $size ?>][id]" class="id-input">
+
+                        <input type="number"
+                            name="variants[{INDEX}][sizes][<?= $size ?>][qty]"
+                            class="qty-input"
+                            placeholder="0"
+                            min="0">
+
+                        <div class="status-wrapper">
+                            <input type="hidden"
+                                name="variants[{INDEX}][sizes][<?= $size ?>][status]"
+                                class="status-value"
+                                value="Inactive">
+
+                            <label class="switch">
+                                <input type="checkbox" class="status-checkbox">
+                                <span class="slider round"></span>
+                            </label>
+
+                            <span class="status-label">Inactive</span>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </td>
 
-        <td style="width: 100px;">
-            <select name="variants[{INDEX}][status]" class="table-select variant-status">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-            </select>
+        <td class="col-sku">
+            <div class="sku-display-box" style="font-size: 12px; color: #555;"></div>
         </td>
 
-        <td style="width: 160px;">
-            <div class="sku-display-box"></div>
-        </td>
-
-        <td style="width: 50px; text-align: center;">
-            <button type="button" class="remove-row-btn btn-remove-row">&times;</button>
+        <td class="col-action">
+            <button type="button" class="remove-row-btn" title="Remove Row">−</button>
         </td>
     </tr>
 </template>
 
 <script src="/Apparel4U/js/product.js"></script>
-
-<?php include '../../layout/_foot.php'; ?>

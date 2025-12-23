@@ -1,24 +1,22 @@
-/* --- Page Background (So white cards stand out) --- */
+/* 1. GLOBAL & CARD STYLES */
 body, .main, #contentArea {
-    background-color: #f4f6f9; /* Light Gray Background */
+    background-color: #f4f6f9;
 }
 
-/* --- THE CARD STYLE --- */
 .card-section {
     background-color: #ffffff;
-    border-radius: 8px;           /* Rounded Corners */
-    padding: 25px;                /* Inner spacing */
-    margin-bottom: 25px;          /* Space between cards */
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05); /* Subtle shadow */
-    border: 1px solid #e1e4e8;    /* Thin border */
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border: 1px solid #e1e4e8;
 }
 
-/* Update Header within cards */
 .section-title {
     margin-top: 0;
     margin-bottom: 20px;
     padding-bottom: 10px;
-    border-bottom: 1px solid #eee; /* Line under the title inside the card */
+    border-bottom: 1px solid #eee;
     color: #333;
     font-size: 1.1em;
     font-weight: 700;
@@ -26,14 +24,6 @@ body, .main, #contentArea {
     letter-spacing: 0.5px;
 }
 
-/* --- Tweaks for horizontal layout inside cards --- */
-.form-row {
-    display: flex;
-    gap: 20px;
-    margin-bottom: 15px;
-}
-
-/* --- Header Layout for Flex items --- */
 .section-header-flex {
     display: flex;
     justify-content: space-between;
@@ -42,13 +32,11 @@ body, .main, #contentArea {
     margin-bottom: 15px;
 }
 
-/* =========================================
-   1. FORM LAYOUT & GROUPS
-   ========================================= */
-.form-section {
-    margin-bottom: 30px;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 20px;
+/* 2. FORM LAYOUT & INPUTS */
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
 }
 
 .form-group {
@@ -64,17 +52,9 @@ body, .main, #contentArea {
     color: #444;
 }
 
-.form-col-lg {
-    flex: 2;
-    min-width: 250px;
-}
+.form-col-lg { flex: 2; min-width: 250px; }
+.form-col-sm { flex: 1; min-width: 150px; }
 
-.form-col-sm {
-    flex: 1;
-    min-width: 150px;
-}
-
-/* Standard Inputs */
 .form-input, 
 .form-select, 
 .form-textarea {
@@ -85,13 +65,17 @@ body, .main, #contentArea {
     box-sizing: border-box;
 }
 
-.form-textarea {
-    resize: vertical;
+.form-textarea { resize: vertical; }
+
+.form-actions {
+    margin-top: 30px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
 }
 
-/* =========================================
-   2. VARIANTS TABLE LAYOUT
-   ========================================= */
+/* 3. VARIANTS TABLE */
 .variants-header {
     display: flex;
     justify-content: space-between;
@@ -116,17 +100,12 @@ body, .main, #contentArea {
     vertical-align: middle;
 }
 
-.variants-table tbody tr {
-    border-bottom: 1px solid #eee;
-}
-
 .variants-table td {
     padding: 12px 8px;
     vertical-align: top;
     border-bottom: 1px solid #eee;
 }
 
-/* Table Specific Inputs */
 .table-select {
     width: 100%;
     padding: 5px;
@@ -134,11 +113,13 @@ body, .main, #contentArea {
     border-radius: 3px;
 }
 
-/* =========================================
-   3. NEW FEATURES (Image, Grid, SKU)
-   ========================================= */
+/* Column Width Helpers */
+.col-image { width: 200px; }
+.col-color { width: 180px; }
+.col-sku   { width: 200px; }
+.col-action { width: 50px; text-align: center; }
 
-/* A. Image Upload & Preview Cell */
+/* 4. IMAGES & CUSTOM COLORS */
 .image-upload-wrapper {
     width: 100%;
     min-height: 80px;
@@ -166,7 +147,6 @@ body, .main, #contentArea {
     background: #f0f0f0;
 }
 
-/* B. Custom Color Inputs */
 .custom-color-wrapper {
     display: none;
     margin-top: 5px;
@@ -175,48 +155,60 @@ body, .main, #contentArea {
 .input-custom-name { width: 90px; font-size: 12px; padding: 3px; border: 1px solid #ccc; }
 .input-custom-code { width: 60px; font-size: 12px; text-transform: uppercase; padding: 3px; border: 1px solid #ccc; }
 
-/* C. Inventory Grid (Size & Qty) */
+/* 5. INVENTORY GRID (Size + Qty + Toggle) */
 .inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-    background: #fff;
-    padding: 6px;
-    border: 1px solid #eee;
-    border-radius: 4px;
-    max-width: 700px;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
 }
 
 .inventory-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    width: 80px;
+    border: 1px solid #ddd;
+    padding: 5px;
+    border-radius: 6px;
     background: #f9f9f9;
-    padding: 3px 6px;
-    border-radius: 3px;
-    border: 1px solid #eee;
 }
 
-.size-tag {
-    font-weight: 700;
+.size-label {
+    font-weight: bold;
     font-size: 11px;
-    color: #555;
-    width: 25px;
+    margin-bottom: 3px;
+    color: #333;
 }
 
 .qty-input {
-    width: 50px;
-    padding: 3px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
+    width: 100%;
     text-align: center;
     font-size: 12px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    margin-bottom: 5px;
+    padding: 2px;
 }
-/* Hide number arrows */
+
+/* Hide number arrows on input */
 .qty-input::-webkit-outer-spin-button,
 .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* D. SKU List Box */
+.status-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.status-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ccc;
+    transition: color 0.3s;
+}
+
+/* 6. SKU BOX & BUTTONS */
 .sku-display-box {
     width: 100%;
     min-height: 60px;
@@ -232,29 +224,69 @@ body, .main, #contentArea {
     white-space: pre-wrap;
 }
 
-/* =========================================
-   4. BUTTONS & ACTIONS
-   ========================================= */
-.form-actions {
-    margin-top: 30px;
-    text-align: right;
-    display: flex;
-    justify-content: flex-end;
-    gap: 15px;
-}
-
-/* Red "Remove" Button (X) */
-.btn-remove-row {
-    background-color: #fff;
-    color: #dc3545;
-    border: 1px solid #dc3545;
+/* Red "Remove" Button (Minus Circle) */
+.remove-row-btn {
     width: 30px;
     height: 30px;
-    border-radius: 4px;
+    border-radius: 50%;
+    background-color: #ffebee;
+    color: #c62828;
+    border: 1px solid #ffcdd2;
+    font-size: 24px;
+    line-height: 28px;
+    padding: 0;
     cursor: pointer;
-    font-weight: bold;
+    transition: all 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
+    outline: none;
 }
-.btn-remove-row:hover { background-color: #dc3545; color: white; }
+
+.remove-row-btn:hover {
+    background-color: #d32f2f;
+    color: white;
+    border-color: #d32f2f;
+    box-shadow: 0 2px 5px rgba(211, 47, 47, 0.3);
+}
+
+.remove-row-btn:active {
+    transform: scale(0.95);
+}
+
+/* 7. TOGGLE SWITCH STYLES */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 18px;
+    margin-bottom: 2px;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider { background-color: #28a745; }
+input:checked + .slider:before { transform: translateX(16px); }
+
+.switch:hover .slider { box-shadow: 0 0 1px #2196F3; }
