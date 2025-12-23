@@ -182,9 +182,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
                 <th>Price (RM)</th>
                 <th>Subtotal (RM)</th>
             </tr>
-            <?php $total = 0;
-            foreach ($items as $i): $sub = $i->order_qty * $i->price;
-                $total += $sub; ?>
+            <?php foreach ($items as $i): $sub = $i->order_qty * $i->price; ?>
                 <tr>
                     <td><?= htmlspecialchars($i->name) ?></td>
                     <td><?= $i->order_qty ?></td>
@@ -194,7 +192,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
             <?php endforeach; ?>
             <tr>
                 <th colspan="3" style="text-align:right">Total</th>
-                <th>RM <?= number_format($total, 2) ?></th>
+                <th>RM <?= number_format($order->total_amount, 2) ?></th>
             </tr>
         </table>
     </div>
