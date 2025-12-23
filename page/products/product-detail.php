@@ -83,51 +83,61 @@ foreach ($variants as $v) {
     $status_data[$key] = $v->product_status;
 }
 
-// 8. FETCH VOUCHER DATA (For "Buy Now" Logic)
-$current_user_id = $_user['id'];
-
-// A. Get Membership Level
-try {
-    $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
-    $stmt->execute([$current_user_id]);
-    $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($user_data && !empty($user_data['membership_lvl'])) {
-        $currentLevel = trim($user_data['membership_lvl']);
-    }
-} catch (Exception $e) {
-}
-
-// B. Get Used Voucher IDs
+// 8. FETCH VOUCHER DATA (Corrected Logic)
+$current_user_id = $_user['id'] ?? null;
+$currentLevel = null; // Default: Guests have NO level
 $used_voucher_ids = [];
-try {
-    $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$current_user_id]);
-    $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-} catch (Exception $e) {
+
+// Only check database if user is actually logged in
+if ($current_user_id) {
+    // A. Get Membership Level
+    try {
+        $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
+        $stmt->execute([$current_user_id]);
+        $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($user_data && !empty($user_data['membership_lvl'])) {
+            $currentLevel = trim($user_data['membership_lvl']);
+        } else {
+            // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
+            // Or keep null if your system enforces levels strict.
+            $currentLevel = 'Bronze'; 
+        }
+    } catch (Exception $e) { }
+
+    // B. Get Used Voucher IDs (Only for logged in users)
+    try {
+        $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
+        $stmt->execute([$current_user_id]);
+        $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Exception $e) { }
 }
 
 // C. Get Available Vouchers
 $available_vouchers = [];
-try {
-    $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
-    $stmt->execute([$currentLevel]);
-    $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    foreach ($db_vouchers as $v) {
-        $jsType = ($v['voucher_type'] === 'Percentage-Off') ? 'percent' : 'fixed';
-        $displayLabel = ($jsType === 'fixed')
-            ? 'RM ' . number_format($v['discount_value'], 2) . ' OFF'
-            : ($v['discount_value'] * 100) . '% Discount';
+// ★ KEY CHANGE: Only fetch vouchers if $currentLevel is NOT null
+if ($currentLevel) {
+    try {
+        $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
+        $stmt->execute([$currentLevel]);
+        $db_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $available_vouchers[] = [
-            'id'        => $v['voucher_id'],
-            'type'      => $jsType,
-            'value'     => (float)$v['discount_value'],
-            'min_spend' => (float)$v['minimum_spend'],
-            'label'     => $displayLabel
-        ];
-    }
-} catch (Exception $e) {
+        foreach ($db_vouchers as $v) {
+            $jsType = ($v['voucher_type'] === 'Percentage-Off') ? 'percent' : 'fixed';
+            $displayLabel = ($jsType === 'fixed')
+                ? 'RM ' . number_format($v['discount_value'], 2) . ' OFF'
+                : ($v['discount_value'] * 100) . '% Discount';
+
+            $available_vouchers[] = [
+                'id'        => $v['voucher_id'],
+                'type'      => $jsType,
+                'value'     => (float)$v['discount_value'],
+                'min_spend' => (float)$v['minimum_spend'],
+                'label'     => $displayLabel
+            ];
+        }
+    } catch (Exception $e) { }
 }
 
 $_title = $product->name;
