@@ -1,0 +1,629 @@
+/* =========================================
+   18. USER PROFILE PAGE
+   ========================================= */
+
+.profile-layout {
+    display: flex;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    min-height: 60vh;
+    align-items: flex-start;
+}
+
+/* Sidebar */
+.profile-sidebar {
+    width: 280px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 30px;
+    position: sticky;
+    top: 100px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.02);
+}
+
+.user-badge {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #5e3f44;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 15px;
+    font-family: 'Playfair Display', serif;
+}
+
+.profile-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    color: #555;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+.profile-nav a:hover,
+.profile-nav a.active {
+    background: #f9f9f9;
+    color: #5e3f44;
+    font-weight: 600;
+}
+
+/* Content Area */
+.profile-content {
+    flex: 1;
+}
+
+.content-section {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 35px;
+    margin-bottom: 30px;
+    scroll-margin-top: 100px;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: #5e3f44;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+/* Info Grid*/
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.info-box label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.info-box div {
+    font-weight: 500;
+    color: #333;
+    font-size: 15px;
+}
+
+/* Address Cards */
+.address-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 15px;
+}
+
+.address-card {
+    border: 1px solid #eee;
+    padding: 20px;
+    border-radius: 6px;
+    background: #fafafa;
+}
+
+.tag {
+    background: #e0e0e0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    margin-left: 10px;
+    font-weight: bold;
+    color: #555;
+}
+
+/* Order History */
+.order-card {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.order-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.order-body {
+    padding: 20px;
+}
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-Preparing {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.status-Shipping {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.status-Completed {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-Cancelled {
+    background: #ffebee;
+    color: #c62828;
+}
+
+/* Cancel Button */
+.btn-cancel {
+    background: #fff;
+    border: 1px solid #c62828;
+    color: #c62828;
+    padding: 6px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-cancel:hover {
+    background: #c62828;
+    color: #fff;
+}
+
+/* .alert-success {
+    background: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+} */
+
+/* --- Edit Button --- */
+/* .btn-edit-profile {
+    background: none;
+    border: 1px solid #5e3f44;
+    color: #5e3f44;
+    padding: 5px 15px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    float: right;
+    Places it to the right of the header
+} */
+
+/* --- Card Container --- */
+.profile-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    padding: 30px;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #333;
+}
+
+/* --- Header Section --- */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 15px;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+}
+
+/* --- Grid Layout --- */
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    /* Responsive columns */
+    gap: 25px;
+}
+
+/* --- Form Fields --- */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #95a5a6;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+
+.input-wrapper {
+    position: relative;
+    min-height: 40px;
+    /* Keeps height consistent */
+}
+
+/* View Mode Text */
+.view-text,
+.static-text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #2c3e50;
+    padding: 8px 0;
+    display: block;
+    border-bottom: 1px solid transparent;
+    /* Prevents jump on switch */
+}
+
+/* Edit Mode Input */
+.form-input {
+    display: none;
+    /* Hidden by default */
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 1rem;
+    color: #333;
+    transition: border-color 0.3s;
+    background-color: #fcfcfc;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #3498db;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* --- Buttons --- */
+.btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+}
+
+.btn-secondary {
+    background: #e0e0e0;
+    color: #555;
+}
+
+.btn-secondary:hover {
+    background: #d0d0d0;
+}
+
+.btn-success {
+    background: #2ecc71;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #27ae60;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* Alert Box */
+.alert-box.success {
+    background: #d4edda;
+    color: #155724;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+.btn-edit-profile:hover {
+    background: #5e3f44;
+    color: #fff;
+}
+
+#profileForm.is-editing .view-text {
+    display: none;
+}
+
+#profileForm.is-editing .form-input {
+    display: block;
+}
+
+
+/* --- Modal Overlay --- */
+.modal-overlay {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    /* Dim background */
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Modal Box --- */
+.modal-box {
+    background: #fff;
+    width: 400px;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    position: relative;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* --- Form Elements --- */
+.modal-title {
+    color: #5e3f44;
+    margin-top: 0;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.address-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+}
+
+.form-input:focus {
+    border-color: #5e3f44;
+    outline: none;
+}
+
+/* --- INLINE EDITING: STRONG OVERRIDES --- */
+
+/* 1. Container setup */
+/* .field-container {
+    position: relative;
+    min-height: 30px;
+} */
+
+/* 2. Text styling (View Mode) */
+/* #personalInfoGrid .view-text {
+    display: block;
+    font-weight: 500;
+    color: #333;
+    padding: 8px 0;
+} */
+
+/* 3. Input styling (Edit Mode) - Using !important to override global styles */
+/* #personalInfoGrid .edit-input {
+    display: none; Hidden by default
+    width: 100%;
+    padding: 8px 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #ddd !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: inherit;
+    font-size: 15px;
+    color: #333;
+    outline: none;
+} */
+
+/* 4. ACTIVE EDITING STATE */
+
+/* #personalInfoGrid .view-text {
+    display: block !important; 
+    padding: 8px 0;
+    font-weight: 500;
+    color: #333;
+} */
+
+/* #personalInfoGrid .edit-input {
+    display: none !important; Force hide the input
+} */
+
+/* 3. EDITING STATE (After clicking Edit Button)
+   - Text is HIDDEN
+   - Input is VISIBLE and styled minimally
+*/
+
+/* HIDE the text */
+/* #personalInfoGrid.is-editing .view-text {
+    display: none !important;
+} */
+
+/* SHOW the input */
+/* #personalInfoGrid.is-editing .edit-input {
+    display: block !important; */
+
+/* Remove the ugly white box styles */
+/* background-color: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #5e3f44 !important; Only bottom border
+    border-radius: 0 !important;
+    box-shadow: none !important;
+     */
+/* Match text font */
+/* padding: 8px 0 !important;
+    width: 100%;
+    color: #333;
+    outline: none;
+} */
+
+/* 5. Button Group Logic
+#headerActions .action-buttons {
+    display: none;
+    gap: 10px;
+} */
+
+/* #headerActions.is-editing-actions .action-buttons {
+    display: flex; Show Save/Cancel buttons
+} */
+
+/* #headerActions.is-editing-actions .btn-edit-profile {
+    display: none; Hide 'Edit Profile' button
+} */
+
+/* .btn-cancel-edit {
+    background: white;
+    border: 1px solid #ccc;
+    color: #555;
+    padding: 6px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+} */
+
+/* .btn-cancel-edit:hover { background: #f5f5f5; }
+Alert Message
+.alert-msg {
+    padding: 10px;
+    background-color: #d4edda;
+    color: #155724;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    border: 1px solid #c3e6cb;
+} */
+
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Modal Box */
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.close-btn {
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+.btn-icon {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 5px 8px;
+    transition: 0.2s;
+}
+
+.btn-icon:hover {
+    background: #f0f0f0;
+}

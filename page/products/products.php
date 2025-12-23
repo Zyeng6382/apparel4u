@@ -2,9 +2,8 @@
 require '../../_base.php';
 require 'functions.php';
 include '../../layout/_head.php';
-include '../../layout/_sidebar.php';
+include '../../layout/_shop-header.php';
 
-// $currentPage = 'products';
 $_title = 'Product Management';
 
 $products = get_all_products();
@@ -20,8 +19,6 @@ $jsonColors   = json_encode($colors);
 </script>
 
 <div class="main">
-    <?php include '../../layout/_admin-header.php'; ?>
-
     <div id="contentArea">
         <div class="product-controls">
 

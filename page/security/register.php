@@ -87,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $_title = 'Register';
 include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
 <div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
@@ -125,4 +126,6 @@ include '../../layout/_head.php';
     <?php endif; ?>
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+</body>
+
+</html>

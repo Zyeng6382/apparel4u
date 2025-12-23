@@ -1,9 +1,14 @@
 <?php
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Database setup
 $_db = new PDO('mysql:dbname=apparel4u', 'root', '', [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
 ]);
 
 // Redirect to URL
@@ -58,6 +63,39 @@ function generate_new_id($table, $column, $prefix)
     $padLength = $totalLength - strlen($prefix);
 
     return $prefix . str_pad($val + 1, $padLength, '0', STR_PAD_LEFT);
+}
+
+// Validation
+function is_email($value) {
+    $value = trim($value);
+    return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+function is_phone($value) {
+    $clean_number = preg_replace('/[\s\-\(\)]+/', '', $value);
+    return preg_match('/^(\+?6)?(01)[0-46-9][0-9]{7,8}$/', $clean_number);
+}
+
+function is_pin($value) {
+    $value = trim($value);
+        return preg_match('/^\d{6}$/', $value);
+}
+
+function is_strong_password($value) {
+    if (strlen($value) < 8) return false;
+    
+    if (!preg_match("#[0-9]+#", $value)) return false;
+    
+    if (!preg_match("#[A-Z]+#", $value)) return false;
+
+    if (!preg_match("#[a-z]+#", $value)) return false;
+
+    return true;
+}
+
+function is_date($value, $format = 'Y-m-d') {
+    $d = DateTime::createFromFormat($format, $value);
+    return $d && $d->format($format) === $value;
 }
 
 //phpmailer setup

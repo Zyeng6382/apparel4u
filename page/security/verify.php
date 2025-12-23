@@ -40,4 +40,6 @@ include '../../layout/_head.php';
     <p><?= $message ?></p>
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+</body>
+
+</html>

@@ -78,4 +78,6 @@ include '../../layout/_head.php';
     </form>
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+</body>
+
+</html>

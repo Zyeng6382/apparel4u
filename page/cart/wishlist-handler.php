@@ -1,0 +1,31 @@
+<?php
+require '../../_base.php';
+
+auth('Customer');
+
+header('Content-Type: application/json');
+
+$customer_id = $_user['id'];
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['product_id'])) {
+
+    $product_id = $_POST['product_id'];
+
+    // CHECK IF ALREADY FAVORITED
+    $stmt = $_db->prepare("SELECT wishlist_id FROM wishlist WHERE customer_id = ? AND product_id = ?");
+    $stmt->execute([$customer_id, $product_id]);
+    $exists = $stmt->fetch();
+
+    if ($exists) {
+        // REMOVE (Unlike)
+        $delete = $_db->prepare("DELETE FROM wishlist WHERE wishlist_id = ?");
+        $delete->execute([$exists->wishlist_id]);
+        echo json_encode(['status' => 'removed']);
+    } else {
+        // ADD (Like)
+        $insert = $_db->prepare("INSERT INTO wishlist (customer_id, product_id) VALUES (?, ?)");
+        $insert->execute([$customer_id, $product_id]);
+        echo json_encode(['status' => 'added']);
+    }
+    exit();
+}
