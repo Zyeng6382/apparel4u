@@ -1,19 +1,25 @@
 <?php
-// page/payment/stripe-success.php
-include '../../_base.php';
+// page/member/stripe_success.php
+require '../../_base.php';
 
-$session_id = $_GET['session_id'] ?? '';
-$fullname   = $_GET['fullname'] ?? 'Customer';
-$address    = $_GET['address'] ?? '';
-$keys_str   = $_GET['keys'] ?? '';
-$discount   = (float)($_GET['discount'] ?? 0);
+auth('Customer');
 
-if (empty($session_id)) {
-    header("Location: ../cart/dashboard.php");
+// 1. CHECK SESSION ID
+if (!isset($_GET['session_id'])) {
+    redirect("/Apparel4U/index.php");
     exit();
 }
 
-// 1. Generate New ID
+// 2. GET DATA FROM URL
+$fullname       = $_GET['fullname'] ?? 'Customer';
+$address        = $_GET['address'] ?? '';
+$purchased_keys_str = $_GET['keys'] ?? '';
+$discount       = $_GET['discount'] ?? 0;
+$payment_method = "Credit Card (Stripe)";
+
+$purchased_keys_arr = explode(',', $purchased_keys_str);
+$current_user_id = $_user['id'] ?? $_user['customer_id'] ?? $_SESSION['user']['id'] ?? null;
+
 function generate_next_id($pdo, $prefix, $table, $column)
 {
     $stmt = $pdo->prepare("SELECT $column FROM `$table` 
@@ -32,14 +38,9 @@ function generate_next_id($pdo, $prefix, $table, $column)
     } else {
         $new_num = 1;
     }
+
     return sprintf("%s-%03d", $prefix, $new_num);
 }
-
-// 2. Variable
-$purchased_keys_arr = explode(',', $keys_str);
-$current_user_id    = $_SESSION['customer_id'] ?? 'CUS-022';
-$payment_method     = "Credit Card (Stripe)";
-$current_date       = date("d M Y, h:i A");
 
 $order_id   = generate_next_id($_db, 'ORD', 'order', 'order_id');
 $pay_id     = generate_next_id($_db, 'PAY', 'payment', 'payment_id');
@@ -62,7 +63,7 @@ $final_total = ($total_amount + 10) - $discount;
 try {
     $_db->beginTransaction();
 
-    // 1. User Cart_ID
+    // 1. Get current user's cart_id
     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
     $stmt->execute([$current_user_id]);
     $cart_row = $stmt->fetch();
@@ -72,24 +73,24 @@ try {
     }
     $cart_id = $cart_row->cart_id;
 
-    // 2. Order Table
+    // 2. Order table
     $stmt = $_db->prepare("INSERT INTO `order` (order_id, date_time, total_qty, total_amount, cart_id) VALUES (?, NOW(), ?, ?, ?)");
     $stmt->execute([$order_id, $total_qty, $final_total, $cart_id]);
 
-    // 3. Payment Table
+    // 3. Payment table
     $stmt = $_db->prepare("INSERT INTO payment (payment_id, order_id, method, status) VALUES (?, ?, ?, ?)");
-    $stmt->execute([$pay_id, $order_id, 'Credit Card', 'Successful']);
+    $stmt->execute([$pay_id, $order_id, $payment_method, 'Successful']);
 
-    // 4. Handle
+    // 4. Process Order Items & Inventory
     foreach ($purchased_keys_arr as $key) {
         if (isset($_SESSION['cart'][$key])) {
             $item = $_SESSION['cart'][$key];
 
-            // --- Order_item ---
+            // Insert order_item
             $stmt = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty) VALUES (?, ?, ?)");
             $stmt->execute([$order_id, $item['product_id'], $item['qty']]);
 
-            // Deduct Inventory 
+            // Deduct Inventory
             $stmt = $_db->prepare("
                 UPDATE product_variant pv
                 JOIN product_color pc ON pv.color_id = pc.color_id
@@ -100,7 +101,7 @@ try {
         }
     }
 
-    // 5. Clear from cart
+    // 5. Clear Cart Items
     $stmt = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ?");
     $stmt->execute([$cart_id]);
 
@@ -113,18 +114,19 @@ try {
     die("Order Processing Error: " . $e->getMessage());
 }
 
+$current_date = date("d M Y, h:i A");
+
 $current_date_display = $current_date;   
-$db_method            = $payment_method;
+$db_method            = $payment_method; 
 $display_date   = $current_date; 
 $display_method = $payment_method;
 
-$_title = 'Payment Successful | Apparel4U';
+$_title = 'Payment Successful';
+include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
-include '../../page/e-invoice/invoice.php';
+include '../../page/e-invoice/invoice.php'
 ?>
 
-<link rel="stylesheet" href="../../css/shop.css">
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script> 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <?php include '../../layout/_foot.php'; ?>

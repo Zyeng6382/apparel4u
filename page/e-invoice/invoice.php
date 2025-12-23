@@ -63,13 +63,12 @@
         <div id="receipt-content">
         </div>
         <button id="downloadPdfBtn" class="action-btn btn-dark"
-            data-filename="Apparel4U_<?php echo $inv_id; ?>.pdf">
+            data-filename="Receipt_<?php echo $inv_id; ?>.pdf">
             <i class="fa-solid fa-file-pdf"></i> Download Receipt
         </button>
 
-        <a href="../../page/member/profile.php#orders" class="action-btn btn-theme">
-            View Order History
-        </a>
+        <a href="/Apparel4U/index.php" class="action-btn btn-theme">Continue Shopping</a>
+
     </div>
 
 </div>

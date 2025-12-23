@@ -82,16 +82,19 @@ function deleteItem(prodId) {
 }
 
 // Toggle Select All
-function toggleSelectAll(masterCheckbox) {
-    const items = document.querySelectorAll('.item-checkbox');
-
-    items.forEach(item => {
-        item.checked = masterCheckbox.checked;
+function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.item-checkbox');
+    
+    checkboxes.forEach(cb => {
+        if (!cb.disabled) {
+            cb.checked = source.checked;
+        } else {
+            cb.checked = false;
+        }
     });
-
+    
     updateTotal();
 }
-
 // Cart Sorting
 function sortCart(col, dir) {
     const checkedBoxes = document.querySelectorAll('.item-select:checked'); // Ensure your checkboxes have class 'item-select'
@@ -764,7 +767,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         resetModal();
                     } else {
                         setTimeout(() => {
-                            window.location.href = '/Apparel4U/page/cart/dashboard.php?img_search=' + encodeURIComponent(data.ids);
+                            window.location.href = '/Apparel4U/index.php?img_search=' + encodeURIComponent(data.ids);
                         }, 800);
                     }
 

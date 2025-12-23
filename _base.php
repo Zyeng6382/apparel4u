@@ -98,6 +98,42 @@ function is_date($value, $format = 'Y-m-d') {
     return $d && $d->format($format) === $value;
 }
 
+function get_active_cart_count() {
+    global $_db;
+
+    if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
+        return 0;
+    }
+
+    $valid_count = 0;
+
+    $sql = "SELECT pv.product_status, pv.product_qty 
+            FROM product_variant pv
+            JOIN product_color pc ON pv.color_id = pc.color_id
+            WHERE pv.product_id = ? 
+            AND pc.color_name = ? 
+            AND pv.size = ? 
+            LIMIT 1";
+            
+    $stmt = $_db->prepare($sql);
+
+    foreach ($_SESSION['cart'] as $item) {
+        $stmt->execute([
+            $item['product_id'], 
+            $item['color'], 
+            $item['size']
+        ]);
+        
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($result && $result['product_status'] === 'Active' && $result['product_qty'] > 0) {
+            $valid_count += $item['qty']; 
+        }
+    }
+
+    return $valid_count;
+}
+
 //phpmailer setup
 require_once __DIR__ . '/library/PHPMailer/src/Exception.php';
 require_once __DIR__ . '/library/PHPMailer/src/PHPMailer.php';

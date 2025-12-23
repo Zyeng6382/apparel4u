@@ -19,7 +19,8 @@ try {
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$current_user_id]);
+    $stmt->execute([$_user['id']]); 
+    
     $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
 }
@@ -117,7 +118,7 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// --- 1. 获取 Session 购物车数据 ---
+// --- Session Cart Data ---
 $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $available_list = [];
 $oos_list = [];
@@ -127,35 +128,33 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size  = $item['size'];
 
-    // Updated Query: Pull product_status from product_variant (pv)
-    $stmt = $_db->prepare("
-        SELECT 
-            pv.product_status,
-            pv.product_qty
-        FROM product_variant pv
-        JOIN product_color pc ON pv.color_id = pc.color_id
-        WHERE pv.product_id = ? 
-          AND pc.color_name = ? 
-          AND pv.size = ?
-    ");
+    // 1. Get Variant Data
+    $stmt = $_db->prepare("SELECT product_status, product_qty
+                           FROM product_variant
+                           WHERE product_id = ?
+                           AND color_id = (SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1)
+                           AND size = ?
+                           LIMIT 1");
+
     $stmt->execute([$pid, $color, $size]);
-    $db_info = $stmt->fetch();
+    $db_info = $stmt->fetch(PDO::FETCH_ASSOC); 
 
-    // Assign status and stock from the variant table
-    $item['product_status'] = $db_info->product_status ?? 'Inactive';
-    $item['real_stock']     = (int)($db_info->product_qty ?? 0);
+    // 2. Set Status 
+    $item['product_status'] = $db_info['product_status'] ?? 'Inactive';
+    $item['real_stock']     = (int)($db_info['product_qty'] ?? 0);
 
-    // Decision Logic: Must be 'Active' AND have stock > 0
+    // 3. Categorize Item
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
+        // Stock Check
         if ($item['qty'] > $item['real_stock']) {
             $item['qty'] = $item['real_stock'];
             $_SESSION['cart'][$key]['qty'] = $item['real_stock'];
         }
         $available_list[$key] = $item;
     } else {
-        // Force real_stock to 0 if variant is Inactive for UI display
+        // If inactive or OOS
         if ($item['product_status'] !== 'Active') {
-            $item['real_stock'] = 0;
+            $item['real_stock'] = 0; 
         }
         $oos_list[$key] = $item;
     }
@@ -166,8 +165,9 @@ $final_cart_display = $available_list + $oos_list;
 // Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
 $sort_dir = isset($_GET['dir']) ? $_GET['dir'] : '';
-if ($sort_col && !empty($final_cart_display)) {
-    uasort($final_cart_display, function ($a, $b) use ($sort_col, $sort_dir) {
+
+if ($sort_col && !empty($available_list)) {
+    uasort($available_list, function ($a, $b) use ($sort_col, $sort_dir) {
         if ($sort_col == 'total') {
             $valA = $a['price'] * $a['qty'];
             $valB = $b['price'] * $b['qty'];
@@ -180,10 +180,9 @@ if ($sort_col && !empty($final_cart_display)) {
         }
 
         if ($valA == $valB) {
-            return 0;
+            return 0; 
         }
 
-        // 3. Handle Sort Direction
         if ($sort_dir == 'asc') {
             return ($valA < $valB) ? -1 : 1;
         } else {
@@ -191,6 +190,8 @@ if ($sort_col && !empty($final_cart_display)) {
         }
     });
 }
+
+$final_cart_display = $available_list + $oos_list;
 
 function is_active_sort($col, $dir)
 {
@@ -327,7 +328,7 @@ include '../../layout/_shop-header.php';
 
                                         <?php if ($row['product_status'] !== 'Active'): ?>
                                             <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
-                                                VARIANT UNAVAILABLE (INACTIVE)
+                                                VARIANT UNAVAILABLE
                                             </div>
                                         <?php elseif ($is_oos): ?>
                                             <div style="color: #dc3545; font-weight: bold; font-size: 12px; margin-top: 5px;">
