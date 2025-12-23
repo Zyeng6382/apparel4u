@@ -248,9 +248,27 @@ include '../../layout/_shop-header.php';
 
         <aside class="profile-sidebar">
             <div class="user-badge">
-                <div class="user-avatar">
-                    <img src="<?php echo $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+
+                <!-- 🔹 PHOTO UPLOADER START -->
+                <div class="photo-uploader"
+                    data-upload-url="update-profile-photo.php">
+
+                    <div class="user-avatar">
+                        <img class="photo-preview"
+                            src="<?php echo $user_data['profile_pic'] ?: '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                            alt="User Avatar"
+                            style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                    </div>
+
+                    <input type="file" class="photo-input" accept="image/*" hidden>
+
+                    <button type="button"
+                        class="btn-change-photo"
+                        style="margin-top:8px; font-size:12px;">
+                        Change Photo
+                    </button>
                 </div>
+                <!-- 🔹 PHOTO UPLOADER END -->
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
                     <i class="fa-solid fa-crown"></i> <?php echo $user->membership_lvl; ?> Member
@@ -684,5 +702,6 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script src="/Apparel4U/js/member.js"></script>
-
-<?php include '../../layout/_foot.php'; ?>
+<script src="/Apparel4U/js/photo-uploader.js"></script>
+<div class="photo-uploader" data-upload-url="/Apparel4U/page/reusable/update-photo.php">
+    <?php include '../../layout/_foot.php'; ?>
