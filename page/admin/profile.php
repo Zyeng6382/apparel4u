@@ -75,8 +75,16 @@ include '../../layout/_shop-header.php';
         <!-- SIDEBAR -->
         <aside class="profile-sidebar">
             <div class="user-badge">
-                <div class="user-avatar">
-                    <img src="<?php echo $admin->profile_pic ? $admin->profile_pic : '/Apparel4U/image/user/noprofilepic.jpg'; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                <div class="user-avatar photo-uploader"
+                    data-upload-url="/Apparel4U/page/reusable/update-photo.php"
+                    data-id="<?= $_user['id'] ?>"
+                    data-table="admin"
+                    data-id-column="admin_id"
+                    data-column="profile_pic"
+                    data-folder="/Apparel4U/image/user">
+                    <img src="<?php echo $admin->profile_pic ? $admin->profile_pic : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                        alt="User Avatar"
+                        style="width:100%; height:100%; border-radius:50%; object-fit:cover; cursor:pointer;">
                 </div>
                 <h3 style="margin: 10px 0 5px;"><?= htmlspecialchars($admin->first_name . ' ' . $admin->last_name) ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
@@ -302,5 +310,6 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script src="/Apparel4U/js/member.js"></script>
+<script src="/Apparel4U/js/photo-uploader.js"></script>
 
 <?php include '../../layout/_foot.php'; ?>
