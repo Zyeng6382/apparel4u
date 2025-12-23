@@ -222,7 +222,7 @@ if (!$is_search_mode) {
             <h2 class="section-title" style="margin-top: 0; text-align: left;">
                 <?php echo $search_title; ?>
             </h2>
-            <a href="/" style="color:#777; text-decoration:none;">&larr; Back to Home</a>
+            <a href="/Apparel4U/index.php" style="color:#777; text-decoration:none;">&larr; Back to Home</a>
 
             <?php if (!empty($search_results)): ?>
                 <div class="product-grid" style="margin-top:20px;">
@@ -235,7 +235,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="page/products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
                                     onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
@@ -279,7 +279,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
-                        <a href="product_detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+                        <a href="page/products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <?php if ($_user['id']): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"

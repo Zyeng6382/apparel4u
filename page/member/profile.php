@@ -249,7 +249,7 @@ include '../../layout/_shop-header.php';
         <aside class="profile-sidebar">
             <div class="user-badge">
                 <div class="user-avatar">
-                    <img src="<?php echo $user_data['profile_pic']; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                    <img src="<?php echo $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>" alt="User Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
                 </div>
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
@@ -267,7 +267,9 @@ include '../../layout/_shop-header.php';
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
                 <!-- update password -->
                 <a href="#password" onclick="scrollToSection('password')"><i class="fa-solid fa-key"></i> Update Password</a>
-                <a href="../security/logout.php" style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
+                <a href="../security/logout.php"
+                    onclick="return confirm('Are you sure you want to logout?');"
+                    style="color:#c62828; margin-top:10px; border-top:1px solid #f0f0f0;">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </a>
             </nav>
@@ -340,10 +342,9 @@ include '../../layout/_shop-header.php';
                                     </div>
                                     <span id="otpMessage" style="font-size: 0.9em;"></span>
                                 </div>
-
-                                <input type="hidden" id="isEmailVerified" name="isEmailVerified" value="false">
                             </div>
 
+                            <!-- PHONE NUMBER -->
                             <div class="form-group">
                                 <label>Phone Number</label>
 
@@ -351,23 +352,32 @@ include '../../layout/_shop-header.php';
                                     <span class="view-text"><?php echo htmlspecialchars($user->contact_no); ?></span>
                                 </div>
 
-                                <div id="phoneEditMode" class="input-wrapper" style="display: none; gap: 10px; align-items: center;">
+                                <div id="phoneEditMode" class="input-wrapper" style="display: none; gap: 10px;">
                                     <input type="text" id="phoneInput" name="contact_no" class="form-input"
                                         value="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         data-original="<?php echo htmlspecialchars($user->contact_no); ?>"
                                         required>
                                 </div>
 
-                                <div id="phoneOtpContainer" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd;">
-                                    <label style="font-size: 0.9em; color: #666;">Enter SMS Code (Check otp-log.txt):</label>
-                                    <div style="display: flex; gap: 10px;">
-                                        <input type="text" id="phoneOtpInput" class="form-input" placeholder="654321" maxlength="6" style="width: 120px;">
-                                        <button type="button" id="verifyPhoneOtpBtn" class="btn-confirm">Confirm</button>
+                                <div id="phoneOtpContainer"
+                                    style="display:none; margin-top:10px; padding:10px; background: #f8f9fa; border:1px solid #ddd;">
+                                    <label style="font-size:0.9em; color:#666;">
+                                        Enter SMS Code (Check otp-log.txt):
+                                    </label>
+                                    <div style="display:flex; gap:10px;">
+                                        <input type="text"
+                                            id="phoneOtpInput"
+                                            class="form-input"
+                                            placeholder="654321"
+                                            maxlength="6"
+                                            style="width:120px;">
+                                        <button type="button"
+                                            id="verifyPhoneOtpBtn"
+                                            class="btn-confirm">
+                                            Confirm
+                                        </button>
                                     </div>
-                                    <span id="phoneOtpMessage" style="font-size: 0.9em; display:block; margin-top:5px;"></span>
                                 </div>
-
-                                <input type="hidden" id="isPhoneVerified" name="isPhoneVerified" value="false">
                             </div>
 
                             <div class="form-group">
@@ -420,15 +430,15 @@ include '../../layout/_shop-header.php';
                                 <div class="card-actions" style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px;">
                                     <button type="button" class="btn-icon"
                                         onclick="openAddressModal({
-        id: '<?php echo $addr->address_id; ?>',
-        type: '<?php echo $addr->address_type; ?>',
-        house: '<?php echo $addr->house_no; ?>',
-        street: '<?php echo $addr->street_line; ?>',
-        city: '<?php echo $addr->city; ?>',
-        zip: '<?php echo $addr->postal_code; ?>',
-        state: '<?php echo $addr->state; ?>'
-    })">
-                                        <i class="fa fa-pencil" style="color: #666;"></i>
+  id:'<?= $addr->address_id ?>',
+  type:'<?= $addr->address_type ?>',
+  house:'<?= $addr->house_no ?>',
+  street:'<?= $addr->street_line ?>',
+  city:'<?= $addr->city ?>',
+  state:'<?= $addr->state ?>',
+  zip:'<?= $addr->postal_code ?>'
+})">
+                                        <i class="fa fa-pencil"></i>
                                     </button>
                                     <form method="POST" onsubmit="return confirm('Delete this address?');" style="display:inline;">
                                         <input type="hidden" name="delete_address_id" value="<?php echo $addr->address_id; ?>">
@@ -455,45 +465,50 @@ include '../../layout/_shop-header.php';
                         <span class="close-btn" onclick="closeAddressModal()">&times;</span>
                     </div>
 
-                    <form method="POST" action="" id="addressForm" onsubmit="handleAddressSubmit(event)">
-                        <input type="hidden" id="addr_id" name="address_id" value="">
+                    <form id="addressForm" onsubmit="handleAddressSubmit(event)">
+                        <input type="hidden" id="addr_id" name="address_id">
+
                         <div class="form-group">
-                            <label>Address Type (e.g. Home, Work)</label>
-                            <input type="text" id="addr_type" name="address_type" class="address-input" required>
+                            <label>Address Type</label>
+                            <select id="addr_type" name="address_type" class="address-input" required>
+                                <option value="">-- Select --</option>
+                                <option value="Home">Home</option>
+                                <option value="Office">Office</option>
+                            </select>
                         </div>
 
-                        <div class="form-row" style="display: flex; gap: 10px;">
-                            <div class="form-group" style="flex: 1;">
-                                <label>House No.</label>
-                                <input type="text" id="addr_house" name="house_no" class="address-input" required>
-                            </div>
-                            <div class="form-group" style="flex: 2;">
-                                <label>Postal Code</label>
-                                <input type="text" id="addr_zip" name="postal_code" class="address-input" required>
-                            </div>
+                        <div class="form-group">
+                            <label>House No.</label>
+                            <input type="text" id="addr_house" name="house_no" maxlength="10" required>
                         </div>
 
                         <div class="form-group">
                             <label>Street Line</label>
-                            <input type="text" id="addr_street" name="street_line" class="address-input" required>
+                            <input type="text" id="addr_street" name="street_line" maxlength="50" required>
                         </div>
 
-                        <div class="form-row" style="display: flex; gap: 10px;">
-                            <div class="form-group" style="flex: 1;">
+                        <div class="form-row">
+                            <div class="form-group">
                                 <label>City</label>
-                                <input type="text" id="addr_city" name="city" class="address-input" required>
+                                <input type="text" id="addr_city" name="city" maxlength="15" required>
                             </div>
-                            <div class="form-group" style="flex: 1;">
+
+                            <div class="form-group">
                                 <label>State</label>
-                                <input type="text" id="addr_state" name="state" class="address-input" required>
+                                <input type="text" id="addr_state" name="state" maxlength="15" required>
                             </div>
                         </div>
 
-                        <div class="modal-footer" style="margin-top: 20px; text-align: right;">
-                            <button type="button" class="btn btn-secondary" onclick="closeAddressModal()">Cancel</button>
-                            <button type="submit" name="save_address" class="btn btn-primary">Save Address</button>
+                        <div class="form-group">
+                            <label>Postal Code</label>
+                            <input type="text" id="addr_zip" name="postal_code" pattern="\d{5}" required>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit">Save</button>
                         </div>
                     </form>
+
                 </div>
             </div>
 

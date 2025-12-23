@@ -22,17 +22,7 @@ function isValidEmail(email) {
 }
 
 function isValidMYPhone(phone) {
-  return /^(?:\+?6?01)[0-9]{8,9}$/.test(phone);
-}
-
-function formatMYPhone(phone) {
-  phone = phone.replace(/\s|-/g, "");
-
-  if (phone.startsWith("01")) return "+6" + phone;
-  if (phone.startsWith("601")) return "+" + phone;
-  if (phone.startsWith("+601")) return phone;
-
-  return phone;
+  return /^01\d-?\d{7,8}$/.test(phone);
 }
 
 function toggleEdit(enable) {
@@ -50,35 +40,42 @@ function toggleEdit(enable) {
   const phoneInput = document.getElementById("phoneInput");
 
   if (enable) {
-    if (form) form.classList.add("is-editing");
+    form?.classList.add("is-editing");
     editBtn.style.display = "none";
     editActions.style.display = "flex";
 
+    // Email
     emailView.style.display = "none";
     emailEdit.style.display = "flex";
-    if (sendOtpBtn) sendOtpBtn.style.display = "none";
 
-    if (phoneView) phoneView.style.display = "none";
-    if (phoneEdit) phoneEdit.style.display = "block";
+    // Phone
+    phoneView.style.display = "none";
+    phoneEdit.style.display = "flex";
   } else {
-    if (form) form.classList.remove("is-editing");
+    form?.classList.remove("is-editing");
     editBtn.style.display = "inline-flex";
     editActions.style.display = "none";
 
+    // Email
     emailView.style.display = "block";
     emailEdit.style.display = "none";
     otpContainer.style.display = "none";
 
     if (emailInput) {
-      emailInput.value = emailInput.getAttribute("data-original");
+      emailInput.value = emailInput.dataset.original;
+      emailView.querySelector(".view-text").innerText =
+        emailInput.dataset.original;
       emailInput.readOnly = false;
     }
 
-    if (phoneView) phoneView.style.display = "block";
-    if (phoneEdit) phoneEdit.style.display = "flex";
+    // Phone ✅ FIXED
+    phoneView.style.display = "block";
+    phoneEdit.style.display = "none";
 
     if (phoneInput) {
-      phoneInput.value = phoneInput.getAttribute("data-original");
+      phoneInput.value = phoneInput.dataset.original;
+      phoneView.querySelector(".view-text").innerText =
+        phoneInput.dataset.original;
       phoneInput.readOnly = false;
     }
   }
@@ -267,3 +264,64 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 });
+
+function openAddressModal(data = null) {
+  const modal = document.getElementById("addressModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const addressForm = document.getElementById("addressForm");
+
+  const addr_id = document.getElementById("addr_id");
+  const addr_type = document.getElementById("addr_type");
+  const addr_house = document.getElementById("addr_house");
+  const addr_street = document.getElementById("addr_street");
+  const addr_city = document.getElementById("addr_city");
+  const addr_state = document.getElementById("addr_state");
+  const addr_zip = document.getElementById("addr_zip");
+
+  modal.style.display = "flex";
+
+  if (data) {
+    modalTitle.innerText = "Edit Address";
+    addr_id.value = data.id;
+    addr_type.value = data.type;
+    addr_house.value = data.house;
+    addr_street.value = data.street;
+    addr_city.value = data.city;
+    addr_state.value = data.state;
+    addr_zip.value = data.zip;
+  } else {
+    modalTitle.innerText = "Add New Address";
+    addressForm.reset();
+    addr_id.value = "";
+  }
+}
+
+function closeAddressModal() {
+  document.getElementById("addressModal").style.display = "none";
+}
+
+function handleAddressSubmit(e) {
+  e.preventDefault();
+
+  const addressForm = document.getElementById("addressForm");
+  const data = new FormData(addressForm);
+  data.append("action", "save");
+
+  fetch("address_ajax.php", {
+    method: "POST",
+    body: data,
+  })
+    .then((res) => res.json())
+    .then((d) => {
+      if (d.success) {
+        closeAddressModal();
+        location.reload();
+      } else {
+        alert(d.message || "Failed to save address");
+      }
+    })
+    .catch((err) => {
+      console.error(err);
+      alert("Server error while saving address");
+    });
+}
