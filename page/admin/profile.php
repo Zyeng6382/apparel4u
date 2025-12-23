@@ -219,68 +219,83 @@ include '../../layout/_shop-header.php';
                             </div>
                         </div>
                     </form>
+                </div>
             </section>
 
             <!-- UPDATE PASSWORD -->
             <section id="password" class="content-section">
-                <div class="card-header">
-                    <h2 class="section-title">Update Password</h2>
+                <?php if (!empty($pw_msg)): ?>
+                    <div id="statusAlert" class="alert-box <?= str_contains($pw_msg, 'successfully') ? 'success' : 'error' ?>">
+                        <i class="fa-solid <?= str_contains($pw_msg, 'successfully')
+                                                ? 'fa-check-circle'
+                                                : 'fa-circle-exclamation'
+                                            ?>"></i>
+                        <?php echo htmlspecialchars($pw_msg); ?>
+                    </div>
+                <?php endif; ?>
 
-                    <button type="button"
-                        id="pwEditBtn"
-                        class="btn btn-primary btn-sm"
-                        onclick="togglePasswordEdit(true)">
-                        <i class="fa-solid fa-pen"></i> Update Password
-                    </button>
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h2 class="section-title">Update Password</h2>
 
-                    <div id="pwEditActions" class="action-buttons" style="display:none;">
                         <button type="button"
-                            class="btn btn-secondary"
-                            onclick="togglePasswordEdit(false)">
-                            Cancel
+                            id="pwEditBtn"
+                            class="btn btn-primary btn-sm"
+                            onclick="togglePasswordEdit(true)">
+                            <i class="fa-solid fa-pen"></i> Update Password
                         </button>
 
-                        <button type="submit"
-                            form="passwordForm"
-                            class="btn btn-success">
-                            Save Changes
-                        </button>
+                        <div id="pwEditActions" class="action-buttons" style="display:none;">
+                            <button type="button"
+                                class="btn btn-secondary"
+                                onclick="togglePasswordEdit(false)">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                form="passwordForm"
+                                class="btn btn-success">
+                                Save Changes
+                            </button>
+                        </div>
                     </div>
+
+                    <form method="POST" id="passwordForm">
+                        <input type="hidden" name="update_password" value="1">
+                        <input type="hidden" id="pwHasError"
+                            value="<?= !empty($pw_msg) && !str_contains($pw_msg, 'successfully') ? '1' : '0' ?>">
+
+
+                        <div class="profile-grid" style="grid-template-columns:1fr;max-width:400px;">
+                            <div class=" form-group">
+                                <label>Current Password</label>
+                                <input type="password"
+                                    name="current_password"
+                                    class="form-input pw-input"
+                                    placeholder="Enter current password"
+                                    disabled required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password"
+                                    name="new_password"
+                                    class="form-input pw-input"
+                                    placeholder="Enter new password"
+                                    disabled required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password"
+                                    name="confirm_password"
+                                    class="form-input pw-input"
+                                    placeholder="Confirm new password"
+                                    disabled required>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-
-                <form method="POST" id="passwordForm" class="profile-card">
-                    <input type="hidden" name="update_password" value="1">
-
-                    <div class="profile-grid">
-
-                        <div class="form-group">
-                            <label>Current Password</label>
-                            <input type="password"
-                                name="current_password"
-                                class="form-input pw-input"
-                                placeholder="Enter current password"
-                                disabled required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>New Password</label>
-                            <input type="password"
-                                name="new_password"
-                                class="form-input pw-input"
-                                placeholder="Enter new password"
-                                disabled required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Confirm New Password</label>
-                            <input type="password"
-                                name="confirm_password"
-                                class="form-input pw-input"
-                                placeholder="Confirm new password"
-                                disabled required>
-                        </div>
-                    </div>
-                </form>
             </section>
         </main>
     </div>

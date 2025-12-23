@@ -325,3 +325,40 @@ function handleAddressSubmit(e) {
       alert("Server error while saving address");
     });
 }
+
+function togglePasswordEdit(enable) {
+  const form = document.getElementById("passwordForm");
+  const pwInputs = form.querySelectorAll(".pw-input");
+
+  const editBtn = document.getElementById("pwEditBtn");
+  const editActions = document.getElementById("pwEditActions");
+
+  if (enable) {
+    form.classList.add("is-editing");
+
+    pwInputs.forEach(input => {
+      input.disabled = false;
+    });
+
+    editBtn.style.display = "none";
+    editActions.style.display = "flex";
+  } else {
+    form.classList.remove("is-editing");
+
+    pwInputs.forEach(input => {
+      input.disabled = true;
+      input.value = "";
+    });
+
+    editBtn.style.display = "inline-flex";
+    editActions.style.display = "none";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const hasError = document.getElementById("pwHasError");
+
+  if (hasError && hasError.value === "1") {
+    togglePasswordEdit(true);
+  }
+});
