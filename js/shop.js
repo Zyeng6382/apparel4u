@@ -258,7 +258,7 @@ function renderVouchers() {
             listContainer.appendChild(div);
         });
     } else {
-        listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
+        listContainer.innerHTML = '<p style="text-align:center; color:#999;">No vouchers available.</p>';
     }
 
     if (sessionVoucherId && sessionVoucherId !== '') {
@@ -338,7 +338,6 @@ function renderVouchers() {
                 btnText = `Min RM${minSpend}`;
                 btnState = "disabled";
                 opacity = "0.5";
-                cursor = "not-allowed";
             }
 
             const div = document.createElement('div');
@@ -456,7 +455,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (vOpenBtn) {
         vOpenBtn.addEventListener('click', () => {
             renderVouchers();
-            if (vModal) vModal.style.display = "block";
+            if (vModal) vModal.style.display = "flex";
         });
     }
 
@@ -473,7 +472,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    
+
     // Gallery Swap
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
@@ -521,21 +520,29 @@ document.addEventListener("DOMContentLoaded", function () {
     if (downloadPdfBtn) {
         downloadPdfBtn.addEventListener('click', function () {
             const element = document.getElementById('receipt-content');
-
             const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-            // Set PDF options
+            element.style.background = 'white';
+
             const opt = {
-                margin: 0.5,
+                margin: 0.3, 
                 filename: filename,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,  
+                    scrollY: 0,    
+                    logging: true,  
+                    letterRendering: true,
+                },
+
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
-            // Generate
             if (typeof html2pdf !== 'undefined') {
-                html2pdf().set(opt).from(element).save();
+                html2pdf().set(opt).from(element).save().catch(err => console.log(err));
             } else {
                 alert("Error: PDF Library not loaded.");
             }

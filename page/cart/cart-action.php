@@ -18,24 +18,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // Check if it's a "Buy Now" action
     $is_buy_now = isset($_POST['is_buy_now']) && $_POST['is_buy_now'] == '1';
 
-    // Initialize Cart
     if (!isset($_SESSION['cart'])) {
         $_SESSION['cart'] = [];
     }
 
-    // Create Unique Key
     $cart_key = $product_id . '_' . $color . '_' . $size;
 
-    // ==========================================
-    // 2. Add/Update Cart Logic (FIXED)
-    // ==========================================
+    // ===========================
+    // 2. Add/Update Cart Logic 
+    // ===========================
     if (isset($_SESSION['cart'][$cart_key])) {
         if ($is_buy_now) {
-            // ★ FIX: If Buy Now, REPLACE quantity (don't add)
-            // This ensures if I have 1 in cart, and Buy Now 1, total is 1.
             $_SESSION['cart'][$cart_key]['qty'] = $qty; 
         } else {
-            // Normal Add to Cart: ADD quantity
             $_SESSION['cart'][$cart_key]['qty'] += $qty;
         }
     } else {
@@ -81,10 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <?php
         exit();
     } else {
-        // Normal Add to Cart -> Go Back
-        // Append success=1 to show the toast message
         $referer = $_SERVER['HTTP_REFERER'];
-        // Check if already has query params
         if (strpos($referer, '?') !== false) {
             $redirect_url = $referer . '&success=1';
         } else {

@@ -1022,11 +1022,17 @@ footer {
     font-size: 18px;
 }
 
+#receipt-content {
+    overflow: visible !important; 
+    height: auto !important;
+    width: 100%;
+    max-width: 800px;
+}
+
 /* =========================================
    14. VOUCHER & CHECKOUT REFINEMENT
    ========================================= */
 
-/* Voucher Input Group */
 /* Voucher Section Styling */
 .voucher-section-container {
     margin: 15px 0;

@@ -85,7 +85,7 @@ foreach ($variants as $v) {
 
 // 8. FETCH VOUCHER DATA 
 $current_user_id = $_user['id'] ?? null;
-$currentLevel = null; 
+$currentLevel = null;
 $used_voucher_ids = [];
 
 if ($current_user_id) {
@@ -94,20 +94,22 @@ if ($current_user_id) {
         $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
         $stmt->execute([$current_user_id]);
         $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
-            $currentLevel = 'Bronze'; 
+            $currentLevel = 'Bronze';
         }
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 
     // B. Get Used Voucher IDs 
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
         $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 }
 
 // C. Get Available Vouchers
@@ -133,7 +135,8 @@ if ($currentLevel) {
                 'label'     => $displayLabel
             ];
         }
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 }
 
 $_title = $product->name;
@@ -195,11 +198,20 @@ include '../../layout/_shop-header.php';
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                     <h1 class="pd-title"><?php echo $product->name; ?></h1>
 
-                    <button class="wishlist-btn <?php echo $active_class; ?>"
-                        style="position:relative; top:0; right:0; background:#f9f9f9;"
-                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../cart/wishlist-handler.php')">
-                        <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
-                    </button>
+                    <?php if ($current_user_id): ?>
+                        <button class="wishlist-btn <?php echo $active_class; ?>"
+                            style="position:relative; top:0; right:0; background:#f9f9f9;"
+                            onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../cart/wishlist-handler.php')">
+                            <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                        </button>
+
+                    <?php else: ?>
+                        <button class="wishlist-btn"
+                            style="position:relative; top:0; right:0; background:#f9f9f9;"
+                            onclick="window.location.href='../../page/security/login.php'">
+                            <i class="fa-regular fa-heart" style="color: #ccc;"></i>
+                        </button>
+                    <?php endif; ?>
                 </div>
 
                 <div class="pd-meta">
@@ -230,7 +242,12 @@ include '../../layout/_shop-header.php';
                             <?php if (!empty($available_colors)): ?>
                                 <?php foreach ($available_colors as $c): ?>
                                     <label class="option-btn">
-                                        <input type="radio" name="color" value="<?php echo $c->color_name; ?>">
+                                        <?php if ($current_user_id): ?>
+                                            <input type="radio" name="color" value="<?php echo $c->color_name; ?>">
+                                        <?php else: ?>
+                                            <input type="radio" name="color" onclick="window.location.href='../../page/security/login.php'">
+                                        <?php endif; ?>
+
                                         <span><?php echo $c->color_name; ?></span>
                                     </label>
                                 <?php endforeach; ?>
@@ -246,7 +263,12 @@ include '../../layout/_shop-header.php';
                             <?php if (!empty($available_sizes)): ?>
                                 <?php foreach ($available_sizes as $size): ?>
                                     <label class="option-btn">
-                                        <input type="radio" name="size" value="<?php echo $size; ?>">
+                                        <?php if ($current_user_id): ?>
+                                            <input type="radio" name="size" value="<?php echo $size; ?>">
+                                        <?php else: ?>
+                                            <input type="radio" name="size" onclick="window.location.href='../../page/security/login.php'">
+                                        <?php endif; ?>
+
                                         <span><?php echo $size; ?></span>
                                     </label>
                                 <?php endforeach; ?>
@@ -260,9 +282,16 @@ include '../../layout/_shop-header.php';
                         <span class="option-label">Quantity</span>
                         <div style="display: flex; align-items: center; gap: 15px;">
                             <div class="qty-wrapper">
-                                <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
-                                <input type="text" name="quantity" value="1" id="qtyInput" readonly data-max="99">
-                                <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
+                                <?php if ($current_user_id): ?>
+                                    <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
+                                    <input type="text" name="quantity" value="1" id="qtyInput" readonly data-max="99">
+                                    <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
+
+                                <?php else: ?>
+                                    <button type="button" class="qty-btn qty-minus" onclick="window.location.href='../../page/security/login.php'">-</button>
+                                    <input type="text" name="quantity" value="1" id="qtyInput" readonly>
+                                    <button type="button" class="qty-btn qty-plus" onclick="window.location.href='../../page/security/login.php'">+</button>
+                                <?php endif; ?>
                             </div>
                             <span id="stockDisplay" style="font-size: 12px; color: #888; font-weight: 500;"></span>
                         </div>
@@ -275,10 +304,19 @@ include '../../layout/_shop-header.php';
                                 <input type="text" id="voucher-display" placeholder="Select a voucher" readonly
                                     style="border:none; padding:8px 10px; flex:1; outline:none;">
                                 <input type="hidden" name="voucher_id" id="input-voucher-id">
-                                <button type="button" onclick="openProductVoucherModal()"
-                                    style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
-                                    Select
-                                </button>
+
+                                <?php if ($current_user_id): ?>
+                                    <button type="button" onclick="openProductVoucherModal()"
+                                        style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
+                                        Select
+                                    </button>
+                                <?php else: ?>
+                                    <button type="button" onclick="window.location.href='../../page/security/login.php'"
+                                        style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
+                                        Select
+                                    </button>
+                                <?php endif; ?>
+
                             </div>
                             <div id="voucher-msg" style="font-size:12px; margin-top:5px; color:#28a745; display:none;"></div>
                         </div>
@@ -291,19 +329,32 @@ include '../../layout/_shop-header.php';
                                 <span onclick="closeProductVoucherModal()" style="cursor:pointer; font-size:20px;">&times;</span>
                             </div>
                             <div class="modal-body" style="padding:15px; max-height:400px; overflow-y:auto;">
-                                <div id="prod-voucher-list"></div>
+                                <div id="voucher-list-container"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="pd-actions">
-                        <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
-                            <i class="fa-solid fa-cart-plus"></i> Add To Cart
-                        </button>
+                        <?php if ($current_user_id): ?>
+                            <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
+                                <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                            </button>
 
-                        <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
-                            Buy Now
-                        </button>
+                            <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
+                                Buy Now
+                            </button>
+
+                        <?php else: ?>
+                            <div style="width: 100%; text-align: center;">
+                                <p style="color: #666; margin-bottom: 10px; font-size: 14px;">
+                                    Please login to purchase this item.
+                                </p>
+                                <a href="../../page/security/login.php" class="btn-buy"
+                                    style="display: block; text-decoration: none; line-height: 40px; background-color: #999; border-color: #999;">
+                                    Login to Buy
+                                </a>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </form>
 
@@ -333,7 +384,7 @@ include '../../layout/_shop-header.php';
     }
 
     function renderProductVouchers() {
-        const list = document.getElementById('prod-voucher-list');
+        const list = document.getElementById('voucher-list-container');
         list.innerHTML = '';
 
         // Calculate current subtotal based on Quantity selected

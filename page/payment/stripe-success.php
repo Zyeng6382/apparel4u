@@ -15,7 +15,8 @@ $fullname       = $_GET['fullname'] ?? 'Customer';
 $address        = $_GET['address'] ?? '';
 $purchased_keys_str = $_GET['keys'] ?? '';
 $discount       = $_GET['discount'] ?? 0;
-$payment_method = "Credit Card (Stripe)";
+$payment_method = "Credit Card";
+$admin_id       = 'ADMN-01';
 
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 $current_user_id = $_user['id'] ?? $_user['customer_id'] ?? $_SESSION['user']['id'] ?? null;
@@ -63,7 +64,7 @@ $final_total = ($total_amount + 10) - $discount;
 try {
     $_db->beginTransaction();
 
-    // 1. Get current user's cart_id
+    // Get current user's cart_id
     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
     $stmt->execute([$current_user_id]);
     $cart_row = $stmt->fetch();
@@ -73,15 +74,24 @@ try {
     }
     $cart_id = $cart_row->cart_id;
 
-    // 2. Order table
+    // Order table
     $stmt = $_db->prepare("INSERT INTO `order` (order_id, date_time, total_qty, total_amount, cart_id) VALUES (?, NOW(), ?, ?, ?)");
     $stmt->execute([$order_id, $total_qty, $final_total, $cart_id]);
 
-    // 3. Payment table
+    // Payment table
     $stmt = $_db->prepare("INSERT INTO payment (payment_id, order_id, method, status) VALUES (?, ?, ?, ?)");
     $stmt->execute([$pay_id, $order_id, $payment_method, 'Successful']);
 
-    // 4. Process Order Items & Inventory
+    // Delivery Table 
+    $del_date = date('Y-m-d', strtotime('+3 days'));
+    $stmt = $_db->prepare("INSERT INTO delivery (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");
+    $stmt->execute([$del_id, $del_date, $admin_id, $order_id]);
+
+    // Invoice Table 
+    $stmt = $_db->prepare("INSERT INTO e_invoice (invoice_id, balance, payment_id) VALUES (?, ?, ?)");
+    $stmt->execute([$inv_id, $final_total, $pay_id]);
+
+    // Process Order Items & Inventory
     foreach ($purchased_keys_arr as $key) {
         if (isset($_SESSION['cart'][$key])) {
             $item = $_SESSION['cart'][$key];
@@ -101,7 +111,7 @@ try {
         }
     }
 
-    // 5. Clear Cart Items
+    // Clear Cart Items
     $stmt = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ?");
     $stmt->execute([$cart_id]);
 
