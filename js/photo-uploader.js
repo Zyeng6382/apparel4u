@@ -5,30 +5,49 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = box.querySelector(".btn-change-photo");
 
     const uploadUrl = box.dataset.uploadUrl;
-    const fieldName = box.dataset.field;
+    const userId = box.dataset.id;
 
     btn.addEventListener("click", () => input.click());
 
+    /* ===== Drag & Drop ===== */
+    box.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      box.classList.add("dragging");
+    });
+
+    box.addEventListener("dragleave", () => {
+      box.classList.remove("dragging");
+    });
+
+    box.addEventListener("drop", (e) => {
+      e.preventDefault();
+      box.classList.remove("dragging");
+
+      const file = e.dataTransfer.files[0];
+      if (file) uploadFile(file);
+    });
+
+    /* ===== File Select ===== */
     input.addEventListener("change", () => {
-      if (!input.files.length) return;
+      if (input.files.length) {
+        uploadFile(input.files[0]);
+      }
+    });
 
-      const file = input.files[0];
-
-      // Basic validation
+    function uploadFile(file) {
       if (!file.type.startsWith("image/")) {
-        alert("Please select an image file");
+        alert("Please upload an image file");
         return;
       }
 
-      // 🔹 Preview instantly
+      // 🔹 Preview
       const reader = new FileReader();
       reader.onload = (e) => (img.src = e.target.result);
       reader.readAsDataURL(file);
 
-      // 🔹 Upload to server
       const fd = new FormData();
       fd.append("photo", file);
-      fd.append("field", fieldName);
+      fd.append("id", userId); // ✅ send ID
 
       fetch(uploadUrl, {
         method: "POST",
@@ -41,10 +60,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
 
-          // Update image with saved path
           img.src = res.url + "?t=" + Date.now();
         })
         .catch(() => alert("Upload error"));
-    });
+    }
   });
 });

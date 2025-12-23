@@ -1,47 +1,25 @@
 <?php
 require '_base.php';
+header('Content-Type: application/json');
 
-$userId = $_SESSION['user_id'] ?? null;
-
-if (!$userId) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+$id = $_POST['id'] ?? null;
+if (!$id) {
+    echo json_encode(['success' => false, 'message' => 'Missing ID']);
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
-    exit;
-}
+// 🔐 Optional security check
+// if ($id != $_SESSION['user_id'] && !is_admin()) {
+//     exit(json_encode(['success'=>false,'message'=>'Permission denied']));
+// }
 
-if (!isset($_FILES['photo'])) {
-    echo json_encode(['success' => false, 'message' => 'No file']);
-    exit;
-}
+$result = upload_and_update_photo(
+    fileKey: 'photo',
+    table: 'users',
+    idColumn: 'user_id',
+    idValue: $id,
+    photoColumn: 'profile_photo',
+    folder: '/uploads/users'
+);
 
-$file = $_FILES['photo'];
-
-$allowed = ['image/jpeg', 'image/png', 'image/webp'];
-if (!in_array($file['type'], $allowed)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid image type']);
-    exit;
-}
-
-$ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-$filename = 'user_' . $userId . '_' . time() . '.' . $ext;
-
-$path = '/uploads/users/' . $filename;
-$target = $_SERVER['DOCUMENT_ROOT'] . $path;
-
-if (!move_uploaded_file($file['tmp_name'], $target)) {
-    echo json_encode(['success' => false, 'message' => 'Upload failed']);
-    exit;
-}
-
-// ✅ DB update
-$stmt = $_db->prepare("UPDATE users SET profile_photo = ? WHERE user_id = ?");
-$stmt->execute([$path, $userId]);
-
-echo json_encode([
-    'success' => true,
-    'url' => $path
-]);
+echo json_encode($result);
