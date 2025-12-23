@@ -224,38 +224,115 @@ function initProductList() {
   });
   $(document).click(() => $(".action-menu").hide());
 
+  $(document).on("click", ".quick-restock-btn", function () {
+    const sku = $(this).data("sku");
+    const inputField = $(`#add-qty-${sku}`);
+    const qtyToAdd = parseInt(inputField.val());
+
+    if (!qtyToAdd || qtyToAdd <= 0) {
+      alert("Please enter a valid quantity to add.");
+      return;
+    }
+
+    const btn = $(this);
+    btn.prop("disabled", true).text("..."); // Loading state
+
+    // Send AJAX request
+    fetch("quick-restock.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sku: sku, qty: qtyToAdd }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.status === "success") {
+          // 1. Update the visual number immediately
+          $(`#stock-display-${sku}`).text(data.new_total);
+
+          // 2. Clear input
+          inputField.val("");
+
+          // 3. Update the global "products" array so the main table updates too if we refresh it
+          const product = products.find((p) => p.sku === sku);
+          if (product) {
+            product.quantity = data.new_total;
+            renderTable(); // Refresh the main table to show new stock there too
+          }
+
+          // 4. Success feedback
+          alert(`Success! Added ${qtyToAdd} units.`);
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((err) => alert("Connection error"))
+      .finally(() => {
+        btn.prop("disabled", false).text("Restock");
+      });
+  });
+
   // Stock Alert Logic
   function renderStockAlerts() {
     const alertBox = $(".collapsible-container");
     const content = alertBox.find(".content");
     const btn = alertBox.find(".collapsible");
 
+    // Filter for items with "Alert" status (<= 25 stock)
     const lowStock = products.filter(
       (p) => getStockStatus(p.quantity).text === "Alert"
     );
 
     content.empty();
+
     if (lowStock.length > 0) {
+      // Show Warning State
       btn
         .html(`⚠️ Stock Alerts <b>(${lowStock.length})</b>`)
         .addClass("alert-state")
         .removeClass("safe-state");
+
       let html = '<div class="alert-list">';
+
       lowStock.forEach((p) => {
-        html += `<div class="alert-item">
-           <div class="alert-info"><div class="alert-info-title">${p.name} <span class="alert-sku">(${p.sku})</span></div></div>
-           <div class="alert-actions">Stock: ${p.quantity} <button class="btn-small edit-btn" data-id="${p.product_id}">Restock</button></div>
+        html += `
+        <div class="alert-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #eee;">
+            <div class="alert-info">
+                <div style="font-weight:bold;">${
+                  p.name
+                } <span style="color: #aaaaaa;">(${p.sku})</span></div>
+                <div style="font-size:12px; color:red;">Current Stock: <b id="stock-display-${
+                  p.sku
+                }">${p.quantity}</b></div>
+            </div>
+            
+            <div class="alert-actions" style="display:flex; gap:5px; align-items:center;">
+                <input type="number" id="add-qty-${p.sku}" placeholder=${
+          p.quantity
+        } class="form-user-input" style="width:65px; padding:5px; font-size:12px;" min=${
+          p.quantity + 1
+        }>
+                <button type="button" class="btn-small quick-restock-btn" data-sku="${
+                  p.sku
+                }" style="padding:5px 10px; font-size:12px;">
+                    Restock
+                </button>
+            </div>
         </div>`;
       });
+
       content.html(html + "</div>");
     } else {
+      // Show Safe State
       btn
         .html(`Stock Alerts (0)`)
         .addClass("safe-state")
         .removeClass("alert-state");
-      content.html('<div class="empty-alert-msg">All items stocked.</div>');
+      content.html(
+        '<div class="empty-alert-msg" style="padding:15px; text-align:center; color:#28a745;">All items stocked.</div>'
+      );
     }
 
+    // Toggle logic (Click header to open/close)
     btn.off("click").click(function () {
       $(this).toggleClass("active");
       content.slideToggle(300);
