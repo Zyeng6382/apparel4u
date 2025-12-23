@@ -82,16 +82,19 @@ function deleteItem(prodId) {
 }
 
 // Toggle Select All
-function toggleSelectAll(masterCheckbox) {
-    const items = document.querySelectorAll('.item-checkbox');
+function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.item-checkbox');
 
-    items.forEach(item => {
-        item.checked = masterCheckbox.checked;
+    checkboxes.forEach(cb => {
+        if (!cb.disabled) {
+            cb.checked = source.checked;
+        } else {
+            cb.checked = false;
+        }
     });
 
     updateTotal();
 }
-
 // Cart Sorting
 function sortCart(col, dir) {
     const checkedBoxes = document.querySelectorAll('.item-select:checked'); // Ensure your checkboxes have class 'item-select'
@@ -267,8 +270,8 @@ function renderVouchers() {
 }
 
 window.selectVoucher = function (id) {
-    console.log("正在尝试选择 Voucher ID:", id);
-    console.log("当前可用的 Vouchers:", dbAvailableVouchers);
+    console.log("Voucher ID:", id);
+    console.log("Available  Vouchers:", dbAvailableVouchers);
 
     const selected = dbAvailableVouchers.find(v => v.id == id);
 
@@ -470,6 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    
     // Gallery Swap
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
@@ -482,51 +486,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (newSrc) mainImg.src = newSrc;
             });
         });
-    }
-
-    //Validation: Add to Cart 
-    const addToCartForm = document.getElementById('addToCartForm');
-    if (addToCartForm) {
-        addToCartForm.addEventListener('submit', function (e) {
-            const color = document.querySelector('input[name="color"]:checked');
-            const size = document.querySelector('input[name="size"]:checked');
-            if (!color || !size) {
-                e.preventDefault();
-                alert("Please select both a Color and a Size."); // <--- HERE
-            }
-        });
-    }
-
-
-    // Validation: Buy Now Button
-    const buyNowBtn = document.querySelector('.btn-buy');
-    if (buyNowBtn && addToCartForm) {
-        buyNowBtn.addEventListener('click', function (e) {
-            // 1. Validate Selection
-            const color = document.querySelector('input[name="color"]:checked');
-            const size = document.querySelector('input[name="size"]:checked');
-
-            if (!color || !size) {
-                alert("Please select both a Color and a Size.");
-                return;
-            }
-
-            // 2. Change Action to 'buy_now'
-            const actionInput = addToCartForm.querySelector('input[name="action"]');
-            if (actionInput) {
-                actionInput.value = 'buy_now';
-            }
-
-            addToCartForm.submit();
-        });
-    }
-
-    //Success Added to Cart
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('status') === 'success') {
-        alert("Added to cart successfully!");
-        const newUrl = window.location.pathname + "?id=" + urlParams.get('id');
-        window.history.replaceState({}, document.title, newUrl);
     }
 
     //Payment Gateway Validation
@@ -764,7 +723,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         resetModal();
                     } else {
                         setTimeout(() => {
-                            window.location.href = '/Apparel4U/page/cart/dashboard.php?img_search=' + encodeURIComponent(data.ids);
+                            window.location.href = '/Apparel4U/index.php?img_search=' + encodeURIComponent(data.ids);
                         }, 800);
                     }
 

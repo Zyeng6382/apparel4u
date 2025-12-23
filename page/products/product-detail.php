@@ -54,7 +54,7 @@ $img_rows = $stmt->fetchAll();
 foreach ($img_rows as $row) $images[] = $row->image_url;
 if (empty($images)) $images[] = '';
 
-// 6. FETCH WISHLIST (FIX: This was missing!)
+// 6. FETCH WISHLIST 
 $customer_id = $_user['id'];
 $wishlist_arr = [];
 try {
@@ -64,9 +64,9 @@ try {
 } catch (Exception $e) {
 }
 
-// 7. FETCH VARIANT STOCK DATA (NEW LOGIC)
+// 7. FETCH VARIANT STOCK DATA (Separated Logic)
 $stmt = $_db->prepare("
-    SELECT c.color_name, pv.size, pv.product_qty 
+    SELECT c.color_name, pv.size, pv.product_qty, pv.product_status 
     FROM product_variant pv
     JOIN product_color c ON pv.color_id = c.color_id
     WHERE pv.product_id = ?
@@ -75,9 +75,12 @@ $stmt->execute([$product_id]);
 $variants = $stmt->fetchAll();
 
 $stock_data = [];
+$status_data = [];
+
 foreach ($variants as $v) {
     $key = $v->color_name . '_' . $v->size;
-    $stock_data[$key] = $v->product_qty;
+    $stock_data[$key] = (int)$v->product_qty;
+    $status_data[$key] = $v->product_status;
 }
 
 // 8. FETCH VOUCHER DATA (For "Buy Now" Logic)
@@ -133,8 +136,8 @@ include '../../layout/_shop-header.php';
 ?>
 
 <script>
-    var stockData = <?php echo json_encode($stock_data); ?>;
-    console.log("Loaded Stock Data:", stockData);
+    console.log("Stock:", stockData);
+    console.log("Status:", statusData);
 </script>
 
 
@@ -150,6 +153,8 @@ include '../../layout/_shop-header.php';
         <a href="category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
             <?php echo $product->audience_type; ?>
         </a>
+
+
         <span style="margin: 0 5px;">&gt;</span>
         <span style="color: #333; font-weight: bold;"><?php echo $product->name; ?></span>
     </div>
@@ -286,10 +291,13 @@ include '../../layout/_shop-header.php';
                     </div>
 
                     <div class="pd-actions">
-                        <button type="submit" class="btn-cart">
+                        <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
                             <i class="fa-solid fa-cart-plus"></i> Add To Cart
                         </button>
-                        <button type="button" class="btn-buy" onclick="submitBuyNow()">Buy Now</button>
+
+                        <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
+                            Buy Now
+                        </button>
                     </div>
                 </form>
 
@@ -299,21 +307,9 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
-    window.onload = function() {
-        // 1. 检查 URL 中是否有 success=1
-        const urlParams = new URLSearchParams(window.location.search);
-
-        if (urlParams.get('success') === '1') {
-            // 2. 弹出你之前的提示信息
-            alert("Item successfully added to cart!");
-
-            // 3. 清理 URL（可选，防止刷新页面重复弹出）
-            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
-            window.history.replaceState({}, '', cleanUrl);
-        }
-    };
-
     // 1. Pass PHP Data to JS
+    const stockData = <?php echo json_encode($stock_data ?: []); ?>;
+    const statusData = <?php echo json_encode($status_data ?: []); ?>;
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const productPrice = <?php echo (float)$product->price; ?>;
@@ -384,7 +380,6 @@ include '../../layout/_shop-header.php';
     // Apply Voucher (Updates Hidden Input)
     function applyProductVoucher(id, label) {
         document.getElementById('voucher-display').value = label;
-        // This ID is sent to PHP when form submits
         document.getElementById('input-voucher-id').value = id;
 
         const msg = document.getElementById('voucher-msg');
@@ -401,14 +396,82 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    // --- ★ NEW: Submit Buy Now Function ---
     function submitBuyNow() {
-        // 1. Set the hidden input to 1
         document.getElementById('is_buy_now').value = "1";
 
-        // 2. Submit the form (This sends Product + Qty + Voucher ID)
         document.getElementById('addToCartForm').submit();
     }
+
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === '1') {
+            alert("Item successfully added to cart!");
+
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    };
+
+    function validateAndAdd(actionType) {
+        const colorInput = document.querySelector('input[name="color"]:checked');
+        const sizeInput = document.querySelector('input[name="size"]:checked');
+
+        if (!colorInput || !sizeInput) {
+            alert("Please select both Color and Size.");
+            return;
+        }
+
+        const key = colorInput.value + '_' + sizeInput.value;
+
+        if (!statusData.hasOwnProperty(key)) {
+            alert("Sorry, this combination is unavailable.");
+            return;
+        }
+
+        const status = statusData[key];
+        if (status !== 'Active') {
+            alert("Sorry, this product is currently Inactive and cannot be purchased.");
+            return;
+        }
+
+        const qty = stockData[key];
+        if (qty <= 0) {
+            alert("Sorry, this item is Out of Stock.");
+            return;
+        }
+
+        const form = document.getElementById('addToCartForm');
+
+        if (actionType === 'buy_now') {
+            document.getElementById('is_buy_now').value = "1";
+        } else {
+            document.getElementById('is_buy_now').value = "0";
+        }
+
+        form.submit();
+    }
+
+    const radioButtons = document.querySelectorAll('input[name="color"], input[name="size"]');
+    radioButtons.forEach(btn => {
+        btn.addEventListener('change', function() {
+            const c = document.querySelector('input[name="color"]:checked');
+            const s = document.querySelector('input[name="size"]:checked');
+            const display = document.getElementById('stockDisplay');
+
+            if (c && s && display) {
+                const key = c.value + '_' + s.value;
+                const v = stockData[key];
+                if (v) {
+                    if (v.status !== 'Active') display.innerText = "Unavailable";
+                    else if (v.qty <= 0) display.innerText = "Out of Stock";
+                    else display.innerText = "Stock: " + v.qty;
+                } else {
+                    display.innerText = "";
+                }
+            }
+        });
+    });
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

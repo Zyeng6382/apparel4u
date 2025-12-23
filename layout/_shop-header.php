@@ -47,7 +47,7 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
 
         <div class="header-icons">
             <div class="search-form">
-                <form action="../cart/dashboard.php" method="GET" style="display:flex; align-items:center; flex:1;">
+                <form action="/Apparel4U/index.php" method="GET" style="display:flex; align-items:center; flex:1;">
                     <input type="text" name="q" placeholder="Search..." class="search-input"
                         value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
 
@@ -71,7 +71,9 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                     foreach ($_SESSION['cart'] as $item) $total_qty += $item['qty'];
                 }
                 ?>
-                <span class="cart-count"><?php echo $total_qty; ?></span>
+                <span class="cart-count">
+                    <?php echo get_active_cart_count(); ?>
+                </span>
             </a>
         <?php endif; ?>
 
