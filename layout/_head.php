@@ -21,8 +21,9 @@
         <link rel="stylesheet" href="/Apparel4U/css/products.css">
     <?php elseif (in_array($currentScript, $shareScripts)): ?>
         <link rel="stylesheet" href="/Apparel4U/css/add-product.css">
+    <?php elseif ($currentScript === 'dashboard.php'): ?>
+        <link rel="stylesheet" href="/Apparel4U/css/dashboard.css">
     <?php endif; ?>
-    <link rel="stylesheet" href="/Apparel4U/css/dashboard.css">
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
