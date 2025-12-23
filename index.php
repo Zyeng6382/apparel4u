@@ -180,20 +180,24 @@ if (!$is_search_mode) {
         'Female' => [
             'title' => 'Female Apparel',
             'link' => 'page/products/category.php?audience=Female',
+            'link' => 'page/products/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
+            'link' => 'page/products/category.php?audience=Male',
             'link' => 'page/products/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
             'link' => 'page/products/category.php?audience=Kids',
+            'link' => 'page/products/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
+            'link' => 'page/products/category.php?audience=Baby',
             'link' => 'page/products/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
