@@ -83,12 +83,11 @@ foreach ($variants as $v) {
     $status_data[$key] = $v->product_status;
 }
 
-// 8. FETCH VOUCHER DATA (Corrected Logic)
+// 8. FETCH VOUCHER DATA 
 $current_user_id = $_user['id'] ?? null;
-$currentLevel = null; // Default: Guests have NO level
+$currentLevel = null; 
 $used_voucher_ids = [];
 
-// Only check database if user is actually logged in
 if ($current_user_id) {
     // A. Get Membership Level
     try {
@@ -99,13 +98,11 @@ if ($current_user_id) {
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
-            // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
-            // Or keep null if your system enforces levels strict.
             $currentLevel = 'Bronze'; 
         }
     } catch (Exception $e) { }
 
-    // B. Get Used Voucher IDs (Only for logged in users)
+    // B. Get Used Voucher IDs 
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
@@ -116,7 +113,6 @@ if ($current_user_id) {
 // C. Get Available Vouchers
 $available_vouchers = [];
 
-// ★ KEY CHANGE: Only fetch vouchers if $currentLevel is NOT null
 if ($currentLevel) {
     try {
         $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
