@@ -270,8 +270,8 @@ function renderVouchers() {
 }
 
 window.selectVoucher = function (id) {
-    console.log("正在尝试选择 Voucher ID:", id);
-    console.log("当前可用的 Vouchers:", dbAvailableVouchers);
+    console.log("Voucher ID:", id);
+    console.log("Available  Vouchers:", dbAvailableVouchers);
 
     const selected = dbAvailableVouchers.find(v => v.id == id);
 
@@ -473,6 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    
     // Gallery Swap
     const mainImg = document.getElementById('mainImg');
     const thumbnails = document.querySelectorAll('.thumb');
