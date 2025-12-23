@@ -185,5 +185,3 @@ if (!$admin) die('Admin not found');
         document.getElementById('saveBtn').style.display = 'inline-block';
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>

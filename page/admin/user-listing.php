@@ -221,8 +221,6 @@ if ($tab === 'admin') {
 
         </div>
     <?php endif; ?>
-
 </div>
-<script src="/Apparel4U/js/user-listing.js"></script>
 
-<?php include '../../layout/_foot.php'; ?>
+<script src="/Apparel4U/js/user-listing.js"></script>

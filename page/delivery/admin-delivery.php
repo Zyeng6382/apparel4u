@@ -148,5 +148,3 @@ if ($search) {
         <?php endif; ?>
     </table>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>

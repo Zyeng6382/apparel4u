@@ -277,5 +277,3 @@ if (!$member) {
             .finally(() => btn.disabled = false);
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>

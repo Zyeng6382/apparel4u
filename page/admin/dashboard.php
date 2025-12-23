@@ -1,7 +1,8 @@
 <?php
 require '../../_base.php';
-include '../../layout/_head.php';
 auth('Admin');
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
 $_title = 'Dashboard';
 
@@ -80,8 +81,6 @@ function get_col($arr, $key)
 ?>
 
 <div class="main">
-    <?php include '../../layout/_shop-header.php'; ?>
-
     <div class="summary-cards">
 
         <div class="card-metric">
