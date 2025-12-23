@@ -1,10 +1,9 @@
 <?php
 require '../../_base.php';
-
+include '../../layout/_head.php';
 auth('Admin');
 
 $_title = 'Dashboard';
-include '../../layout/_head.php';
 
 // --- 1. FETCH SUMMARY NUMBERS ---
 $today = date('Y-m-d');
@@ -81,7 +80,7 @@ function get_col($arr, $key)
 ?>
 
 <div class="main">
-    <?php include '../../layout/_admin-header.php'; ?>
+    <?php include '../../layout/_shop-header.php'; ?>
 
     <div class="summary-cards">
 
@@ -245,5 +244,3 @@ function get_col($arr, $key)
         myChart.update();
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>
