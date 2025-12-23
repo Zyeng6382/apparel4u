@@ -84,6 +84,7 @@ function initProductList() {
   let currentPage = 1;
   let rowsPerPage = 10;
 
+  // Setup Color Dropdown
   const filterSelect = $("#filterColor");
   filterSelect.html('<option value="">All</option>');
   availableColors.sort((a, b) => a.color_name.localeCompare(b.color_name));
@@ -97,6 +98,7 @@ function initProductList() {
     const tbody = $("#productTableBody");
     tbody.empty();
 
+    // 1. GET ALL FILTER VALUES
     const filters = {
       aud: $("#filterAudience").val(),
       cat: $("#filterCategory").val(),
@@ -106,23 +108,32 @@ function initProductList() {
       stat: $("#filterStatus").val(),
     };
 
+    // 2. GET PRICE RANGE VALUES
+    const minRaw = $("#filterPriceMin").val();
+    const maxRaw = $("#filterPriceMax").val();
+    const minPrice = minRaw ? parseFloat(minRaw) : 0;
+    const maxPrice = maxRaw ? parseFloat(maxRaw) : Infinity;
+
+    // 3. FILTER LOGIC
     const filtered = products.filter((p) => {
       const stockInfo = getStockStatus(p.quantity);
+      const pPrice = parseFloat(p.price);
+
       return (
         (!filters.aud || p.audience === filters.aud) &&
         (!filters.cat || p.category === filters.cat) &&
         (!filters.col || p.color === filters.col) &&
         (!filters.size || p.size === filters.size) &&
         (!filters.stock || stockInfo.text === filters.stock) &&
-        (!filters.stat || (p.status || "Active") === filters.stat)
+        (!filters.stat || (p.status || "Active") === filters.stat) &&
+        pPrice >= minPrice &&
+        pPrice <= maxPrice
       );
     });
 
-    // Pagination Logic
     const startIdx = (currentPage - 1) * rowsPerPage;
     const pageData = filtered.slice(startIdx, startIdx + rowsPerPage);
 
-    // Draw Rows
     if (pageData.length === 0) {
       tbody.html(
         '<tr><td colspan="12" style="text-align:center; padding:20px; color:#999;">No products found</td></tr>'
@@ -187,8 +198,8 @@ function initProductList() {
   });
 
   $(
-    "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus"
-  ).change(() => {
+    "#filterAudience, #filterCategory, #filterSize, #filterColor, #filterStock, #filterStatus, #filterPriceMin, #filterPriceMax"
+  ).on("change input", () => {
     currentPage = 1;
     renderTable();
   });
@@ -297,7 +308,7 @@ function initProductForm() {
     row.find(".qty-input").each(function () {
       const qty = parseInt($(this).val()) || 0;
       if (qty > 0) {
-        const size = $(this).siblings(".size-tag").text();
+        const size = $(this).siblings(".size-label").text();
         skuHtml += `<div>${
           mainCode || "..."
         }-${colorCode}-${size} <span style="color:#999">(${qty})</span></div>`;
@@ -420,6 +431,7 @@ function initProductForm() {
           group.images.forEach((url) =>
             preview.append(`<img src="${url}" class="mini-thumb">`)
           );
+          row.find(".table-input-file").removeAttr("required");
         }
         updateRowSku(row);
       });
