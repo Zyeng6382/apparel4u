@@ -384,7 +384,7 @@ include '../../layout/_shop-header.php';
                             <h3>Order Summary</h3>
                             <div class="summary-row">
                                 <span>Subtotal</span>
-                                <span id="display-subtotal">RM <?php echo number_format($subtotal, 2); ?></span>
+                                <span id="display-subtotal">RM <?php echo number_format(round($subtotal, 2), 2); ?></span>
                             </div>
 
                             <div class="summary-row">
@@ -400,7 +400,7 @@ include '../../layout/_shop-header.php';
                             <div class="summary-total">
                                 <span>Total</span>
                                 <span id="display-total" style="color: #5e3f44; font-size: 20px;">
-                                    RM <?php echo number_format($grand_total, 2); ?>
+                                    RM <?php echo number_format(round($grand_total, 2), 2); ?>
                                 </span>
                             </div>
 

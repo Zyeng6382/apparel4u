@@ -13,7 +13,7 @@ require_once '../../library/stripe-php/init.php';
 $fullname = $_POST['fullname'] ?? 'Customer';
 $address  = $_POST['address'] ?? '';
 $keys_str = $_POST['purchased_keys'] ?? '';
-$discount = floatval($_POST['discount_amount'] ?? 0); 
+$discount = floatval($_POST['discount_amount'] ?? 0);
 $voucher_code = $_POST['voucher_code'] ?? 'DISCOUNT';
 $keys_arr = explode(',', $keys_str);
 
@@ -25,9 +25,8 @@ foreach ($keys_arr as $key) {
         $item = $_SESSION['cart'][$key];
 
         // Convert to Cents
-        $unit_amount = (int)($item['price'] * 100);
-
-        $imgUrl = 'https://yourwebsite.com' . $item['image']; 
+        $unit_amount = (int) round($item['price'] * 100);
+        $imgUrl = 'https://yourwebsite.com' . $item['image'];
 
         $line_items[] = [
             'price_data' => [
@@ -58,10 +57,10 @@ $coupon_id = null;
 if ($discount > 0) {
     try {
         $coupon = \Stripe\Coupon::create([
-            'amount_off' => (int)($discount * 100), 
+            'amount_off' => (int) round($discount * 100),
             'currency'   => 'myr',
             'duration'   => 'once',
-            'name'       => 'Voucher: ' . $voucher_code 
+            'name'       => 'Voucher: ' . $voucher_code
         ]);
         $coupon_id = $coupon->id;
     } catch (Exception $e) {
@@ -69,14 +68,14 @@ if ($discount > 0) {
 }
 
 // 7. CREATE CHECKOUT SESSION
-$domain = "http://localhost/Apparel4U/page/payment"; 
+$domain = "http://localhost/Apparel4U/page/payment";
 
 $session_params = [
     'payment_method_types' => ['card'],
     'line_items' => $line_items,
     'mode' => 'payment',
     'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount . '&voucher=' . urlencode($voucher_code),
-    'cancel_url' => $domain . '/../cart/cart.php', 
+    'cancel_url' => $domain . '/../cart/cart.php',
 ];
 
 if ($coupon_id) {
@@ -95,4 +94,3 @@ try {
 } catch (\Stripe\Exception\ApiErrorException $e) {
     echo "Stripe Error: " . $e->getMessage();
 }
-?>
