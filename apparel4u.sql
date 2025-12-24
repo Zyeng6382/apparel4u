@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 22, 2025 at 07:01 PM
+-- Generation Time: Dec 24, 2025 at 08:29 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -148,42 +148,43 @@ CREATE TABLE `cart_item` (
   `cart_id` varchar(7) NOT NULL,
   `product_id` varchar(7) NOT NULL,
   `cart_qty` int(3) NOT NULL,
-  `status` enum('Active','Inactive') NOT NULL
+  `status` enum('Active','Inactive') NOT NULL,
+  `variant_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `cart_item`
 --
 
-INSERT INTO `cart_item` (`cart_id`, `product_id`, `cart_qty`, `status`) VALUES
-('CRT-001', 'PDT-001', 1, 'Inactive'),
-('CRT-001', 'PDT-002', 2, 'Inactive'),
-('CRT-002', 'PDT-003', 1, 'Inactive'),
-('CRT-003', 'PDT-004', 1, 'Active'),
-('CRT-003', 'PDT-016', 1, 'Active'),
-('CRT-004', 'PDT-005', 1, 'Inactive'),
-('CRT-004', 'PDT-006', 1, 'Inactive'),
-('CRT-005', 'PDT-014', 2, 'Active'),
-('CRT-006', 'PDT-007', 1, 'Inactive'),
-('CRT-007', 'PDT-008', 1, 'Inactive'),
-('CRT-008', 'PDT-009', 2, 'Inactive'),
-('CRT-009', 'PDT-010', 1, 'Inactive'),
-('CRT-010', 'PDT-011', 1, 'Inactive'),
-('CRT-011', 'PDT-012', 1, 'Inactive'),
-('CRT-012', 'PDT-013', 1, 'Inactive'),
-('CRT-013', 'PDT-014', 3, 'Inactive'),
-('CRT-014', 'PDT-015', 1, 'Inactive'),
-('CRT-015', 'PDT-016', 1, 'Inactive'),
-('CRT-016', 'PDT-001', 1, 'Active'),
-('CRT-017', 'PDT-003', 1, 'Active'),
-('CRT-018', 'PDT-005', 2, 'Active'),
-('CRT-019', 'PDT-002', 1, 'Active'),
-('CRT-020', 'PDT-004', 1, 'Active'),
-('CRT-021', 'PDT-006', 1, 'Active'),
-('CRT-022', 'PDT-008', 1, 'Active'),
-('CRT-023', 'PDT-010', 1, 'Active'),
-('CRT-024', 'PDT-012', 1, 'Active'),
-('CRT-025', 'PDT-017', 2, 'Active');
+INSERT INTO `cart_item` (`cart_id`, `product_id`, `cart_qty`, `status`, `variant_id`) VALUES
+('CRT-001', 'PDT-001', 1, 'Inactive', 'VAR-011'),
+('CRT-001', 'PDT-002', 2, 'Inactive', 'VAR-023'),
+('CRT-002', 'PDT-003', 1, 'Inactive', 'VAR-029'),
+('CRT-003', 'PDT-004', 1, 'Active', 'VAR-035'),
+('CRT-003', 'PDT-016', 1, 'Active', 'VAR-102'),
+('CRT-004', 'PDT-005', 1, 'Inactive', 'VAR-039'),
+('CRT-004', 'PDT-006', 1, 'Inactive', 'VAR-050'),
+('CRT-005', 'PDT-014', 2, 'Active', 'VAR-093'),
+('CRT-006', 'PDT-007', 1, 'Inactive', 'VAR-053'),
+('CRT-007', 'PDT-008', 1, 'Inactive', 'VAR-058'),
+('CRT-008', 'PDT-009', 2, 'Inactive', 'VAR-067'),
+('CRT-009', 'PDT-010', 1, 'Inactive', 'VAR-072'),
+('CRT-010', 'PDT-011', 1, 'Inactive', 'VAR-075'),
+('CRT-011', 'PDT-012', 1, 'Inactive', 'VAR-083'),
+('CRT-012', 'PDT-013', 1, 'Inactive', 'VAR-091'),
+('CRT-013', 'PDT-014', 3, 'Inactive', 'VAR-095'),
+('CRT-014', 'PDT-015', 1, 'Inactive', 'VAR-100'),
+('CRT-015', 'PDT-016', 1, 'Inactive', 'VAR-102'),
+('CRT-016', 'PDT-001', 1, 'Active', 'VAR-006'),
+('CRT-017', 'PDT-003', 1, 'Active', 'VAR-030'),
+('CRT-018', 'PDT-005', 2, 'Active', 'VAR-041'),
+('CRT-019', 'PDT-002', 1, 'Active', 'VAR-025'),
+('CRT-020', 'PDT-004', 1, 'Active', 'VAR-037'),
+('CRT-021', 'PDT-006', 1, 'Active', 'VAR-049'),
+('CRT-022', 'PDT-008', 1, 'Active', 'VAR-062'),
+('CRT-023', 'PDT-010', 1, 'Active', 'VAR-072'),
+('CRT-024', 'PDT-012', 1, 'Active', 'VAR-084'),
+('CRT-025', 'PDT-017', 2, 'Active', 'VAR-110');
 
 -- --------------------------------------------------------
 
@@ -575,29 +576,30 @@ INSERT INTO `order` (`order_id`, `date_time`, `total_qty`, `total_amount`, `cart
 CREATE TABLE `order_item` (
   `order_id` varchar(7) NOT NULL,
   `product_id` varchar(7) NOT NULL,
-  `order_qty` int(3) NOT NULL
+  `order_qty` int(3) NOT NULL,
+  `variant_id` varchar(7) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `order_item`
 --
 
-INSERT INTO `order_item` (`order_id`, `product_id`, `order_qty`) VALUES
-('ORD-001', 'PDT-001', 1),
-('ORD-001', 'PDT-002', 2),
-('ORD-002', 'PDT-003', 1),
-('ORD-003', 'PDT-005', 1),
-('ORD-003', 'PDT-006', 1),
-('ORD-004', 'PDT-007', 1),
-('ORD-005', 'PDT-008', 1),
-('ORD-006', 'PDT-009', 2),
-('ORD-007', 'PDT-010', 1),
-('ORD-008', 'PDT-011', 1),
-('ORD-009', 'PDT-012', 1),
-('ORD-010', 'PDT-013', 1),
-('ORD-011', 'PDT-014', 3),
-('ORD-012', 'PDT-015', 1),
-('ORD-013', 'PDT-016', 1);
+INSERT INTO `order_item` (`order_id`, `product_id`, `order_qty`, `variant_id`) VALUES
+('ORD-001', 'PDT-001', 1, 'VAR-011'),
+('ORD-001', 'PDT-002', 2, 'VAR-023'),
+('ORD-002', 'PDT-003', 1, 'VAR-029'),
+('ORD-003', 'PDT-005', 1, 'VAR-039'),
+('ORD-003', 'PDT-006', 1, 'VAR-050'),
+('ORD-004', 'PDT-007', 1, 'VAR-053'),
+('ORD-005', 'PDT-008', 1, 'VAR-058'),
+('ORD-006', 'PDT-009', 2, 'VAR-067'),
+('ORD-007', 'PDT-010', 1, 'VAR-072'),
+('ORD-008', 'PDT-011', 1, 'VAR-075'),
+('ORD-009', 'PDT-012', 1, 'VAR-083'),
+('ORD-010', 'PDT-013', 1, 'VAR-091'),
+('ORD-011', 'PDT-014', 3, 'VAR-095'),
+('ORD-012', 'PDT-015', 1, 'VAR-100'),
+('ORD-013', 'PDT-016', 1, 'VAR-102');
 
 -- --------------------------------------------------------
 
@@ -983,7 +985,8 @@ ALTER TABLE `cart`
 --
 ALTER TABLE `cart_item`
   ADD PRIMARY KEY (`cart_id`,`product_id`),
-  ADD KEY `product_id` (`product_id`);
+  ADD KEY `product_id` (`product_id`),
+  ADD KEY `variant_id` (`variant_id`);
 
 --
 -- Indexes for table `customer`
@@ -1046,7 +1049,8 @@ ALTER TABLE `order`
 --
 ALTER TABLE `order_item`
   ADD PRIMARY KEY (`order_id`,`product_id`),
-  ADD KEY `product_id` (`product_id`);
+  ADD KEY `product_id` (`product_id`),
+  ADD KEY `variant_id` (`variant_id`);
 
 --
 -- Indexes for table `password_resets`
@@ -1132,7 +1136,8 @@ ALTER TABLE `cart`
 --
 ALTER TABLE `cart_item`
   ADD CONSTRAINT `cart_item_ibfk_1` FOREIGN KEY (`cart_id`) REFERENCES `cart` (`cart_id`),
-  ADD CONSTRAINT `cart_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
+  ADD CONSTRAINT `cart_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`),
+  ADD CONSTRAINT `cart_item_ibfk_3` FOREIGN KEY (`variant_id`) REFERENCES `product_variant` (`variant_id`);
 
 --
 -- Constraints for table `customer_address`
@@ -1185,7 +1190,8 @@ ALTER TABLE `order`
 --
 ALTER TABLE `order_item`
   ADD CONSTRAINT `order_item_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `order` (`order_id`),
-  ADD CONSTRAINT `order_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
+  ADD CONSTRAINT `order_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`),
+  ADD CONSTRAINT `order_item_ibfk_3` FOREIGN KEY (`variant_id`) REFERENCES `product_variant` (`variant_id`);
 
 --
 -- Constraints for table `payment`
