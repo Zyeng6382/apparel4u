@@ -146,7 +146,10 @@ if (!$admin) die('Admin not found');
         <?php endif; ?>
 
         <div class="profile-section">
-            <img src="<?= htmlspecialchars($admin->profile_pic ?? '../../assets/default-avatar.png') ?>" alt="Profile Picture">
+            <img src="<?= !empty($admin->profile_pic)
+                            ? $admin->profile_pic
+                            : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                alt="Profile Picture">
             <h3><?= htmlspecialchars($admin->first_name . ' ' . $admin->last_name) ?></h3>
         </div>
 

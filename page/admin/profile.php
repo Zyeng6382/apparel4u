@@ -82,7 +82,7 @@ include '../../layout/_shop-header.php';
                     data-id-column="admin_id"
                     data-column="profile_pic"
                     data-folder="/Apparel4U/image/user">
-                    <img src="<?php echo $admin->profile_pic ? $admin->profile_pic : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                    <img src="<?php echo $admin->profile_pic ?? '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
                         alt="User Avatar"
                         style="width:100%; height:100%; border-radius:50%; object-fit:cover; cursor:pointer;">
                 </div>

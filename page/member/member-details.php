@@ -167,7 +167,10 @@ if (!$member) {
         <input type="hidden" id="csrfToken" value="<?= $_SESSION['csrf_token'] ?>">
 
         <div class="profile-section">
-            <img src="<?= htmlspecialchars($member->profile_pic) ?>" alt="Profile Picture">
+            <img src="<?= !empty($member->profile_pic)
+                            ? $member->profile_pic
+                            : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                alt="Profile Picture">
 
             <h3>
                 <i class="fa-solid fa-user"></i>

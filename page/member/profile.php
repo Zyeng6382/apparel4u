@@ -299,7 +299,7 @@ include '../../layout/_shop-header.php';
                     style="position: relative; width:120px; height:120px; border-radius:50%; overflow:hidden; cursor:pointer;">
 
                     <img class="photo-preview"
-                        src="<?= $user_data['profile_pic'] ? $user_data['profile_pic'] : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                        src="<?= $user_data->profile_pic ?? '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
                         alt="User Avatar"
                         style="width:100%; height:100%; object-fit:cover;">
 
