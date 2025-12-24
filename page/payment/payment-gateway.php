@@ -48,7 +48,7 @@ include '../../layout/_shop-header.php';
 
                 <?php elseif ($method === 'TNG'): ?>
                     <div class="gateway-ui tng-ui">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/4/46/Touch_%27n_Go_eWallet_logo.svg" alt="TNG" style="height: 35px; margin-bottom: 25px;">
+                        <img src="https://i0.wp.com/vsdaily.com/wp-content/uploads/2023/04/TNG-eWallet.png?w=915&ssl=1" alt="TNG" style="height: 35px; margin-bottom: 25px;">
 
                         <div class="form-group" style="margin-bottom: 20px; text-align: left;">
                             <label style="font-size: 12px; font-weight: bold; color: #555;">TNG eWallet Number</label>
