@@ -1,6 +1,8 @@
 <?php
 require '../../_base.php';
 
+auth('Customer');
+
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
@@ -95,22 +97,24 @@ if ($current_user_id) {
         $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
         $stmt->execute([$current_user_id]);
         $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
             // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
             // Or keep null if your system enforces levels strict.
-            $currentLevel = 'Bronze'; 
+            $currentLevel = 'Bronze';
         }
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 
     // B. Get Used Voucher IDs (Only for logged in users)
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
         $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 }
 
 // C. Get Available Vouchers
@@ -137,7 +141,8 @@ if ($currentLevel) {
                 'label'     => $displayLabel
             ];
         }
-    } catch (Exception $e) { }
+    } catch (Exception $e) {
+    }
 }
 
 $_title = $product->name;
