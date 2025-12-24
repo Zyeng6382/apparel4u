@@ -162,7 +162,6 @@ function initProductList() {
                <button type="button" class="more-btn">⋮</button>
                <div class="action-menu">
                  <button type="button" class="edit-btn" data-id="${p.product_id}">Edit</button>
-                 <button type="button" class="delete-btn" data-sku="${p.sku}">Delete Variant</button>
                </div>
             </td>
           </tr>
@@ -210,13 +209,6 @@ function initProductList() {
     window.location.href = `add-product.php?id=${$(this).data("id")}`;
   });
 
-  $(document).on("click", ".delete-btn", function (e) {
-    e.preventDefault();
-    if (confirm("Are you sure you want to delete this variant?")) {
-      window.location.href = `delete-product.php?sku=${$(this).data("sku")}`;
-    }
-  });
-
   $(document).on("click", ".more-btn", function (e) {
     e.stopPropagation();
     $(".action-menu").not($(this).next()).hide();
@@ -235,7 +227,7 @@ function initProductList() {
     }
 
     const btn = $(this);
-    btn.prop("disabled", true).text("..."); // Loading state
+    btn.prop("disabled", true).text("...");
 
     // Send AJAX request
     fetch("quick-restock.php", {
@@ -277,7 +269,6 @@ function initProductList() {
     const content = alertBox.find(".content");
     const btn = alertBox.find(".collapsible");
 
-    // Filter for items with "Alert" status (<= 25 stock)
     const lowStock = products.filter(
       (p) => getStockStatus(p.quantity).text === "Alert"
     );
@@ -297,23 +288,13 @@ function initProductList() {
         html += `
         <div class="alert-item" style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #eee;">
             <div class="alert-info">
-                <div style="font-weight:bold;">${
-                  p.name
-                } <span style="color: #aaaaaa;">(${p.sku})</span></div>
-                <div style="font-size:12px; color:red;">Current Stock: <b id="stock-display-${
-                  p.sku
-                }">${p.quantity}</b></div>
+                <div style="font-weight:bold;">${p.name} <span style="color: #aaaaaa;">(${p.sku})</span></div>
+                <div style="font-size:12px; color:red;">Current Stock: <b id="stock-display-${p.sku}">${p.quantity}</b></div>
             </div>
             
             <div class="alert-actions" style="display:flex; gap:5px; align-items:center;">
-                <input type="number" id="add-qty-${p.sku}" placeholder=${
-          p.quantity
-        } class="form-user-input" style="width:65px; padding:5px; font-size:12px;" min=${
-          p.quantity + 1
-        }>
-                <button type="button" class="btn-small quick-restock-btn" data-sku="${
-                  p.sku
-                }" style="padding:5px 10px; font-size:12px;">
+                <input type="number" id="add-qty-${p.sku}" placeholder="qty to add" class="form-user-input" style="width:79px; padding:5px; font-size:12px;" min="1">
+                <button type="button" class="btn-small quick-restock-btn" data-sku="${p.sku}" style="padding:5px 10px; font-size:12px;">
                     Restock
                 </button>
             </div>
@@ -402,8 +383,23 @@ function initProductForm() {
   $("#addVariantBtn").click(addVariantRow);
 
   $(document).on("click", ".remove-row-btn", function () {
-    if ($(".variant-row").length > 1) $(this).closest("tr").remove();
-    else alert("At least one row required.");
+    const row = $(this).closest("tr");
+
+    let totalQty = 0;
+    row.find(".qty-input").each(function () {
+      totalQty += parseInt($(this).val()) || 0;
+    });
+    if (totalQty > 0) {
+      alert(
+        `Cannot remove this row because it still has stock (${totalQty} units). Please set all quantities in this row to 0 first.`
+      );
+      return;
+    }
+    if ($(".variant-row").length > 1) {
+      row.remove();
+    } else {
+      alert("At least one row required.");
+    }
   });
 
   $(document).on("change", ".variant-color", function () {

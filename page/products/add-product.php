@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($result === true) {
-        header("Location: products.php");
+        header("Location: stocks.php");
         exit;
     } else {
         echo "<script>alert('" . addslashes($result) . "');</script>";
@@ -132,7 +132,7 @@ $colors = get_all_colors();
             </div>
 
             <div class="form-actions">
-                <a href="products.php" class="btn-cancel">Cancel</a>
+                <a href="stocks.php" class="btn-cancel">Cancel</a>
                 <button type="submit" class="btn-save">Save Product</button>
             </div>
         </form>

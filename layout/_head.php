@@ -17,12 +17,14 @@
     $shareScripts = ['add-product.php', 'forgot-password.php', 'login.php', 'register.php', 'reset-password.php', 'verify.php'];
     ?>
 
-    <?php if ($currentScript === 'products.php'): ?>
-        <link rel="stylesheet" href="/Apparel4U/css/products.css">
+    <?php if ($currentScript === 'stocks.php'): ?>
+        <link rel="stylesheet" href="/Apparel4U/css/stocks.css">
     <?php elseif (in_array($currentScript, $shareScripts)): ?>
         <link rel="stylesheet" href="/Apparel4U/css/add-product.css">
     <?php elseif ($currentScript === 'dashboard.php'): ?>
         <link rel="stylesheet" href="/Apparel4U/css/dashboard.css">
+    <?php elseif ($currentScript === 'products.php'): ?>
+        <link rel="stylesheet" href="/Apparel4U/css/products.css">
     <?php endif; ?>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
