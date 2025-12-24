@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['product_id'])) {
     // CHECK IF ALREADY FAVORITED
     $stmt = $_db->prepare("SELECT wishlist_id FROM wishlist WHERE customer_id = ? AND product_id = ?");
     $stmt->execute([$customer_id, $product_id]);
-    $exists = $stmt->fetch();
+    $exists = $stmt->fetch(PDO::FETCH_OBJ);
 
     if ($exists) {
         // REMOVE (Unlike)

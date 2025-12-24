@@ -19,8 +19,8 @@ try {
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
-    $stmt->execute([$_user['id']]); 
-    
+    $stmt->execute([$_user['id']]);
+
     $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (Exception $e) {
 }
@@ -137,7 +137,7 @@ foreach ($cart_items as $key => $item) {
                            LIMIT 1");
 
     $stmt->execute([$pid, $color, $size]);
-    $db_info = $stmt->fetch(PDO::FETCH_ASSOC); 
+    $db_info = $stmt->fetch(PDO::FETCH_ASSOC);
 
     // 2. Set Status 
     $item['product_status'] = $db_info['product_status'] ?? 'Inactive';
@@ -154,7 +154,7 @@ foreach ($cart_items as $key => $item) {
     } else {
         // If inactive or OOS
         if ($item['product_status'] !== 'Active') {
-            $item['real_stock'] = 0; 
+            $item['real_stock'] = 0;
         }
         $oos_list[$key] = $item;
     }
@@ -180,7 +180,7 @@ if ($sort_col && !empty($available_list)) {
         }
 
         if ($valA == $valB) {
-            return 0; 
+            return 0;
         }
 
         if ($sort_dir == 'asc') {
@@ -225,7 +225,7 @@ include '../../layout/_shop-header.php';
 
                     <div class="cart-header-row">
                         <div class="col-product" style="display:flex; align-items:center; gap:10px;">
-                            <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this)">
+                            <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this); updateCheckoutButtonState();">
                             <span>Product</span>
                         </div>
 
@@ -291,7 +291,8 @@ include '../../layout/_shop-header.php';
                             <div class="cart-item-row" style="<?php echo $is_oos ? 'opacity: 0.6; background: #fafafa;' : ''; ?>">
                                 <div class="col-product product-flex">
                                     <input type="checkbox" name="selected_keys[]" value="<?php echo $key; ?>"
-                                        class="item-select item-checkbox"
+                                        class="item-select item-checkbox cart-item-checkbox"
+                                        onchange="updateTotal(); updateCheckoutButtonState();"
                                         data-price="<?php echo (float)$subtotal; ?>"
                                         <?php echo $is_checked; ?>
                                         <?php echo $is_oos ? 'disabled' : ''; ?>
@@ -383,7 +384,7 @@ include '../../layout/_shop-header.php';
                             <h3>Order Summary</h3>
                             <div class="summary-row">
                                 <span>Subtotal</span>
-                                <span id="display-subtotal">RM <?php echo number_format($subtotal, 2); ?></span>
+                                <span id="display-subtotal">RM <?php echo number_format(round($subtotal, 2), 2); ?></span>
                             </div>
 
                             <div class="summary-row">
@@ -399,7 +400,7 @@ include '../../layout/_shop-header.php';
                             <div class="summary-total">
                                 <span>Total</span>
                                 <span id="display-total" style="color: #5e3f44; font-size: 20px;">
-                                    RM <?php echo number_format($grand_total, 2); ?>
+                                    RM <?php echo number_format(round($grand_total, 2), 2); ?>
                                 </span>
                             </div>
 
@@ -433,12 +434,10 @@ include '../../layout/_shop-header.php';
                                     </div>
                                 </div>
                             </div>
-
                             <button type="submit" id="checkout-btn" class="btn-buy" style="width:100%; margin-top:20px;">Check Out</button>
-
                         </div>
+                    <?php endif; ?>
                     </div>
-                <?php endif; ?>
             </div>
         </form>
     </div>
@@ -449,6 +448,38 @@ include '../../layout/_shop-header.php';
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const currentUserLevel = "<?php echo $currentLevel; ?>";
     const sessionVoucherId = "<?php echo isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : ''; ?>";
+
+    function updateCheckoutButtonState() {
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const checkboxes = document.querySelectorAll('.cart-item-checkbox');
+
+        if (!checkoutBtn) return;
+
+        let currentSubtotal = 0.00;
+
+        checkboxes.forEach(box => {
+            if (box.checked && !box.disabled) {
+                let price = parseFloat(box.getAttribute('data-price'));
+                if (!isNaN(price)) {
+                    currentSubtotal += price;
+                }
+            }
+        });
+
+        if (currentSubtotal > 0) {
+            checkoutBtn.disabled = false;
+            checkoutBtn.style.opacity = "1";
+            checkoutBtn.style.cursor = "pointer";
+            checkoutBtn.innerHTML = "Check Out";
+        } else {
+            checkoutBtn.disabled = true;
+            checkoutBtn.style.opacity = "0.5";
+            checkoutBtn.style.cursor = "not-allowed";
+            checkoutBtn.innerHTML = "Check Out";
+        }
+        document.querySelector(`input[value="${key}"]`).setAttribute('data-price', new_row_total);
+        updateCheckoutButtonState();
+    }
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

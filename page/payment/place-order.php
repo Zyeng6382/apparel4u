@@ -35,9 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // 3. TNG Phone Validation (Fixed Redirect)
 if ($_POST['payment_method'] === 'TNG') {
     $phone = $_POST['tng_phone'] ?? '';
-    // Use the global validation function
+
     if (!function_exists('is_phone')) {
-        // Fallback if not in _base.php yet
+
         function is_phone($v)
         {
             return preg_match('/^01[0-9]{8,9}$/', preg_replace('/[^0-9]/', '', $v));
@@ -165,7 +165,7 @@ try {
 
         unset($_SESSION['checkout_voucher_code']);
     }
-    
+
     // --- DELIVERY ---
     $del_date = date('Y-m-d', strtotime('+3 days'));
     $stmt = $_db->prepare("INSERT INTO delivery (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");

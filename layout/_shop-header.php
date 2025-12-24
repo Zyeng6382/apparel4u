@@ -86,5 +86,5 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
         </a>
     </div>
 
-    <script src="../../js/shop.js?v=<?php echo time(); ?>"></script>
+    <script src="/Apparel4U/js/shop.js?v=<?php echo time(); ?>"></script>
 </header>

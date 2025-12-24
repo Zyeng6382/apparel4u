@@ -1,5 +1,8 @@
 <?php
 require '../../_base.php';
+
+auth('Admin');
+
 require 'functions.php';
 include '../../layout/_head.php';
 

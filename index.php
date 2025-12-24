@@ -90,26 +90,53 @@ $is_search_mode = false;
 
 if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
     $is_search_mode = true;
-    $ids = $_GET['img_search'];
-    if (preg_match('/^[0-9,]+$/', $ids)) {
-        $sql = "SELECT p.product_id, p.name, p.price,
-        (
-            SELECT image_url 
-            FROM image 
-            WHERE product_id = p.product_id 
-            LIMIT 1
-        ) AS image
-        FROM product p
-        WHERE p.product_id IN ($ids)
-        AND EXISTS (
-            SELECT 1
-            FROM product_variant pv
-            WHERE pv.product_id = p.product_id
-                AND pv.product_status = 'Active'
-        )";
-        $stmt = $_db->query($sql);
+    $search_title = "Visual Search Results";
+
+    // 1. Prepare the filenames from Python
+    $filenames = explode(',', $_GET['img_search']);
+    $image_conditions = [];
+    $params = [];
+
+    foreach ($filenames as $name) {
+        $clean_name = trim($name);
+        // Security clean
+        $clean_name = preg_replace('/[^a-zA-Z0-9\-_]/', '', $clean_name);
+
+        if (!empty($clean_name)) {
+            // Search if image_url contains the filename
+            $image_conditions[] = "i.image_url LIKE ?";
+            $params[] = "%" . $clean_name . "%";
+        }
+    }
+
+    if (!empty($image_conditions)) {
+        $sql_or = implode(' OR ', $image_conditions);
+        
+        $sql = "SELECT DISTINCT p.product_id, p.name, p.price,
+                (
+                    SELECT image_url 
+                    FROM image 
+                    WHERE product_id = p.product_id 
+                    LIMIT 1
+                ) AS image
+                FROM product p
+                JOIN image i ON p.product_id = i.product_id
+                WHERE ($sql_or)
+                    AND EXISTS (
+                        SELECT 1
+                        FROM product_variant pv
+                        WHERE pv.product_id = p.product_id
+                            AND pv.product_status = 'Active'
+                    )";
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute($params);
         $search_results = $stmt->fetchAll();
-        $search_title = "Visual Search Results";
+    }
+
+    // Fallback if empty
+    if (empty($search_results)) {
+        $search_title = "No exact visual matches found.";
     }
 } elseif (isset($_GET['q'])) {
     $q = trim($_GET['q']);
@@ -275,28 +302,42 @@ if (!$is_search_mode) {
                     <a href="<?php echo $sec['link']; ?>" class="see-all-btn">See All <?php echo $key; ?> Products</a>
                 </div>
                 <div class="product-grid">
-                    <?php foreach ($sec['products'] as $p): ?>
+                    <?php
+                    foreach ($sec['products'] as $p):
+                    ?>
                         <?php
                         $img = $p->image ? $p->image : '';
                         $is_fav = in_array($p->product_id, $wishlist_arr);
                         $active_class = $is_fav ? 'active' : '';
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
+
+                        $detail_url = "page/products/product-detail.php?id=" . $p->product_id;
+                        $handler_path = "page/cart/wishlist-handler.php";
                         ?>
-                        <a href="page/products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
+
+                        <div class="product-card"
+                            style="cursor: pointer; position: relative;"
+                            onclick="if(!event.target.closest('.wishlist-btn')) location.href='<?php echo $detail_url; ?>'">
+
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
-                                <?php if ($_user['id']): ?>
+
+                                <?php if (isset($_user['id']) && $_user['id']): ?>
                                     <button class="wishlist-btn <?php echo $active_class; ?>"
-                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
+                                        style="position: absolute; top: 10px; right: 10px; z-index: 100;"
+                                        onclick="toggleWishlistHome(event, '<?php echo $p->product_id; ?>', this)">
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                     </button>
                                 <?php endif; ?>
+
                             </div>
+
                             <div class="card-info">
                                 <div class="card-title"><?php echo $p->name; ?></div>
                                 <div class="card-price">RM <?php echo number_format($p->price, 2); ?></div>
                             </div>
-                        </a>
+
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -305,5 +346,43 @@ if (!$is_search_mode) {
     <?php endif; ?>
 
 </div>
+
+<script>
+    function toggleWishlistHome(e, productId, btn) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        console.log("Adding/Removing Wishlist: " + productId);
+
+        let icon = btn.querySelector('i');
+        let isLiked = icon.classList.contains('fa-solid');
+
+        if (isLiked) {
+            icon.classList.remove('fa-solid');
+            icon.classList.add('fa-regular');
+            icon.style.color = '#ccc';
+        } else {
+            icon.classList.remove('fa-regular');
+            icon.classList.add('fa-solid');
+            icon.style.color = '#dc3545';
+        }
+
+        let formData = new FormData();
+        formData.append('product_id', productId);
+
+        fetch('page/cart/wishlist-handler.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(d => console.log(d))
+            .catch(e => console.error(e));
+
+        btn.style.transform = "scale(1.2)";
+        setTimeout(() => {
+            btn.style.transform = "scale(1)";
+        }, 200);
+    }
+</script>
 
 <?php include 'layout/_foot.php'; ?>

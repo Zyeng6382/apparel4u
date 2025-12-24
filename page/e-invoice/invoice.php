@@ -1,5 +1,10 @@
+<?php
+require '../../_base.php';
 
-<link rel="stylesheet" href="../../css/shop.css">
+auth('Customer');
+
+include '../../layout/_head.php';
+?>
 
 <div class="receipt-wrapper">
 
