@@ -19,6 +19,20 @@ function redirect($url = null)
     exit();
 }
 
+// Auto login via Remember Me cookie
+// Cookie-based auto login (NO DATABASE)
+$currentPage = basename($_SERVER['PHP_SELF']);
+
+if (
+    $currentPage !== 'logout.php' &&
+    !isset($_SESSION['user_id']) &&
+    isset($_COOKIE['user_id'], $_COOKIE['role'], $_COOKIE['email'])
+) {
+    $_SESSION['user_id'] = $_COOKIE['user_id'];
+    $_SESSION['role']    = $_COOKIE['role'];
+    $_SESSION['email']   = $_COOKIE['email'];
+}
+
 // Global auth user data
 $_user = [
     'id'    => $_SESSION['user_id'] ?? null,

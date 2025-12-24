@@ -1,21 +1,17 @@
 <?php
 require '../../_base.php';
 
-/*
- | Secure Logout
- | - Unset all session variables
- | - Destroy session
- | - Regenerate session ID
-*/
+session_start();
 
+/* Destroy session */
 $_SESSION = [];
+session_destroy();
 
-if (session_id() !== '') {
-    session_destroy();
-}
+/* Delete remember-me cookies */
+setcookie('user_id', '', time() - 3600, '/');
+setcookie('role', '', time() - 3600, '/');
+setcookie('email', '', time() - 3600, '/');
 
-session_regenerate_id(true);
-
-// Redirect to homepage
+/* Redirect */
 redirect('/Apparel4U/index.php');
 exit;
