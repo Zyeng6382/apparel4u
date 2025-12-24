@@ -4,7 +4,7 @@ require '../../_base.php';
 
 auth('Customer');
 
-// 1. 获取用户信息
+// 1. User Inform
 $stmt = $_db->prepare("SELECT * FROM customer WHERE customer_id = ?");
 $stmt->execute([$_user['id']]);
 $user = $stmt->fetch();
@@ -17,9 +17,7 @@ $stmt = $_db->prepare("
 $stmt->execute([$_user['id']]);
 $saved_addresses = $stmt->fetchAll();
 
-// ======================================================
-// 2. 优先处理：计算 Subtotal
-// ======================================================
+// 2. Subtotal
 $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
 
 // Handle "Buy Now" or Session Recovery
@@ -27,14 +25,12 @@ if (empty($selected_keys) && isset($_SESSION['buy_now_keys'])) {
     $selected_keys = $_SESSION['buy_now_keys'];
 }
 
-// Backup selected keys to session
 if (!empty($selected_keys)) {
     $_SESSION['checkout_keys'] = $selected_keys;
 } elseif (empty($selected_keys) && isset($_SESSION['checkout_keys'])) {
     $selected_keys = $_SESSION['checkout_keys'];
 }
 
-// Redirect if empty
 if (empty($selected_keys)) {
     redirect('cart.php');
     exit();
@@ -56,24 +52,15 @@ foreach ($selected_keys as $key) {
 
 $shipping_fee = 10.00;
 
-// ======================================================
-// 3. Voucher 逻辑 (修复版)
-// ======================================================
-
-// ★★★ FIX STARTS HERE ★★★
-// Check if 'voucher_code' is present in the POST request (even if empty)
+// 3. Voucher
 if (isset($_POST['voucher_code'])) {
-    // Always update the session with the new value.
-    // If $_POST['voucher_code'] is empty, the Session becomes empty (Voucher Removed).
     $voucher_id = $_POST['voucher_code'];
     $_SESSION['checkout_voucher_code'] = $voucher_id;
 } else {
-    // Only if 'voucher_code' is NOT in POST (e.g. page refresh), read from session
     $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
 }
-// ★★★ FIX ENDS HERE ★★★
 
-// B. Calculate Discount
+// Calculate Discount
 $discount_val = 0.00;
 $voucher_info_str = "";
 
@@ -107,9 +94,7 @@ if (!empty($voucher_id)) {
     }
 }
 
-// ======================================================
 // 4. Calculate Grand Total
-// ======================================================
 $grand_total = ($subtotal + $shipping_fee) - $discount_val;
 
 if ($grand_total < 0) {

@@ -106,15 +106,15 @@ function sortCart(col, dir) {
 }
 
 //Update Product Quantity
-function updateDetailQty(change) {
-    const input = document.getElementById('qtyInput');
-    if (input) {
-        let val = parseInt(input.value) || 1;
-        val += change;
-        if (val < 1) val = 1;
-        input.value = val;
-    }
-}
+// function updateQty(change) {
+//     const input = document.getElementById('qtyInput');
+//     if (input) {
+//         let val = parseInt(input.value) || 1;
+//         val += change;
+//         if (val < 1) val = 1;
+//         input.value = val;
+//     }
+// }
 
 // Update Total
 function updateTotal() {
@@ -258,7 +258,7 @@ function renderVouchers() {
             listContainer.appendChild(div);
         });
     } else {
-        listContainer.innerHTML = '<p style="text-align:center; color:#999;">No vouchers available.</p>';
+        listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
     }
 
     if (sessionVoucherId && sessionVoucherId !== '') {
@@ -338,6 +338,7 @@ function renderVouchers() {
                 btnText = `Min RM${minSpend}`;
                 btnState = "disabled";
                 opacity = "0.5";
+                cursor = "not-allowed";
             }
 
             const div = document.createElement('div');
@@ -384,6 +385,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const colorInputs = document.querySelectorAll('input[name="color"]');
     const sizeInputs = document.querySelectorAll('input[name="size"]');
     const addToCartBtn = document.querySelector('.btn-cart');
+    const buyNowBtn = document.querySelector('.btn-buy'); 
 
     function checkStock() {
         const selectedColor = document.querySelector('input[name="color"]:checked');
@@ -396,27 +398,47 @@ document.addEventListener("DOMContentLoaded", function () {
                 const limit = parseInt(stockData[key]);
 
                 if (limit > 0) {
-                    stockDisplay.innerText = limit + " pieces available";
-                    stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888"; // Orange if low
+                    if (stockDisplay) {
+                        stockDisplay.innerText = limit + " pieces available";
+                        stockDisplay.style.color = (limit < 10) ? "#e65100" : "#888";
+                    }
 
-                    if (addToCartBtn) { addToCartBtn.disabled = false; addToCartBtn.style.opacity = "1"; addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart'; }
-                    if (buyNowBtn) { buyNowBtn.disabled = false; buyNowBtn.style.opacity = "1"; }
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = false;
+                        addToCartBtn.style.opacity = "1";
+                        addToCartBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add To Cart';
+                    }
+                    if (buyNowBtn) {
+                        buyNowBtn.disabled = false;
+                        buyNowBtn.style.opacity = "1";
+                    }
 
-                    // Set Max Limit on Input
                     if (qtyInput) {
                         qtyInput.setAttribute('data-max', limit);
-                        if (parseInt(qtyInput.value) > limit) qtyInput.value = limit;
+                        if (parseInt(qtyInput.value) > limit) {
+                            qtyInput.value = limit;
+                        }
                     }
                 } else {
-                    // OUT OF STOCK
-                    stockDisplay.innerText = "Out of Stock";
-                    stockDisplay.style.color = "#dc3545";
+                    if (stockDisplay) {
+                        stockDisplay.innerText = "Out of Stock";
+                        stockDisplay.style.color = "#dc3545";
+                    }
 
-                    // Disable Buttons
-                    if (addToCartBtn) { addToCartBtn.disabled = true; addToCartBtn.style.opacity = "0.6"; addToCartBtn.innerText = "Out of Stock"; }
-                    if (buyNowBtn) { buyNowBtn.disabled = true; buyNowBtn.style.opacity = "0.6"; }
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = true;
+                        addToCartBtn.style.opacity = "0.6";
+                        addToCartBtn.innerText = "Out of Stock";
+                    }
+                    if (buyNowBtn) {
+                        buyNowBtn.disabled = true;
+                        buyNowBtn.style.opacity = "0.6";
+                    }
 
-                    if (qtyInput) qtyInput.value = 0;
+                    if (qtyInput) {
+                        qtyInput.value = 1;
+                        qtyInput.setAttribute('data-max', 0); 
+                    }
                 }
             }
         } else {
@@ -427,15 +449,16 @@ document.addEventListener("DOMContentLoaded", function () {
     if (colorInputs.length > 0) colorInputs.forEach(input => input.addEventListener('change', checkStock));
     if (sizeInputs.length > 0) sizeInputs.forEach(input => input.addEventListener('change', checkStock));
 
-    // Update Qty Logic to Check Limit
+    checkStock();
+
+    // If select over stock
     window.updateDetailQty = function (change) {
         const input = document.getElementById('qtyInput');
         if (input) {
             let val = parseInt(input.value) || 1;
             const max = parseInt(input.getAttribute('data-max')) || 999;
 
-            if (max === 0) return;
-
+            if (max === 0 && change > 0) return;
             val += change;
             if (val < 1) val = 1;
 
@@ -445,7 +468,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             input.value = val;
         }
-    };
+    }
 
     // Voucher Button
     const vModal = document.getElementById('voucher-modal');
@@ -455,7 +478,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (vOpenBtn) {
         vOpenBtn.addEventListener('click', () => {
             renderVouchers();
-            if (vModal) vModal.style.display = "flex";
+            if (vModal) vModal.style.display = "block";
         });
     }
 
@@ -512,37 +535,27 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ============================================
     //  PDF RECEIPT GENERATION
-    // ============================================
     const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
     if (downloadPdfBtn) {
         downloadPdfBtn.addEventListener('click', function () {
             const element = document.getElementById('receipt-content');
+
             const filename = this.getAttribute('data-filename') || 'Receipt.pdf';
 
-            element.style.background = 'white';
-
+            // Set PDF options
             const opt = {
-                margin: 0.3, 
+                margin: 0.5,
                 filename: filename,
                 image: { type: 'jpeg', quality: 0.98 },
-
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,  
-                    scrollY: 0,    
-                    logging: true,  
-                    letterRendering: true,
-                },
-
-                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
             };
 
+            // Generate
             if (typeof html2pdf !== 'undefined') {
-                html2pdf().set(opt).from(element).save().catch(err => console.log(err));
+                html2pdf().set(opt).from(element).save();
             } else {
                 alert("Error: PDF Library not loaded.");
             }
@@ -550,10 +563,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // ============================================
     //  CHECKOUT ADDRESS & INFO SELECTION
-    // ============================================
-
     function updateAddressField() {
 
         const selectedRadio = document.querySelector('input[name="addr_selector"]:checked');

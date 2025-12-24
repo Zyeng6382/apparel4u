@@ -4,22 +4,21 @@ require '../../_base.php';
 auth('Customer');
 
 // 1. LOAD STRIPE LIBRARY
-// require_once '../../vendor/autoload.php';  
 require_once '../../library/stripe-php/init.php';
 
 // 2. SET API KEY
 \Stripe\Stripe::setApiKey('STRIPE_SECRET_REMOVED');
 
 // 3. GET DATA
-$fullname = $_POST['fullname'];
-$address  = $_POST['address'];
-$keys_str = $_POST['purchased_keys'];
-$discount = $_POST['discount_amount'];
+$fullname = $_POST['fullname'] ?? 'Customer';
+$address  = $_POST['address'] ?? '';
+$keys_str = $_POST['purchased_keys'] ?? '';
+$discount = floatval($_POST['discount_amount'] ?? 0); 
+$voucher_code = $_POST['voucher_code'] ?? 'DISCOUNT';
 $keys_arr = explode(',', $keys_str);
 
 // 4. PREPARE LINE ITEMS
 $line_items = [];
-$total_calculated = 0;
 
 foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
@@ -28,12 +27,13 @@ foreach ($keys_arr as $key) {
         // Convert to Cents
         $unit_amount = (int)($item['price'] * 100);
 
+        $imgUrl = 'https://yourwebsite.com' . $item['image']; 
+
         $line_items[] = [
             'price_data' => [
                 'currency' => 'myr',
                 'product_data' => [
                     'name' => $item['name'],
-                    'images' => ['https://yourwebsite.com' . $item['image']], // Must be live URL for images to show in Stripe
                 ],
                 'unit_amount' => $unit_amount,
             ],
@@ -52,21 +52,47 @@ $line_items[] = [
     'quantity' => 1,
 ];
 
-// 6. CREATE CHECKOUT SESSION
-$domain = "http://localhost/Apparel4U/page/payment";
+// 6. HANDLE DISCOUNT (NEW LOGIC HERE)
+$coupon_id = null;
+
+if ($discount > 0) {
+    try {
+        $coupon = \Stripe\Coupon::create([
+            'amount_off' => (int)($discount * 100), 
+            'currency'   => 'myr',
+            'duration'   => 'once',
+            'name'       => 'Voucher: ' . $voucher_code 
+        ]);
+        $coupon_id = $coupon->id;
+    } catch (Exception $e) {
+    }
+}
+
+// 7. CREATE CHECKOUT SESSION
+$domain = "http://localhost/Apparel4U/page/payment"; 
+
+$session_params = [
+    'payment_method_types' => ['card'],
+    'line_items' => $line_items,
+    'mode' => 'payment',
+    'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount . '&voucher=' . urlencode($voucher_code),
+    'cancel_url' => $domain . '/../cart/cart.php', 
+];
+
+if ($coupon_id) {
+    $session_params['discounts'] = [[
+        'coupon' => $coupon_id,
+    ]];
+}
 
 try {
-    $checkout_session = \Stripe\Checkout\Session::create([
-        'payment_method_types' => ['card'],
-        'line_items' => $line_items,
-        'mode' => 'payment',
-
-        'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount,
-        'cancel_url' => $domain . '/checkout.php',
-    ]);
+    $checkout_session = \Stripe\Checkout\Session::create($session_params);
 
     header("HTTP/1.1 303 See Other");
     header("Location: " . $checkout_session->url);
 } catch (Error $e) {
     echo "Error: " . $e->getMessage();
+} catch (\Stripe\Exception\ApiErrorException $e) {
+    echo "Stripe Error: " . $e->getMessage();
 }
+?>

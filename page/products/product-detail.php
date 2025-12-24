@@ -242,12 +242,7 @@ include '../../layout/_shop-header.php';
                             <?php if (!empty($available_colors)): ?>
                                 <?php foreach ($available_colors as $c): ?>
                                     <label class="option-btn">
-                                        <?php if ($current_user_id): ?>
-                                            <input type="radio" name="color" value="<?php echo $c->color_name; ?>">
-                                        <?php else: ?>
-                                            <input type="radio" name="color" onclick="window.location.href='../../page/security/login.php'">
-                                        <?php endif; ?>
-
+                                        <input type="radio" name="color" value="<?php echo $c->color_name; ?>">
                                         <span><?php echo $c->color_name; ?></span>
                                     </label>
                                 <?php endforeach; ?>
@@ -263,12 +258,7 @@ include '../../layout/_shop-header.php';
                             <?php if (!empty($available_sizes)): ?>
                                 <?php foreach ($available_sizes as $size): ?>
                                     <label class="option-btn">
-                                        <?php if ($current_user_id): ?>
-                                            <input type="radio" name="size" value="<?php echo $size; ?>">
-                                        <?php else: ?>
-                                            <input type="radio" name="size" onclick="window.location.href='../../page/security/login.php'">
-                                        <?php endif; ?>
-
+                                        <input type="radio" name="size" value="<?php echo $size; ?>">
                                         <span><?php echo $size; ?></span>
                                     </label>
                                 <?php endforeach; ?>
@@ -282,16 +272,9 @@ include '../../layout/_shop-header.php';
                         <span class="option-label">Quantity</span>
                         <div style="display: flex; align-items: center; gap: 15px;">
                             <div class="qty-wrapper">
-                                <?php if ($current_user_id): ?>
-                                    <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
-                                    <input type="text" name="quantity" value="1" id="qtyInput" readonly data-max="99">
-                                    <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
-
-                                <?php else: ?>
-                                    <button type="button" class="qty-btn qty-minus" onclick="window.location.href='../../page/security/login.php'">-</button>
-                                    <input type="text" name="quantity" value="1" id="qtyInput" readonly>
-                                    <button type="button" class="qty-btn qty-plus" onclick="window.location.href='../../page/security/login.php'">+</button>
-                                <?php endif; ?>
+                                <button type="button" class="qty-btn qty-minus" onclick="updateDetailQty(-1)">-</button>
+                                <input type="text" name="quantity" value="1" id="qtyInput" readonly data-max="99">
+                                <button type="button" class="qty-btn qty-plus" onclick="updateDetailQty(1)">+</button>
                             </div>
                             <span id="stockDisplay" style="font-size: 12px; color: #888; font-weight: 500;"></span>
                         </div>

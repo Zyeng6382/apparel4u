@@ -98,8 +98,9 @@ include '../../layout/_shop-header.php';
                     <?php echo ($method === 'COD') ? 'Confirm Order' : 'Pay Now'; ?>
                 </button>
 
-                <a href="javascript:history.back()" style="display: block; margin-top: 20px; font-size: 13px; color: #999; text-decoration: none; transition: color 0.2s;">Cancel and Return</a>
-
+                <a href="../cart/cart.php" style="display: block; margin-top: 20px; font-size: 13px; color: #999; text-decoration: none; transition: color 0.2s;">
+                    Cancel and Return to Cart
+                </a>
             </form>
         </div>
     </div>

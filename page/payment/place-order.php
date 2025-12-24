@@ -165,7 +165,7 @@ try {
 
         unset($_SESSION['checkout_voucher_code']);
     }
-    
+
     // --- DELIVERY ---
     $del_date = date('Y-m-d', strtotime('+3 days'));
     $stmt = $_db->prepare("INSERT INTO delivery (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");
