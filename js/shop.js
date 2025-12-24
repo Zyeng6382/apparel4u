@@ -716,7 +716,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const formData = new FormData();
         formData.append('visual_file', file);
 
-        fetch('../../page/cart/search-image-handler.php', { // Make sure this path is correct relative to your JS file!
+        fetch('/Apparel4U/page/cart/search-image-handler.php', { 
             method: 'POST',
             body: formData
         })
