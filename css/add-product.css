@@ -55,7 +55,7 @@ body, .main, #contentArea {
 .form-col-lg { flex: 2; min-width: 250px; }
 .form-col-sm { flex: 1; min-width: 150px; }
 
-.form-input, 
+.form-user-input, 
 .form-select, 
 .form-textarea {
     width: 100%;

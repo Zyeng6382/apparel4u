@@ -272,7 +272,6 @@
 .form-group label {
     font-size: 0.85rem;
     font-weight: 600;
-    text-transform: uppercase;
     color: #95a5a6;
     margin-bottom: 8px;
     letter-spacing: 0.5px;
@@ -375,17 +374,29 @@
     gap: 10px;
 }
 
+.alert-box.error {
+    background: #ffe3f0;
+    color: red;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
 
 .btn-edit-profile:hover {
     background: #5e3f44;
     color: #fff;
 }
 
-#profileForm.is-editing .view-text {
+#profileForm.is-editing .view-text,
+#passwordForm.is-editing .view-text {
     display: none;
 }
 
-#profileForm.is-editing .form-input {
+#profileForm.is-editing .form-input,
+#passwordForm.is-editing .form-input {
     display: block;
 }
 

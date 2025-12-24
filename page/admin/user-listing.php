@@ -129,6 +129,9 @@ if ($tab === 'admin') {
     </form>
 
     <?php if ($tab === 'member'): ?>
+        <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
+            <span id="totalItems">0</span> items found
+        </div>
 
         <table class="admin-table">
             <tr>
@@ -157,7 +160,25 @@ if ($tab === 'admin') {
                 </tr>
             <?php endforeach; ?>
         </table>
+
+        <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
+
+            <div id="paginationContainer" class="pagination-container"></div>
+
+            <div class="rows-per-page">
+                <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
+                    <option value="10">10 / page</option>
+                    <option value="20">20 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+
+        </div>
     <?php else: ?>
+        <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
+            <span id="totalItems">0</span> items found
+        </div>
 
         <table class="admin-table">
             <tr>
@@ -184,8 +205,22 @@ if ($tab === 'admin') {
                 </tr>
             <?php endforeach; ?>
         </table>
-    <?php endif; ?>
 
+        <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
+
+            <div id="paginationContainer" class="pagination-container"></div>
+
+            <div class="rows-per-page">
+                <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
+                    <option value="10">10 / page</option>
+                    <option value="20">20 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+
+        </div>
+    <?php endif; ?>
 </div>
 
-<?php include '../../layout/_foot.php'; ?>
+<script src="/Apparel4U/js/user-listing.js"></script>

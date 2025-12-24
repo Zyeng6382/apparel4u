@@ -77,7 +77,6 @@ function get_raw_images($product_id)
 function add_new_product_multi($productData, $variants, $files)
 {
     global $_db;
-
     try {
         $_db->beginTransaction();
         $product_id = insert_product_record(
@@ -100,7 +99,6 @@ function add_new_product_multi($productData, $variants, $files)
             sync_inventory_sizes($product_id, $color_id, $row, $productData['code'], $rowStatus);
             process_images_for_row($files, $index, $product_id, $color_id, $productData['name']);
         }
-
         $_db->commit();
         return true;
     } catch (Exception $e) {
@@ -116,10 +114,8 @@ function update_product_multi($productData, $variants, $files)
         $_db->beginTransaction();
         $product_id = $productData['product_id'];
 
-        // 1. Update Main Product Table (NO STATUS HERE)
         update_main_product_info($product_id, $productData);
 
-        // 2. Process Rows
         $keptVariantIds = [];
         $keptColorIds   = [];
 
@@ -137,6 +133,7 @@ function update_product_multi($productData, $variants, $files)
             $keptVariantIds = array_merge($keptVariantIds, $rowVariantIds);
             sync_images_for_color($index, $product_id, $color_id, $files, $productData['name']);
         }
+
         cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds);
 
         $_db->commit();
@@ -150,10 +147,14 @@ function update_product_multi($productData, $variants, $files)
 function delete_product($product_id)
 {
     global $_db;
-
     try {
-        validate_item_is_inactive($product_id, 'product');
+        // 1. MASTER VALIDATION (Product Level)
+        // Checks: Inactive? In Cart? In Order?
+        validate_product_safe_to_delete($product_id);
+
+        // 2. PROCEED TO DELETE
         $_db->beginTransaction();
+
         delete_existing_images($product_id);
 
         $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
@@ -173,30 +174,36 @@ function delete_product($product_id)
 function delete_variant_by_sku($sku)
 {
     global $_db;
-
     try {
-        validate_item_is_inactive($sku, 'variant');
-        $stmt = $_db->prepare("SELECT product_id, color_id FROM product_variant WHERE sku = ?");
+        // Get IDs needed for cleanup later
+        $stmt = $_db->prepare("SELECT variant_id, product_id, color_id FROM product_variant WHERE sku = ?");
         $stmt->execute([$sku]);
         $target = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        if (!$target) throw new Exception("Variant not found.");
+
+        $vid = $target['variant_id'];
         $pid = $target['product_id'];
         $cid = $target['color_id'];
 
+        // 1. MASTER VALIDATION (Variant Level)
+        // Checks: Inactive? In Order? (Cart check skipped due to DB limit)
+        validate_variant_safe_to_delete($vid, $sku);
+
+        // 2. PROCEED TO DELETE
         $_db->beginTransaction();
 
-        // Delete Logic
         $stmt = $_db->prepare("DELETE FROM product_variant WHERE sku = ?");
         $stmt->execute([$sku]);
 
-        // Cleanup Color (Images)
+        // Cleanup Colors/Images if empty
         $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ? AND color_id = ?");
         $stmt->execute([$pid, $cid]);
         if ($stmt->fetchColumn() == 0) {
             delete_images_for_specific_color($pid, $cid);
         }
 
-        // Cleanup Product (Main Record)
+        // Cleanup Product if empty
         $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ?");
         $stmt->execute([$pid]);
         if ($stmt->fetchColumn() == 0) {
@@ -432,40 +439,51 @@ function cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds)
 {
     global $_db;
 
-    // A. Delete Variants (Sizes) that were removed from UI
+    // 1. IDENTIFY VARIANTS TO BE DELETED
+    $sqlIdentify = "SELECT variant_id, sku FROM product_variant WHERE product_id = ?";
+    $params = [$product_id];
+
+    if (!empty($keptVariantIds)) {
+        $placeholders = implode(',', array_fill(0, count($keptVariantIds), '?'));
+        $sqlIdentify .= " AND variant_id NOT IN ($placeholders)";
+        $params = array_merge($params, $keptVariantIds);
+    }
+
+    $stmt = $_db->prepare($sqlIdentify);
+    $stmt->execute($params);
+    $toBeDeleted = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // 2. VALIDATE EACH VARIANT BEFORE DELETING
+    // This runs when you click "Save" after removing rows with "-"
+    foreach ($toBeDeleted as $row) {
+        // If this fails, it throws Exception -> Caught by update_product_multi -> Alert shown to User
+        validate_variant_safe_to_delete($row['variant_id'], $row['sku']);
+    }
+
+    // 3. IF SAFE, DELETE
+    if (!empty($toBeDeleted)) {
+        if (!empty($keptVariantIds)) {
+            $placeholders = implode(',', array_fill(0, count($keptVariantIds), '?'));
+            $deleteParams = array_merge([$product_id], $keptVariantIds);
+            $sql = "DELETE FROM product_variant WHERE product_id = ? AND variant_id NOT IN ($placeholders)";
+            $stmt = $_db->prepare($sql);
+            $stmt->execute($deleteParams);
+        } else {
+            $stmt = $_db->prepare("DELETE FROM product_variant WHERE product_id = ?");
+            $stmt->execute([$product_id]);
+        }
+    }
+
+    // 4. CLEANUP IMAGES (Standard logic)
     if (!empty($keptColorIds)) {
         $placeholders = implode(',', array_fill(0, count($keptColorIds), '?'));
         $params = array_merge([$product_id], $keptColorIds);
-
         _unlink_and_delete_images(
             "SELECT image_url FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)",
             "DELETE FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)",
             $params
         );
     } else {
-        delete_existing_images($product_id);
-    }
-
-    // B. Delete Images for Colors that were removed from UI
-    if (!empty($keptColorIds)) {
-        $placeholders = implode(',', array_fill(0, count($keptColorIds), '?'));
-
-        $sql = "SELECT image_url FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)";
-        $params = array_merge([$product_id], $keptColorIds);
-
-        $stmt = $_db->prepare($sql);
-        $stmt->execute($params);
-        $orphanedImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($orphanedImages as $img) {
-            $path = '../../image/product/' . basename($img['image_url']);
-            if (file_exists($path)) unlink($path);
-        }
-        $sql = "DELETE FROM image WHERE product_id = ? AND color_id NOT IN ($placeholders)";
-        $stmt = $_db->prepare($sql);
-        $stmt->execute($params);
-    } else {
-        // Delete ALL images if no colors kept
         delete_existing_images($product_id);
     }
 }
@@ -531,4 +549,80 @@ function _unlink_and_delete_images($sqlSelect, $sqlDelete, $params)
     // 2. Delete Records
     $stmt = $_db->prepare($sqlDelete);
     $stmt->execute($params);
+}
+
+function validate_variant_safe_to_delete($variant_id, $sku)
+{
+    global $_db;
+
+    // 1. Status Check
+    $stmt = $_db->prepare("SELECT product_status FROM product_variant WHERE variant_id = ?");
+    $stmt->execute([$variant_id]);
+    $status = $stmt->fetchColumn();
+
+    if ($status === 'Active') {
+        throw new Exception("Cannot delete variant ($sku): It is currently 'Active'. Please set it to 'Inactive' first.");
+    }
+
+    // 2. Cart Check (SKIPPED)
+    // DB LIMITATION: cart_item only has product_id. We cannot verify if THIS specific variant is in the cart.
+
+    // 3. Order Check
+    if (check_table_exists('order_item')) {
+        // Try checking by ID first, fallback to SKU
+        if (check_column_exists('order_item', 'variant_id')) {
+            $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE variant_id = ?");
+            $stmt->execute([$variant_id]);
+            if ($stmt->fetchColumn() > 0) throw new Exception("Cannot delete variant ($sku): It exists in past orders.");
+        } elseif (check_column_exists('order_item', 'sku')) {
+            $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE sku = ?");
+            $stmt->execute([$sku]);
+            if ($stmt->fetchColumn() > 0) throw new Exception("Cannot delete variant ($sku): It exists in past orders.");
+        }
+    }
+}
+
+function validate_product_safe_to_delete($product_id)
+{
+    global $_db;
+
+    // 1. Status Check
+    $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ? AND product_status = 'Active'");
+    $stmt->execute([$product_id]);
+    if ($stmt->fetchColumn() > 0) {
+        throw new Exception("Cannot delete product: It contains Active variants. Please set all to 'Inactive' first.");
+    }
+
+    // 2. Cart Check (We can check this because cart has product_id)
+    $stmt = $_db->prepare("SELECT COUNT(*) FROM cart_item WHERE product_id = ?");
+    $stmt->execute([$product_id]);
+    $count = $stmt->fetchColumn();
+    if ($count > 0) {
+        throw new Exception("Cannot delete product: It is currently inside $count customer shopping cart(s). Please set to 'Inactive'.");
+    }
+
+    // 3. Order Check
+    if (check_table_exists('order_item')) {
+        $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE product_id = ?");
+        $stmt->execute([$product_id]);
+        if ($stmt->fetchColumn() > 0) {
+            throw new Exception("Cannot delete product: It exists in past orders. Deleting it will corrupt sales history. Please set to 'Inactive'.");
+        }
+    }
+}
+
+function check_table_exists($tableName)
+{
+    global $_db;
+    $stmt = $_db->prepare("SHOW TABLES LIKE ?");
+    $stmt->execute([$tableName]);
+    return $stmt->rowCount() > 0;
+}
+
+function check_column_exists($tableName, $columnName)
+{
+    global $_db;
+    $stmt = $_db->prepare("SHOW COLUMNS FROM `$tableName` LIKE ?");
+    $stmt->execute([$columnName]);
+    return $stmt->rowCount() > 0;
 }

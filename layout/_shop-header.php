@@ -34,6 +34,7 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                 <?php if ($_user['role'] === 'Admin'): ?>
                     <li><a href="/Apparel4U/page/admin/dashboard.php">Dashboard</a></li>
                     <li><a href="/Apparel4U/page/products/products.php">Product</a></li>
+                    <li><a href="/Apparel4U/page/products/stocks.php">Stock</a></li>
                     <li><a href="/Apparel4U/page/delivery/admin-delivery.php">Delivery</a></li>
                     <li><a href="/Apparel4U/page/admin/user-listing.php">User</a></li>
                 <?php else: ?>

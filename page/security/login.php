@@ -115,7 +115,7 @@ include '../../layout/_shop-header.php';
 
         <div class="form-group" style="flex-direction:row;align-items:center;">
             <input type="checkbox" name="remember" id="remember" <?= isset($_POST['remember']) ? 'checked' : '' ?>>
-            <label for="remember">Remember Me</label>
+            <label for="remember" style="margin:0;">Remember Me</label>
         </div>
 
         <!-- Google reCAPTCHA -->

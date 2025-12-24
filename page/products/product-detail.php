@@ -1,6 +1,8 @@
 <?php
 require '../../_base.php';
 
+auth('Customer');
+
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
@@ -83,11 +85,12 @@ foreach ($variants as $v) {
     $status_data[$key] = $v->product_status;
 }
 
-// 8. FETCH VOUCHER DATA 
+// 8. FETCH VOUCHER DATA (Corrected Logic)
 $current_user_id = $_user['id'] ?? null;
-$currentLevel = null;
+$currentLevel = null; // Default: Guests have NO level
 $used_voucher_ids = [];
 
+// Only check database if user is actually logged in
 if ($current_user_id) {
     // A. Get Membership Level
     try {
@@ -98,12 +101,14 @@ if ($current_user_id) {
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
+            // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
+            // Or keep null if your system enforces levels strict.
             $currentLevel = 'Bronze';
         }
     } catch (Exception $e) {
     }
 
-    // B. Get Used Voucher IDs 
+    // B. Get Used Voucher IDs (Only for logged in users)
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
@@ -115,6 +120,7 @@ if ($current_user_id) {
 // C. Get Available Vouchers
 $available_vouchers = [];
 
+// ★ KEY CHANGE: Only fetch vouchers if $currentLevel is NOT null
 if ($currentLevel) {
     try {
         $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
@@ -198,20 +204,11 @@ include '../../layout/_shop-header.php';
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                     <h1 class="pd-title"><?php echo $product->name; ?></h1>
 
-                    <?php if ($current_user_id): ?>
-                        <button class="wishlist-btn <?php echo $active_class; ?>"
-                            style="position:relative; top:0; right:0; background:#f9f9f9;"
-                            onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../cart/wishlist-handler.php')">
-                            <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
-                        </button>
-
-                    <?php else: ?>
-                        <button class="wishlist-btn"
-                            style="position:relative; top:0; right:0; background:#f9f9f9;"
-                            onclick="window.location.href='../../page/security/login.php'">
-                            <i class="fa-regular fa-heart" style="color: #ccc;"></i>
-                        </button>
-                    <?php endif; ?>
+                    <button class="wishlist-btn <?php echo $active_class; ?>"
+                        style="position:relative; top:0; right:0; background:#f9f9f9;"
+                        onclick="toggleWishlist(event, '<?php echo $product->product_id; ?>', this, '../cart/wishlist-handler.php')">
+                        <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                    </button>
                 </div>
 
                 <div class="pd-meta">
@@ -287,19 +284,10 @@ include '../../layout/_shop-header.php';
                                 <input type="text" id="voucher-display" placeholder="Select a voucher" readonly
                                     style="border:none; padding:8px 10px; flex:1; outline:none;">
                                 <input type="hidden" name="voucher_id" id="input-voucher-id">
-
-                                <?php if ($current_user_id): ?>
-                                    <button type="button" onclick="openProductVoucherModal()"
-                                        style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
-                                        Select
-                                    </button>
-                                <?php else: ?>
-                                    <button type="button" onclick="window.location.href='../../page/security/login.php'"
-                                        style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
-                                        Select
-                                    </button>
-                                <?php endif; ?>
-
+                                <button type="button" onclick="openProductVoucherModal()"
+                                    style="border:none; background:#eee; padding:0 15px; cursor:pointer; font-weight:600; color:#333;">
+                                    Select
+                                </button>
                             </div>
                             <div id="voucher-msg" style="font-size:12px; margin-top:5px; color:#28a745; display:none;"></div>
                         </div>
@@ -312,32 +300,19 @@ include '../../layout/_shop-header.php';
                                 <span onclick="closeProductVoucherModal()" style="cursor:pointer; font-size:20px;">&times;</span>
                             </div>
                             <div class="modal-body" style="padding:15px; max-height:400px; overflow-y:auto;">
-                                <div id="voucher-list-container"></div>
+                                <div id="prod-voucher-list"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="pd-actions">
-                        <?php if ($current_user_id): ?>
-                            <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
-                                <i class="fa-solid fa-cart-plus"></i> Add To Cart
-                            </button>
+                        <button type="button" class="btn-cart" onclick="validateAndAdd('add')">
+                            <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                        </button>
 
-                            <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
-                                Buy Now
-                            </button>
-
-                        <?php else: ?>
-                            <div style="width: 100%; text-align: center;">
-                                <p style="color: #666; margin-bottom: 10px; font-size: 14px;">
-                                    Please login to purchase this item.
-                                </p>
-                                <a href="../../page/security/login.php" class="btn-buy"
-                                    style="display: block; text-decoration: none; line-height: 40px; background-color: #999; border-color: #999;">
-                                    Login to Buy
-                                </a>
-                            </div>
-                        <?php endif; ?>
+                        <button type="button" class="btn-buy" onclick="validateAndAdd('buy_now')">
+                            Buy Now
+                        </button>
                     </div>
                 </form>
 
@@ -367,7 +342,7 @@ include '../../layout/_shop-header.php';
     }
 
     function renderProductVouchers() {
-        const list = document.getElementById('voucher-list-container');
+        const list = document.getElementById('prod-voucher-list');
         list.innerHTML = '';
 
         // Calculate current subtotal based on Quantity selected

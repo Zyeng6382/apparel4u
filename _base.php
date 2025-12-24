@@ -19,6 +19,20 @@ function redirect($url = null)
     exit();
 }
 
+// Auto login via Remember Me cookie
+// Cookie-based auto login (NO DATABASE)
+$currentPage = basename($_SERVER['PHP_SELF']);
+
+if (
+    $currentPage !== 'logout.php' &&
+    !isset($_SESSION['user_id']) &&
+    isset($_COOKIE['user_id'], $_COOKIE['role'], $_COOKIE['email'])
+) {
+    $_SESSION['user_id'] = $_COOKIE['user_id'];
+    $_SESSION['role']    = $_COOKIE['role'];
+    $_SESSION['email']   = $_COOKIE['email'];
+}
+
 // Global auth user data
 $_user = [
     'id'    => $_SESSION['user_id'] ?? null,
@@ -66,26 +80,30 @@ function generate_new_id($table, $column, $prefix)
 }
 
 // Validation
-function is_email($value) {
+function is_email($value)
+{
     $value = trim($value);
     return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-function is_phone($value) {
+function is_phone($value)
+{
     $clean_number = preg_replace('/[\s\-\(\)]+/', '', $value);
     return preg_match('/^(\+?6)?(01)[0-46-9][0-9]{7,8}$/', $clean_number);
 }
 
-function is_pin($value) {
+function is_pin($value)
+{
     $value = trim($value);
-        return preg_match('/^\d{6}$/', $value);
+    return preg_match('/^\d{6}$/', $value);
 }
 
-function is_strong_password($value) {
+function is_strong_password($value)
+{
     if (strlen($value) < 8) return false;
-    
+
     if (!preg_match("#[0-9]+#", $value)) return false;
-    
+
     if (!preg_match("#[A-Z]+#", $value)) return false;
 
     if (!preg_match("#[a-z]+#", $value)) return false;
@@ -93,12 +111,14 @@ function is_strong_password($value) {
     return true;
 }
 
-function is_date($value, $format = 'Y-m-d') {
+function is_date($value, $format = 'Y-m-d')
+{
     $d = DateTime::createFromFormat($format, $value);
     return $d && $d->format($format) === $value;
 }
 
-function get_active_cart_count() {
+function get_active_cart_count()
+{
     global $_db;
 
     if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
@@ -114,20 +134,20 @@ function get_active_cart_count() {
             AND pc.color_name = ? 
             AND pv.size = ? 
             LIMIT 1";
-            
+
     $stmt = $_db->prepare($sql);
 
     foreach ($_SESSION['cart'] as $item) {
         $stmt->execute([
-            $item['product_id'], 
-            $item['color'], 
+            $item['product_id'],
+            $item['color'],
             $item['size']
         ]);
-        
+
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($result && $result['product_status'] === 'Active' && $result['product_qty'] > 0) {
-            $valid_count += $item['qty']; 
+            $valid_count += $item['qty'];
         }
     }
 

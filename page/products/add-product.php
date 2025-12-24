@@ -55,37 +55,36 @@ $colors = get_all_colors();
             <div class="card-section">
                 <div class="section-header-flex">
                     <h3 class="section-title" style="border:none; margin:0; padding:0;">1. General Information</h3>
-
                     <?php if ($editData): ?>
                         <a href="delete-product.php?id=<?php echo $editData['product_id']; ?>"
                             class="btn-delete"
-                            onclick="return confirm('DANGER: This will delete the entire product and ALL variants. Are you sure?');">
+                            onclick="return confirm('Are you sure?');">
                             Delete Product
                         </a>
                     <?php endif; ?>
                 </div>
-
                 <div style="border-bottom: 1px solid #eee; margin-top: 5px; margin-bottom: 20px;"></div>
 
                 <div class="form-row">
                     <div class="form-group form-col-lg">
-                        <label>Product Name</label>
-                        <input type="text" name="name" id="mainName" class="form-input" required placeholder="e.g. Summer Tee">
+                        <label>Product Name <span style="color:red">*</span></label>
+                        <input type="text" name="name" id="mainName" class="form-user-input" required placeholder="e.g. Summer Tee">
                     </div>
                     <div class="form-group form-col-sm">
-                        <label>Product Code (Prefix)</label>
-                        <input type="text" name="code" id="mainCode" class="form-input" required placeholder="e.g. TEE01">
+                        <label>Product Code <span style="color:red">*</span></label>
+                        <input type="text" name="code" id="mainCode" class="form-user-input" required placeholder="e.g. TEE01">
                     </div>
                     <div class="form-group form-col-sm">
-                        <label>Price (RM)</label>
-                        <input type="number" name="price" step="0.01" class="form-input" required placeholder="0.00" min="0">
+                        <label>Price (RM) <span style="color:red">*</span></label>
+                        <input type="number" name="price" step="0.01" class="form-user-input" required placeholder="0.00" min="0">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group form-col-sm">
-                        <label>Category</label>
-                        <select name="category" class="form-select">
+                        <label>Category <span style="color:red">*</span></label>
+                        <select name="category" class="form-select" required>
+                            <option value="" selected disabled>-- Select --</option>
                             <option value="Upperwear">Upperwear</option>
                             <option value="Bottomwear">Bottomwear</option>
                             <option value="Dress">Dress</option>
@@ -94,8 +93,9 @@ $colors = get_all_colors();
                         </select>
                     </div>
                     <div class="form-group form-col-sm">
-                        <label>Audience</label>
-                        <select name="audience" class="form-select">
+                        <label>Audience <span style="color:red">*</span></label>
+                        <select name="audience" class="form-select" required>
+                            <option value="" selected disabled>-- Select --</option>
                             <option value="Female">Female</option>
                             <option value="Male">Male</option>
                             <option value="Kids">Kids</option>
@@ -105,8 +105,8 @@ $colors = get_all_colors();
                 </div>
 
                 <div class="form-group">
-                    <label>Description</label>
-                    <textarea name="description" rows="3" class="form-textarea"></textarea>
+                    <label>Description <span style="color:red">*</span></label>
+                    <textarea name="description" rows="3" class="form-textarea" required></textarea>
                 </div>
             </div>
 
@@ -115,20 +115,18 @@ $colors = get_all_colors();
                     <h3 class="section-title" style="border:none; margin:0;">2. Variants</h3>
                     <button type="button" id="addVariantBtn" class="btn-save">+ Add Variant</button>
                 </div>
-
                 <div style="margin-top: 15px;">
                     <table class="variants-table">
                         <thead>
                             <tr>
-                                <th class="col-image">Image</th>
-                                <th class="col-color">Color</th>
-                                <th>Inventory (Size, Qty & Status)</th>
+                                <th class="col-image">Image <span style="color:red">*</span></th>
+                                <th class="col-color">Color <span style="color:red">*</span></th>
+                                <th>Inventory - Size, Quantity, Status</th>
                                 <th class="col-sku">SKU (Preview)</th>
                                 <th class="col-action"></th>
                             </tr>
                         </thead>
-                        <tbody id="variantTableBody">
-                        </tbody>
+                        <tbody id="variantTableBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -137,7 +135,6 @@ $colors = get_all_colors();
                 <a href="products.php" class="btn-cancel">Cancel</a>
                 <button type="submit" class="btn-save">Save Product</button>
             </div>
-
         </form>
     </div>
 </div>
@@ -146,11 +143,10 @@ $colors = get_all_colors();
     <tr class="variant-row">
         <td class="col-image">
             <div class="image-upload-wrapper">
-                <input type="file" name="variants[{INDEX}][image][]" multiple accept="image/*" class="table-input-file">
+                <input type="file" name="variants[{INDEX}][image][]" multiple accept="image/*" class="table-input-file" required>
                 <div class="image-preview-container"></div>
             </div>
         </td>
-
         <td class="col-color">
             <select name="variants[{INDEX}][color]" class="variant-color table-select" required></select>
             <div class="custom-color-wrapper custom-color-box">
@@ -158,7 +154,6 @@ $colors = get_all_colors();
                 <input type="text" name="variants[{INDEX}][custom_code]" class="custom-code input-custom-code" placeholder="Code" maxlength="4">
             </div>
         </td>
-
         <td>
             <div class="inventory-grid">
                 <?php
@@ -167,7 +162,6 @@ $colors = get_all_colors();
                 ?>
                     <div class="inventory-item">
                         <span class="size-label"><?= $size ?></span>
-
                         <input type="hidden" name="variants[{INDEX}][sizes][<?= $size ?>][id]" class="id-input">
 
                         <input type="number"
@@ -181,23 +175,19 @@ $colors = get_all_colors();
                                 name="variants[{INDEX}][sizes][<?= $size ?>][status]"
                                 class="status-value"
                                 value="Inactive">
-
                             <label class="switch">
                                 <input type="checkbox" class="status-checkbox">
                                 <span class="slider round"></span>
                             </label>
-
                             <span class="status-label">Inactive</span>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
         </td>
-
         <td class="col-sku">
             <div class="sku-display-box" style="font-size: 12px; color: #555;"></div>
         </td>
-
         <td class="col-action">
             <button type="button" class="remove-row-btn" title="Remove Row">−</button>
         </td>

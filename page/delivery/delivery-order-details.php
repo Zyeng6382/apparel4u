@@ -139,18 +139,63 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
 
     <!-- ORDER INFO -->
     <div class="detail-box">
-        <div class="detail-grid">
-            <div>
-                <strong>Order ID:</strong> <?= $order->order_id ?><br>
-                <strong>Date:</strong> <?= $order->order_date ?><br>
-                <strong>Total Items:</strong> <?= $order->total_qty ?>
-            </div>
-            <div>
-                <strong>Customer:</strong> <?= htmlspecialchars($order->first_name . ' ' . $order->last_name) ?><br>
-                <strong>Email:</strong> <?= htmlspecialchars($order->email) ?>
-            </div>
-        </div>
+        <strong>Products Purchased</strong><br><br>
+        <table class="admin-table">
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price (RM)</th>
+                <th>Subtotal (RM)</th>
+            </tr>
+            <?php
+            $itemsTotal = 0;
+            foreach ($items as $i):
+                $sub = $i->order_qty * $i->price;
+                $itemsTotal += $sub;
+            ?>
+                <tr>
+                    <td><?= htmlspecialchars($i->name) ?></td>
+                    <td><?= $i->order_qty ?></td>
+                    <td><?= number_format($i->price, 2) ?></td>
+                    <td><?= number_format($sub, 2) ?></td>
+                </tr>
+            <?php endforeach; ?>
+
+            <!-- Items total -->
+            <tr>
+                <th colspan="3" style="text-align:right">Items Total</th>
+                <th>RM <?= number_format($itemsTotal, 2) ?></th>
+            </tr>
+
+            <!-- Delivery Fee -->
+            <?php $deliveryFee = 10;
+            $totalWithDelivery = $itemsTotal + $deliveryFee; ?>
+            <tr>
+                <th colspan="3" style="text-align:right">Delivery Fee</th>
+                <th>RM <?= number_format($deliveryFee, 2) ?></th>
+            </tr>
+
+            <!-- Total including delivery -->
+            <tr>
+                <th colspan="3" style="text-align:right">Total (Including Delivery)</th>
+                <th>RM <?= number_format($totalWithDelivery, 2) ?></th>
+            </tr>
+
+            <!-- Discount -->
+            <?php $discount = $totalWithDelivery - $order->total_amount; ?>
+            <tr>
+                <th colspan="3" style="text-align:right">Discount</th>
+                <th>RM <?= number_format($discount, 2) ?></th>
+            </tr>
+
+            <!-- Final Amount from DB -->
+            <tr>
+                <th colspan="3" style="text-align:right">Final Amount</th>
+                <th>RM <?= number_format($order->total_amount, 2) ?></th>
+            </tr>
+        </table>
     </div>
+
 
     <!-- DELIVERY INFO -->
     <div class="detail-box">
@@ -170,33 +215,6 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
             </div>
         <?php endif; ?>
         <div id="statusMsg" style="margin-top:8px;font-size:14px"></div>
-    </div>
-
-    <!-- PRODUCT LIST -->
-    <div class="detail-box">
-        <strong>Products Purchased</strong><br><br>
-        <table class="admin-table">
-            <tr>
-                <th>Product</th>
-                <th>Qty</th>
-                <th>Price (RM)</th>
-                <th>Subtotal (RM)</th>
-            </tr>
-            <?php $total = 0;
-            foreach ($items as $i): $sub = $i->order_qty * $i->price;
-                $total += $sub; ?>
-                <tr>
-                    <td><?= htmlspecialchars($i->name) ?></td>
-                    <td><?= $i->order_qty ?></td>
-                    <td><?= number_format($i->price, 2) ?></td>
-                    <td><?= number_format($sub, 2) ?></td>
-                </tr>
-            <?php endforeach; ?>
-            <tr>
-                <th colspan="3" style="text-align:right">Total</th>
-                <th>RM <?= number_format($total, 2) ?></th>
-            </tr>
-        </table>
     </div>
 
     <a href="admin-delivery.php" class="btn-small">Back</a>
@@ -236,5 +254,3 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
             });
     }
 </script>
-
-<?php include '../../layout/_foot.php'; ?>

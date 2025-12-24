@@ -9,9 +9,12 @@ include '../../layout/_shop-header.php';
 $error = '';
 $success = '';
 
+// Generate Admin ID
+$generated_id = generate_new_id('admin', 'admin_id', 'ADMN-');
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $admin_id   = trim($_POST['admin_id']);
+    $admin_id   = $_POST['admin_id'];
     $first_name = trim($_POST['first_name']);
     $last_name  = trim($_POST['last_name']);
     $ic         = trim($_POST['ic']);
@@ -20,23 +23,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dob        = $_POST['dob'];
     $password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    // Validate required fields
-    if (!$admin_id || !$first_name || !$last_name || !$ic || !$email || !$password) {
+    if (!$first_name || !$last_name || !$ic || !$email || !$password) {
         $error = 'Please fill in all required fields.';
     } else {
 
-        // Check duplicate admin ID, IC, or email
         $stmt = $_db->prepare("
             SELECT COUNT(*) FROM admin
-            WHERE admin_id = ? OR ic = ? OR email = ?
+            WHERE ic = ? OR email = ?
         ");
-        $stmt->execute([$admin_id, $ic, $email]);
+        $stmt->execute([$ic, $email]);
 
         if ($stmt->fetchColumn() > 0) {
-            $error = 'Admin ID, IC, or Email already exists.';
+            $error = 'IC or Email already exists.';
         } else {
 
-            // Insert into database
             $stmt = $_db->prepare("
                 INSERT INTO admin
                 (admin_id, first_name, last_name, ic, email, contact_no, dob, password)
@@ -61,46 +61,112 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <style>
-    .form-box {
-        max-width: 500px;
+    .detail-card {
         background: #fff;
         padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        margin-top: 20px;
+        max-width: 700px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .info-item {
+        background: #f9f9f9;
+        padding: 10px 14px;
         border-radius: 8px;
     }
 
-    .form-box input {
+    .info-item input {
         width: 100%;
-        padding: 10px;
-        margin-bottom: 15px;
+        padding: 8px;
+        margin-top: 5px;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
     }
 </style>
 
 <div id="contentArea">
-    <h2 class="admin-title">Add New Admin</h2>
+    <h2>Add New Admin</h2>
 
-    <?php if ($error): ?>
-        <p style="color:red"><?= $error ?></p>
-    <?php endif; ?>
+    <div class="detail-card">
 
-    <?php if ($success): ?>
-        <p style="color:green"><?= $success ?></p>
-    <?php endif; ?>
+        <?php if ($error): ?>
+            <div style="color:#721c24;background:#f8d7da;padding:10px;border-radius:6px;">
+                <?= $error ?>
+            </div>
+        <?php endif; ?>
 
-    <form method="post" class="form-box">
+        <?php if ($success): ?>
+            <div style="color:#155724;background:#d4edda;padding:10px;border-radius:6px;">
+                <?= $success ?>
+            </div>
+        <?php endif; ?>
 
-        <input type="text" name="admin_id" placeholder="Admin ID (e.g. ADMN-05)" required>
-        <input type="text" name="first_name" placeholder="First Name" required>
-        <input type="text" name="last_name" placeholder="Last Name" required>
-        <input type="text" name="ic" placeholder="IC Number" required>
-        <input type="email" name="email" placeholder="Email" required>
-        <input type="text" name="contact_no" placeholder="Contact Number">
-        <input type="date" name="dob">
-        <input type="password" name="password" placeholder="Password" required>
+        <form method="post">
 
-        <button type="submit" class="view-btn">Save Admin</button>
-        <a href="user-listing.php?tab=admin" class="view-btn" style="background:#999">Cancel</a>
+            <input type="hidden" name="admin_id" value="<?= $generated_id ?>">
 
-    </form>
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <strong>Admin ID</strong>
+                    <div><?= $generated_id ?></div>
+                </div>
+
+                <div class="info-item">
+                    <strong>IC Number *</strong>
+                    <input type="text" name="ic" required>
+                </div>
+
+                <div class="info-item">
+                    <strong>First Name *</strong>
+                    <input type="text" name="first_name" required>
+                </div>
+
+                <div class="info-item">
+                    <strong>Last Name *</strong>
+                    <input type="text" name="last_name" required>
+                </div>
+
+                <div class="info-item">
+                    <strong>Email *</strong>
+                    <input type="email" name="email" required>
+                </div>
+
+                <div class="info-item">
+                    <strong>Contact Number</strong>
+                    <input type="text" name="contact_no">
+                </div>
+
+                <div class="info-item">
+                    <strong>Date of Birth</strong>
+                    <input type="date" name="dob">
+                </div>
+
+                <div class="info-item">
+                    <strong>Password *</strong>
+                    <input type="password" name="password" required>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="view-btn">Save Admin</button>
+                <a href="user-listing.php?tab=admin" class="view-btn" style="background:#999">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>

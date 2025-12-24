@@ -83,7 +83,15 @@ $jsonColors   = json_encode($colors);
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
                 </select>
-                </select>
+            </div>
+
+            <div class="filter-box">
+                <label>Price Range (RM)</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="number" id="filterPriceMin" placeholder="Min" class="form-user-input" style="width: 70px; padding:10px;" min="0">
+                    <span>-</span>
+                    <input type="number" id="filterPriceMax" placeholder="Max" class="form-user-input" style="width: 70px; padding: 10px;" min="0">
+                </div>
             </div>
 
             <div style="flex: 1;"></div>
