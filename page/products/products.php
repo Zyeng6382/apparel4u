@@ -146,4 +146,4 @@ $jsonColors   = json_encode($colors);
     </div>
 </div>
 
-<script src="/Apparel4U/js/product.js"></script>
+<script src="/Apparel4U/js/product-list.js"></script>

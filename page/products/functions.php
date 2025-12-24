@@ -12,9 +12,10 @@ function get_all_products()
                 v.product_qty AS quantity,
                 v.product_status AS status,
                 (SELECT image_url FROM image i 
-                 WHERE i.product_id = p.product_id 
-                 AND i.color_id = c.color_id 
-                 LIMIT 1) AS image
+                WHERE i.product_id = p.product_id 
+                AND i.color_id = c.color_id 
+                ORDER BY i.image_id ASC 
+                LIMIT 1) AS image
             FROM product_variant v
             JOIN product p ON v.product_id = p.product_id
             JOIN product_color c ON v.color_id = c.color_id
@@ -67,7 +68,8 @@ function get_raw_variants($product_id)
 function get_raw_images($product_id)
 {
     global $_db;
-    $sql = "SELECT image_url, color_id FROM image WHERE product_id = ?";
+    // Added ORDER BY image_id ASC to ensure Slot 0 loads first, Slot 1 second, etc.
+    $sql = "SELECT image_url, color_id FROM image WHERE product_id = ? ORDER BY image_id ASC";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -396,22 +398,24 @@ function get_existing_color_id($name)
 
 function process_images_for_row($files, $index, $product_id, $color_id, $productName)
 {
-    if (isset($files['variants']['name'][$index]['image'])) {
-        $fileNames = $files['variants']['name'][$index]['image'];
-        if (is_array($fileNames)) {
-            $limit = min(count($fileNames), 4);
-            for ($i = 0; $i < $limit; $i++) {
-                if ($files['variants']['error'][$index]['image'][$i] === 0) {
-                    $fileInfo = [
-                        'name'     => $files['variants']['name'][$index]['image'][$i],
-                        'type'     => $files['variants']['type'][$index]['image'][$i],
-                        'tmp_name' => $files['variants']['tmp_name'][$index]['image'][$i],
-                        'error'    => $files['variants']['error'][$index]['image'][$i],
-                        'size'     => $files['variants']['size'][$index]['image'][$i]
-                    ];
-                    process_single_variant_image($fileInfo, $product_id, $color_id, $productName);
-                }
-            }
+    if (!isset($files['variants']['name'][$index]['images'])) {
+        return;
+    }
+
+    $imgArray = $files['variants'];
+    for ($i = 0; $i < 4; $i++) {
+        if (
+            isset($imgArray['name'][$index]['images'][$i]) &&
+            $imgArray['error'][$index]['images'][$i] === 0
+        ) {
+            $fileInfo = [
+                'name'     => $imgArray['name'][$index]['images'][$i],
+                'type'     => $imgArray['type'][$index]['images'][$i],
+                'tmp_name' => $imgArray['tmp_name'][$index]['images'][$i],
+                'error'    => $imgArray['error'][$index]['images'][$i],
+                'size'     => $imgArray['size'][$index]['images'][$i]
+            ];
+            process_single_variant_image($fileInfo, $product_id, $color_id, $productName);
         }
     }
 }
@@ -526,10 +530,97 @@ function delete_existing_images($product_id)
 
 function sync_images_for_color($index, $product_id, $color_id, $files, $productName)
 {
-    if (isset($files['variants']['name'][$index]['image']) && !empty($files['variants']['name'][$index]['image'][0])) {
-        delete_images_for_specific_color($product_id, $color_id);
-        process_images_for_row($files, $index, $product_id, $color_id, $productName);
+    global $_db;
+
+    // 1. GET ALL EXISTING IMAGES FOR THIS COLOR (Before we wipe them)
+    // We map URL -> ID so we know what exists physically on disk
+    $stmt = $_db->prepare("SELECT image_url FROM image WHERE product_id = ? AND color_id = ?");
+    $stmt->execute([$product_id, $color_id]);
+    $existingImages = $stmt->fetchAll(PDO::FETCH_COLUMN); // Array of URLs
+
+    // 2. WIPE THE SLATE CLEAN (Database Only)
+    // We delete the DB records so we can re-insert them in the correct 0-1-2-3 order.
+    // This ensures Slot 0 always gets the lowest ID.
+    $stmt = $_db->prepare("DELETE FROM image WHERE product_id = ? AND color_id = ?");
+    $stmt->execute([$product_id, $color_id]);
+
+    // 3. RE-INSERT IMAGES IN CORRECT SLOT ORDER (0 to 3)
+    // This tracks which files are currently in use, so we don't delete them later.
+    $activeUrls = [];
+
+    $imgUploads = $files['variants'] ?? [];
+    $keptInputs = $_POST['variants'][$index]['kept_images'] ?? [];
+
+    for ($i = 0; $i < 4; $i++) {
+        $hasNewFile = isset($imgUploads['name'][$index]['images'][$i]) && $imgUploads['error'][$index]['images'][$i] === 0;
+        $hasKeptUrl = !empty($keptInputs[$i]);
+
+        if ($hasNewFile) {
+            // CASE A: NEW FILE UPLOAD
+            $fileInfo = [
+                'name'     => $imgUploads['name'][$index]['images'][$i],
+                'type'     => $imgUploads['type'][$index]['images'][$i],
+                'tmp_name' => $imgUploads['tmp_name'][$index]['images'][$i],
+                'error'    => $imgUploads['error'][$index]['images'][$i],
+                'size'     => $imgUploads['size'][$index]['images'][$i]
+            ];
+            // Upload and Insert (This generates a new ID)
+            $newUrl = process_single_variant_image_return_url($fileInfo, $product_id, $color_id, $productName);
+            if ($newUrl) $activeUrls[] = $newUrl;
+        } elseif ($hasKeptUrl) {
+            // CASE B: EXISTING IMAGE (KEPT)
+            // Re-insert the DB record for this URL. 
+            // Since we do this inside the loop, it gets the next ID in sequence.
+            $url = $keptInputs[$i];
+
+            // Only re-insert if it's a valid URL we recognize (security check)
+            // or if you trust the input, just insert it.
+            $image_id = generate_new_id('image', 'image_id', 'IMG-');
+            $altText  = "$productName - Variant Image";
+
+            $sql = "INSERT INTO image (image_id, image_url, alt_text, product_id, color_id) VALUES (?, ?, ?, ?, ?)";
+            $stmt = $_db->prepare($sql);
+            $stmt->execute([$image_id, $url, $altText, $product_id, $color_id]);
+
+            $activeUrls[] = $url;
+        }
     }
+
+    // 4. CLEANUP: DELETE UNUSED FILES
+    // If a URL was in the DB before ($existingImages) but is NOT in our new list ($activeUrls),
+    // it means the user removed it. Delete the file.
+    $filesToDelete = array_diff($existingImages, $activeUrls);
+    foreach ($filesToDelete as $url) {
+        $path = '../../image/product/' . basename($url);
+        if (file_exists($path)) unlink($path);
+    }
+}
+
+// --- HELPER UPDATE REQUIRED ---
+// We need to tweak 'process_single_variant_image' to RETURN the URL instead of just void.
+// Replace your existing 'process_single_variant_image' with this:
+
+function process_single_variant_image_return_url($file, $product_id, $color_id, $productName)
+{
+    global $_db;
+    $uploadDir = '../../image/product/';
+    if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
+
+    $fileName = time() . "_" . uniqid() . "_" . basename($file['name']); // Added uniqid to prevent collision
+    $targetPath = $uploadDir . $fileName;
+
+    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+        $image_id = generate_new_id('image', 'image_id', 'IMG-');
+        $dbUrl = '/Apparel4U/image/product/' . $fileName;
+        $altText = "$productName - Variant Image";
+
+        $sql = "INSERT INTO image (image_id, image_url, alt_text, product_id, color_id) VALUES (?, ?, ?, ?, ?)";
+        $stmt = $_db->prepare($sql);
+        $stmt->execute([$image_id, $dbUrl, $altText, $product_id, $color_id]);
+
+        return $dbUrl;
+    }
+    return false;
 }
 
 function _unlink_and_delete_images($sqlSelect, $sqlDelete, $params)

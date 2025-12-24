@@ -194,4 +194,5 @@ $colors = get_all_colors();
     </tr>
 </template>
 
-<script src="/Apparel4U/js/product.js"></script>
+<script src="/Apparel4U/js/common.js"></script>
+<script src="/Apparel4U/js/product-form.js"></script>

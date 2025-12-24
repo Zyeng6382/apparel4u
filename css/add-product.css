@@ -166,7 +166,7 @@ body, .main, #contentArea {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 70px;
+    width: 80px;
     border: 1px solid #ddd;
     padding: 5px;
     border-radius: 6px;
@@ -304,4 +304,109 @@ input:checked + .slider:before { transform: translateX(16px); }
     gap: 8px;
     margin-top: 5px;
     flex-wrap: wrap;
+}
+
+/* =========================================
+   NEW IMAGE SLOT SYSTEM
+   ========================================= */
+.image-slots-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.img-slot {
+    width: 60px;
+    height: 60px;
+    border: 2px dashed #ccc;
+    position: relative;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    background: #f9f9f9;
+    transition: all 0.2s;
+}
+
+.img-slot:hover {
+    border-color: #333;
+    background: #fff;
+}
+
+/* When a picture is loaded */
+.img-slot.has-image {
+    border-style: solid;
+    border-color: #ddd;
+    background: #fff;
+}
+
+.img-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none; /* Hidden by default until loaded */
+}
+
+.img-slot.has-image img {
+    display: block;
+}
+
+/* The Plus Icon (+) */
+.slot-placeholder-icon {
+    font-size: 24px;
+    color: #ccc;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.img-slot.has-image .slot-placeholder-icon {
+    display: none;
+}
+
+/* "Main" Label for the 1st Slot */
+.img-slot[data-slot-index="0"]::after {
+    content: "MAIN";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 8px;
+    text-align: center;
+    padding: 2px 0;
+    pointer-events: none;
+}
+
+/* 2. Style the button (Red circle) */
+.remove-img-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
+    color: #cc0000;
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 100;
+    display: none; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 3. Show the button ONLY when the slot has an image */
+.img-slot.has-image .remove-img-btn {
+    display: flex;
+}
+
+/* 4. Hover effect */
+.remove-img-btn:hover {
+    background: #cc0000;
+    color: white;
 }
