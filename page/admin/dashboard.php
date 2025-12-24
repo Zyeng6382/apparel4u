@@ -1,10 +1,11 @@
 <?php
 require '../../_base.php';
+
 auth('Admin');
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
 
 $_title = 'Dashboard';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
 // --- 1. FETCH SUMMARY NUMBERS ---
 $today = date('Y-m-d');
@@ -82,7 +83,6 @@ function get_col($arr, $key)
 
 <div class="main">
     <div class="summary-cards">
-
         <div class="card-metric">
             <div class="metric-title">Total Revenue</div>
             <div class="metric-value">RM <?php echo number_format($summary['sales'], 2); ?></div>
@@ -125,7 +125,6 @@ function get_col($arr, $key)
     </div>
 
     <div class="dashboard-grid">
-
         <div class="card-section chart-container">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
                 <h3 style="margin:0;">Sales Overview</h3>

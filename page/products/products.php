@@ -4,27 +4,21 @@ require '../../_base.php';
 auth('Admin');
 
 require 'functions.php';
-include '../../layout/_head.php';
-
-$_title = 'Product Management';
 
 $products = get_all_products();
 $colors   = get_all_colors();
 
 $jsonProducts = json_encode($products);
 $jsonColors   = json_encode($colors);
+
+$_title = 'Product Management';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
-<script>
-    window.dbProducts = <?php echo $jsonProducts; ?>;
-    window.dbColors = <?php echo $jsonColors; ?>;
-</script>
-
 <div class="main">
-    <?php include '../../layout/_shop-header.php'; ?>
     <div id="contentArea">
         <div class="product-controls">
-
             <div class="filter-box">
                 <label>Audience</label>
                 <select id="filterAudience">
@@ -98,16 +92,17 @@ $jsonColors   = json_encode($colors);
             </div>
 
             <div style="flex: 1;"></div>
+
             <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
                 <span id="totalItems">0</span> items found
             </div>
+
             <a href="add-product.php" class="add-product-btn" style="text-decoration:none;">+ Add Product</a>
         </div>
 
         <div class="collapsible-container">
             <button type="button" class="collapsible">Stock Alerts</button>
-            <div class="content">
-            </div>
+            <div class="content"></div>
         </div>
 
         <div class="product-table">
@@ -115,7 +110,6 @@ $jsonColors   = json_encode($colors);
                 <thead>
                     <tr>
                         <th width="60"></th>
-
                         <th>SKU</th>
                         <th>Name</th>
                         <th>Category</th>
@@ -128,14 +122,13 @@ $jsonColors   = json_encode($colors);
                         <th>Action</th>
                     </tr>
                 </thead>
-                <tbody id="productTableBody">
-                </tbody>
+
+                <tbody id="productTableBody"></tbody>
             </table>
         </div>
+
         <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
-
             <div id="paginationContainer" class="pagination-container" style="margin-top: 0;"></div>
-
             <div class="rows-per-page">
                 <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
                     <option value="10">10 / page</option>
@@ -144,9 +137,13 @@ $jsonColors   = json_encode($colors);
                     <option value="100">100 / page</option>
                 </select>
             </div>
-
         </div>
     </div>
 </div>
+
+<script>
+    window.dbProducts = <?php echo $jsonProducts; ?>;
+    window.dbColors = <?php echo $jsonColors; ?>;
+</script>
 
 <script src="/Apparel4U/js/product.js"></script>

@@ -1,5 +1,6 @@
 <?php
 require '../../_base.php';
+
 auth('Admin');
 
 // 1. Get JSON Input

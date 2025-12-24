@@ -1,5 +1,4 @@
 <?php
-// page/cart/checkout.php
 require '../../_base.php';
 
 auth('Customer');
@@ -74,7 +73,6 @@ if (!empty($voucher_id)) {
             $min_spend = (float)$v['minimum_spend'];
 
             if ($subtotal >= $min_spend) {
-
                 if ($v['voucher_type'] == 'Percentage-Off') {
                     $discount_val = $subtotal * (float)$v['discount_value'];
                     $voucher_info_str = ($v['discount_value'] * 100) . "% Off";
@@ -107,9 +105,7 @@ include '../../layout/_shop-header.php';
 ?>
 
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
-
     <div class="shop-container" style="padding-top: 30px;">
-
         <div class="checkout-header">
             <h2 style="font-family: 'Playfair Display', serif; margin: 0; color: #5e3f44;">Checkout</h2>
             <span style="font-size: 14px; color: #777;">Complete your order</span>
@@ -120,16 +116,13 @@ include '../../layout/_shop-header.php';
         </a>
 
         <form action="../payment/payment-gateway.php" method="POST" id="checkoutForm">
-
             <input type="hidden" name="final_total" value="<?php echo $grand_total; ?>">
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">
             <input type="hidden" name="purchased_keys" value="<?php echo htmlspecialchars($keys_string); ?>">
             <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_id); ?>">
 
             <div class="checkout-layout">
-
                 <div class="checkout-main">
-
                     <div class="checkout-card">
                         <h3 class="card-header"><i class="fa-solid fa-location-dot"></i> Shipping Address</h3>
 
@@ -138,10 +131,12 @@ include '../../layout/_shop-header.php';
                                 <label>Full Name</label>
                                 <input type="text" name="fullname" id="input-name" class="co-input" placeholder="Enter your full name" required value="<?php echo isset($user->first_name) ? htmlspecialchars($user->first_name . ' ' . $user->last_name) : ''; ?>">
                             </div>
+
                             <div class="form-group">
                                 <label>Phone Number</label>
                                 <input type="text" name="phone" id="input-phone" class="co-input" placeholder="012-3456789" required value="<?php echo isset($user->contact_no) ? htmlspecialchars($user->contact_no) : ''; ?>">
                             </div>
+
                             <div class="form-group">
                                 <label>Email Address</label>
                                 <input type="email" name="email" id="input-email" class="co-input" placeholder="example@email.com" required value="<?php echo isset($user->email) ? htmlspecialchars($user->email) : ''; ?>">
@@ -149,7 +144,6 @@ include '../../layout/_shop-header.php';
 
                             <div class="form-group full-width">
                                 <label style="margin-bottom:10px; display:block;">Select Delivery Address</label>
-
                                 <div class="address-list">
                                     <?php
                                     $has_addresses = !empty($saved_addresses);
@@ -169,10 +163,8 @@ include '../../layout/_shop-header.php';
                                                     <div class="addr-text"><?php echo $full_addr; ?></div>
                                                 </div>
                                             </label>
-                                    <?php
-                                        endforeach;
-                                    endif;
-                                    ?>
+                                    <?php endforeach;
+                                    endif; ?>
 
                                     <label class="addr-option">
                                         <input type="radio" name="addr_selector" value="new"
@@ -195,14 +187,17 @@ include '../../layout/_shop-header.php';
 
                     <div class="checkout-card">
                         <h3 class="card-header"><i class="fa-solid fa-box"></i> Products Ordered</h3>
+
                         <?php if (!empty($order_items)): ?>
                             <?php foreach ($order_items as $item): ?>
                                 <div class="co-item">
                                     <img src="<?php echo $item['image']; ?>" class="co-thumb">
+
                                     <div class="co-details">
                                         <div class="co-name"><?php echo $item['name']; ?></div>
                                         <div class="co-variant">Color: <?php echo $item['color']; ?>, Size: <?php echo $item['size']; ?></div>
                                     </div>
+
                                     <div class="co-meta">
                                         <span>x<?php echo $item['qty']; ?></span>
                                         <span class="co-price">RM <?php echo number_format($item['price'], 2); ?></span>
@@ -216,8 +211,8 @@ include '../../layout/_shop-header.php';
 
                     <div class="checkout-card">
                         <h3 class="card-header"><i class="fa-regular fa-credit-card"></i> Payment Method</h3>
-                        <div class="payment-options">
 
+                        <div class="payment-options">
                             <label class="payment-box">
                                 <input type="radio" name="payment_method" value="TNG" checked>
                                 <div class="pay-content">
@@ -244,7 +239,6 @@ include '../../layout/_shop-header.php';
                             </label>
                         </div>
                     </div>
-
                 </div>
 
                 <div class="checkout-sidebar">
@@ -267,6 +261,7 @@ include '../../layout/_shop-header.php';
                                 <span>- RM <?php echo number_format($discount_val, 2); ?></span>
                             </div>
                         <?php endif; ?>
+
                         <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
 
                         <div class="summary-total">
@@ -283,7 +278,6 @@ include '../../layout/_shop-header.php';
                         </a>
                     </div>
                 </div>
-
             </div>
         </form>
     </div>
@@ -296,4 +290,5 @@ include '../../layout/_shop-header.php';
         email: "<?php echo isset($user->email) ? addslashes($user->email) : ''; ?>"
     };
 </script>
+
 <?php include '../../layout/_foot.php'; ?>

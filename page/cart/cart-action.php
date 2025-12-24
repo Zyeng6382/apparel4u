@@ -1,9 +1,10 @@
 <?php
 include '../../_base.php';
 
+auth('Customer');
+
 // Only handle POST requests
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-
     // ==========================================
     // 1. Collect Data
     // ==========================================
@@ -14,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $color      = $_POST['color'];
     $size       = $_POST['size'];
     $qty        = (int)$_POST['quantity'];
-    
+
     // Check if it's a "Buy Now" action
     $is_buy_now = isset($_POST['is_buy_now']) && $_POST['is_buy_now'] == '1';
 
@@ -29,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // ===========================
     if (isset($_SESSION['cart'][$cart_key])) {
         if ($is_buy_now) {
-            $_SESSION['cart'][$cart_key]['qty'] = $qty; 
+            $_SESSION['cart'][$cart_key]['qty'] = $qty;
         } else {
             $_SESSION['cart'][$cart_key]['qty'] += $qty;
         }
@@ -56,34 +57,35 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // ==========================================
     // 4. Handle Redirect
     // ==========================================
-    
+
     if ($is_buy_now) {
         // Buy Now -> Auto POST to Checkout
-        ?>
-        <!DOCTYPE html>
-        <html>
-        <head><title>Redirecting...</title></head>
-        <body>
-            <form id="directCheckoutForm" action="../cart/checkout.php" method="POST">
-                <input type="hidden" name="selected_keys[]" value="<?php echo htmlspecialchars($cart_key); ?>">
-                <?php if(isset($_POST['voucher_id'])): ?>
-                    <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($_POST['voucher_id']); ?>">
-                <?php endif; ?>
-            </form>
-            <script>document.getElementById("directCheckoutForm").submit();</script>
-        </body>
-        </html>
-        <?php
         exit();
     } else {
         $referer = $_SERVER['HTTP_REFERER'];
+
         if (strpos($referer, '?') !== false) {
             $redirect_url = $referer . '&success=1';
         } else {
             $redirect_url = $referer . '?success=1';
         }
-        header("Location: " . $redirect_url);
+
+        redirect($redirect_url);
         exit();
     }
 }
+
+$_title = "Redirecting to Checkout...";
+include '../../layout/_head.php';
 ?>
+
+<form id="directCheckoutForm" action="checkout.php" method="POST">
+    <input type="hidden" name="selected_keys[]" value="<?php echo htmlspecialchars($cart_key); ?>">
+    <?php if (isset($_POST['voucher_id'])): ?>
+        <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($_POST['voucher_id']); ?>">
+    <?php endif; ?>
+</form>
+
+<script>
+    document.getElementById("directCheckoutForm").submit();
+</script>

@@ -17,11 +17,13 @@ $stmt = $_db->prepare("
     WHERE c.customer_id = ?
     ORDER BY d.delivery_date ASC
 ");
+
 $stmt->execute([$_user['id']]);
 $deliveries = $stmt->fetchAll();
 
 /* ===== N+1 FIX ===== */
 $orderItems = [];
+
 if ($deliveries) {
     $orderIds = array_column($deliveries, 'order_id');
     $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
@@ -32,6 +34,7 @@ if ($deliveries) {
         JOIN product p ON oi.product_id = p.product_id
         WHERE oi.order_id IN ($placeholders)
     ");
+
     $itemStmt->execute($orderIds);
 
     foreach ($itemStmt as $item) {
@@ -127,7 +130,6 @@ if ($deliveries) {
     <div class="profile-layout">
         <!-- MAIN CONTENT -->
         <main class="profile-content">
-
             <section class="content-section">
                 <h2 class="section-title">My Orders & Deliveries</h2>
                 <p style="color:#777;font-size:14px;">
@@ -162,12 +164,8 @@ if ($deliveries) {
             </div>
 
             <?php foreach ($deliveries as $d): ?>
-                <section class="content-section"
-                    id="card-<?= $d->delivery_id ?>"
-                    data-status="<?= $d->status ?>">
-
+                <section class="content-section" id="card-<?= $d->delivery_id ?>" data-status="<?= $d->status ?>">
                     <div class="profile-card">
-
                         <div class="card-header">
                             <div>
                                 <strong>#<?= $d->order_id ?></strong><br>
@@ -218,13 +216,9 @@ if ($deliveries) {
                     </div>
                 </section>
             <?php endforeach; ?>
-
-
         </main>
     </div>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -301,3 +295,5 @@ if ($deliveries) {
 
     }
 </script>
+
+<?php include '../../layout/_foot.php'; ?>

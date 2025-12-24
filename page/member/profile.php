@@ -14,11 +14,12 @@ try {
         // echo "<div style='background:#f8d7da;color:#721c24;padding:15px;border:1px solid #f5c6cb;margin-bottom:20px;'>";
         // echo "<strong>Error:</strong> Could not find user <code>[$current_user_id]</code> in database.<br>";
         // echo "<hr><strong>Debugging: Here are the IDs actually in your database:</strong><br>";
-
         $all_users = $_db->query("SELECT customer_id FROM customer LIMIT 5")->fetchAll();
+
         foreach ($all_users as $u) {
             echo "• [" . $u['customer_id'] . "]<br>";
         }
+
         echo "</div>";
     }
 } catch (Exception $e) {
@@ -51,6 +52,7 @@ function calculateUpgradeCost($current, $target, $levels, $prices)
     for ($i = $start + 1; $i <= $end; $i++) {
         $total += $prices[$levels[$i]];
     }
+
     return $total;
 }
 
@@ -66,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_order_id'])) {
                            JOIN cart c ON o.cart_id = c.cart_id
                            SET d.status = 'Cancelled' 
                            WHERE d.order_id = ? AND d.status = 'Preparing' AND c.customer_id = ?");
+
     $stmt->execute([$oid_to_cancel, $_user['id']]);
 
     if ($stmt->rowCount() > 0) {
@@ -95,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_address'])) {
 
         $_db->commit();
 
-        header("Location: profile.php#address");
+        redirect("profile.php#address");
         exit();
     } catch (Exception $e) {
         $_db->rollBack();
@@ -137,7 +140,6 @@ $wishlist_items = $stmt->fetchAll();
 $update_msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-
     $u_fname = trim($_POST['first_name']);
     $u_lname = trim($_POST['last_name']);
     $u_email = trim($_POST['email']);
@@ -200,7 +202,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 $pw_msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
-
     $current = $_POST['current_password'];
     $new     = $_POST['new_password'];
     $confirm = $_POST['confirm_password'];
@@ -284,9 +285,7 @@ include '../../layout/_shop-header.php';
 </style>
 
 <div class="shop-wrapper" style="background-color: #fafafa;">
-
     <div class="profile-layout">
-
         <aside class="profile-sidebar">
             <div class="user-badge">
                 <div class="user-avatar photo-uploader"
@@ -308,7 +307,9 @@ include '../../layout/_shop-header.php';
                         <i class="fa-solid fa-camera"></i>
                     </button>
                 </div>
+
                 <h3 style="margin: 10px 0 5px;"><?php echo $user->first_name . ' ' . $user->last_name; ?></h3>
+
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
                     <i class="fa-solid fa-crown"></i> <?php echo $user->membership_lvl; ?> Member
                 </span>
@@ -322,7 +323,6 @@ include '../../layout/_shop-header.php';
                     <i class="fa-solid fa-box-open"></i> View All Orders
                 </a>
                 <a href="#member" onclick="scrollToSection('orders')"><i class="fa-solid fa-crown"></i> Member</a>
-                <!-- update password -->
                 <a href="#password" onclick="scrollToSection('password')"><i class="fa-solid fa-key"></i> Update Password</a>
                 <a href="../security/logout.php"
                     onclick="return confirm('Are you sure you want to logout?');"
@@ -341,7 +341,6 @@ include '../../layout/_shop-header.php';
                 <?php endif; ?>
 
                 <div class="profile-card">
-
                     <div class="card-header">
                         <h2 class="section-title">Personal Information</h2>
 
@@ -359,7 +358,6 @@ include '../../layout/_shop-header.php';
                         <input type="hidden" name="update_profile" value="1">
 
                         <div class="profile-grid">
-
                             <div class="form-group">
                                 <label>First Name</label>
                                 <div class="input-wrapper">
@@ -454,7 +452,6 @@ include '../../layout/_shop-header.php';
                                     </span>
                                 </div>
                             </div>
-
                         </div>
                     </form>
                 </div>
@@ -471,7 +468,6 @@ include '../../layout/_shop-header.php';
                 <div class="address-grid" id="addressContainer">
                     <?php if (!empty($addresses)): ?>
                         <?php foreach ($addresses as $addr): ?>
-
                             <div class="address-card" style="position: relative; padding-bottom: 40px;">
                                 <div class="addr-header">
                                     <strong style="color:#5e3f44;"><?php echo htmlspecialchars($addr->address_type); ?></strong>
@@ -487,16 +483,17 @@ include '../../layout/_shop-header.php';
                                 <div class="card-actions" style="position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px;">
                                     <button type="button" class="btn-icon"
                                         onclick="openAddressModal({
-  id:'<?= $addr->address_id ?>',
-  type:'<?= $addr->address_type ?>',
-  house:'<?= $addr->house_no ?>',
-  street:'<?= $addr->street_line ?>',
-  city:'<?= $addr->city ?>',
-  state:'<?= $addr->state ?>',
-  zip:'<?= $addr->postal_code ?>'
-})">
+                                            id:'<?= $addr->address_id ?>',
+                                            type:'<?= $addr->address_type ?>',
+                                            house:'<?= $addr->house_no ?>',
+                                            street:'<?= $addr->street_line ?>',
+                                            city:'<?= $addr->city ?>',
+                                            state:'<?= $addr->state ?>',
+                                            zip:'<?= $addr->postal_code ?>'
+                                            })">
                                         <i class="fa fa-pencil"></i>
                                     </button>
+
                                     <form method="POST" onsubmit="return confirm('Delete this address?');" style="display:inline;">
                                         <input type="hidden" name="delete_address_id" value="<?php echo $addr->address_id; ?>">
                                         <button type="submit" name="delete_address" class="btn-icon">
@@ -512,7 +509,6 @@ include '../../layout/_shop-header.php';
                 <?php if (empty($addresses)): ?>
                     <p id="noAddressMsg" style="color:#999;">No addresses saved.</p>
                 <?php endif; ?>
-
             </section>
 
             <div id="addressModal" class="modal-overlay" style="display: none;">
@@ -565,7 +561,6 @@ include '../../layout/_shop-header.php';
                             <button type="submit">Save</button>
                         </div>
                     </form>
-
                 </div>
             </div>
 
@@ -574,7 +569,6 @@ include '../../layout/_shop-header.php';
 
                 <?php if (!empty($wishlist_items)): ?>
                     <div class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
-
                         <?php
                         $i = 0;
                         foreach ($wishlist_items as $p):
@@ -596,12 +590,12 @@ include '../../layout/_shop-header.php';
                                         <i class="fa-solid fa-heart" style="color: #dc3545;"></i>
                                     </button>
                                 </div>
+
                                 <div class="card-info">
                                     <div class="card-title" style="font-size:14px;"><?php echo $p->name; ?></div>
                                     <div class="card-price" style="font-size:14px;">RM <?php echo number_format($p->price, 2); ?></div>
                                 </div>
                             </a>
-
                         <?php endforeach; ?>
                     </div>
 
@@ -629,13 +623,7 @@ include '../../layout/_shop-header.php';
             <section id="delivery" class="content-section">
                 <h2 class="section-title">Order Delivery</h2>
 
-                <div style="
-        background:#f9f9f9;
-        border:1px dashed #ddd;
-        padding:30px;
-        text-align:center;
-        border-radius:8px;
-    ">
+                <div style="background:#f9f9f9;border:1px dashed #ddd;padding:30px;text-align:center;border-radius:8px;">
                     <i class="fa-solid fa-box-open" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
 
                     <p style="color:#777; margin-bottom:20px;">
@@ -647,7 +635,6 @@ include '../../layout/_shop-header.php';
                     </a>
                 </div>
             </section>
-
 
             <section id="member" class="content-section">
                 <h2 class="section-title">Membership</h2>
@@ -670,11 +657,11 @@ include '../../layout/_shop-header.php';
                         ?>
                             <div class="member-card <?php echo $isCurrent ? 'active' : ''; ?>">
                                 <h3><?php echo $level; ?></h3>
+
                                 <p class="member-benefit"><?php echo $memberBenefits[$level]; ?></p>
 
                                 <?php if ($isCurrent): ?>
                                     <span class="current-label">Current Plan</span>
-
                                 <?php elseif ($canUpgrade): ?>
                                     <div class="upgrade-action">
                                         <p class="upgrade-price">Upgrade Cost: <strong>RM <?php echo number_format($price, 2); ?></strong></p>
@@ -744,7 +731,6 @@ include '../../layout/_shop-header.php';
                         <input type="hidden" name="update_password" value="1">
                         <input type="hidden" id="pwHasError"
                             value="<?= !empty($pw_msg) && !str_contains($pw_msg, 'successfully') ? '1' : '0' ?>">
-
 
                         <div class="profile-grid" style="grid-template-columns:1fr;max-width:400px;">
                             <div class=" form-group">

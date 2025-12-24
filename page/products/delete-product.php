@@ -22,7 +22,7 @@ if (isset($_GET['id'])) {
     $result = delete_variant_by_sku($sku);
 
     if ($result === true) {
-        header("Location: " . $_SERVER['HTTP_REFERER']);
+        redirect($_SERVER['HTTP_REFERER']);
         exit;
     } else {
         echo "<script>alert('Error: " . addslashes($result) . "'); window.location.href='products.php';</script>";

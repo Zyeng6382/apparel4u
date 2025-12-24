@@ -3,6 +3,11 @@ require '../../_base.php';
 
 auth('Admin');
 
+/* ================= NORMAL PAGE LOAD ================= */
+$_title = 'Order Details';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
+
 /* ================= AJAX HANDLER ================= */
 if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
     header('Content-Type: application/json');
@@ -22,6 +27,7 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
         echo json_encode(['success' => false, 'error' => 'Delivery not found']);
         exit;
     }
+
     if (!isset($allowed[$current]) || !in_array($newStatus, $allowed[$current])) {
         echo json_encode(['success' => false, 'error' => 'Invalid status transition']);
         exit;
@@ -32,11 +38,6 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
     echo json_encode(['success' => true]);
     exit;
 }
-
-/* ================= NORMAL PAGE LOAD ================= */
-$_title = 'Order Details';
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
 
 $order_id = $_GET['order_id'] ?? null;
 if (!$order_id) die('Invalid order');
@@ -60,8 +61,10 @@ $stmt = $_db->prepare("
     LEFT JOIN delivery d ON o.order_id=d.order_id
     WHERE o.order_id=?
 ");
+
 $stmt->execute([$order_id]);
 $order = $stmt->fetch();
+
 if (!$order) die('Order not found');
 
 /* ================= FETCH ORDER ITEMS ================= */
@@ -71,6 +74,7 @@ $itemStmt = $_db->prepare("
     JOIN product p ON oi.product_id=p.product_id
     WHERE oi.order_id=?
 ");
+
 $itemStmt->execute([$order_id]);
 $items = $itemStmt->fetchAll();
 
@@ -147,6 +151,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
                 <th>Price (RM)</th>
                 <th>Subtotal (RM)</th>
             </tr>
+
             <?php
             $itemsTotal = 0;
             foreach ($items as $i):
@@ -170,6 +175,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
             <!-- Delivery Fee -->
             <?php $deliveryFee = 10;
             $totalWithDelivery = $itemsTotal + $deliveryFee; ?>
+
             <tr>
                 <th colspan="3" style="text-align:right">Delivery Fee</th>
                 <th>RM <?= number_format($deliveryFee, 2) ?></th>
@@ -183,6 +189,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
 
             <!-- Discount -->
             <?php $discount = $totalWithDelivery - $order->total_amount; ?>
+
             <tr>
                 <th colspan="3" style="text-align:right">Discount</th>
                 <th>RM <?= number_format($discount, 2) ?></th>
@@ -196,10 +203,10 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
         </table>
     </div>
 
-
     <!-- DELIVERY INFO -->
     <div class="detail-box">
         <strong>Delivery Information</strong><br><br>
+
         Delivery ID: <?= $order->delivery_id ?? '—' ?><br>
         Delivery Date: <?= $order->delivery_date ?? '—' ?><br>
         Status: <span id="statusBadge" class="status-<?= strtolower($order->delivery_status) ?>"><?= $order->delivery_status ?></span>
@@ -214,6 +221,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
                 <button class="btn-small" onclick="updateStatus()">Update</button>
             </div>
         <?php endif; ?>
+
         <div id="statusMsg" style="margin-top:8px;font-size:14px"></div>
     </div>
 

@@ -1,5 +1,5 @@
 <?php
-require '../../_base.php'; // your PDO connection
+require '../../_base.php';
 
 auth('Admin', 'Customer');
 
@@ -27,12 +27,15 @@ if ($isCustomer) {
         INNER JOIN cart c ON o.cart_id = c.cart_id
         WHERE d.delivery_id = ?
     ");
+
     $stmt->execute([$deliveryId]);
     $row = $stmt->fetch();
+
     if (!$row || $row['customer_id'] != $_SESSION['customer_id']) {
         echo json_encode(['success' => false, 'message' => 'Unauthorized']);
         exit;
     }
+
     $currentStatus = $row['status'];
 }
 
@@ -43,6 +46,7 @@ try {
             echo json_encode(['success' => false, 'message' => 'Missing new status for admin']);
             exit;
         }
+
         $newStatus = $_POST['new_status'];
         $stmt = $_db->prepare("UPDATE delivery SET status = ? WHERE delivery_id = ?");
         $stmt->execute([$newStatus, $deliveryId]);
@@ -55,6 +59,7 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Cannot cancel this delivery.']);
                 exit;
             }
+
             $stmt = $_db->prepare("UPDATE delivery SET status = 'Cancelled' WHERE delivery_id = ?");
             $stmt->execute([$deliveryId]);
             $message = $stmt->rowCount() > 0 ? 'Delivery cancelled successfully!' : 'Cannot cancel this delivery.';
@@ -64,6 +69,7 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Cannot complete this delivery.']);
                 exit;
             }
+
             $stmt = $_db->prepare("UPDATE delivery SET status = 'Completed' WHERE delivery_id = ?");
             $stmt->execute([$deliveryId]);
             $message = $stmt->rowCount() > 0 ? 'Delivery marked as completed!' : 'Cannot complete this delivery.';

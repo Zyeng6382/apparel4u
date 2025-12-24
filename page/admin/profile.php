@@ -17,7 +17,6 @@ $pw_msg = '';
 
 // --- UPDATE PROFILE ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-
     $fname = trim($_POST['first_name']);
     $lname = trim($_POST['last_name']);
     $email = trim($_POST['email']);
@@ -28,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
             SET first_name = ?, last_name = ?, email = ?
             WHERE admin_id = ?
         ");
+
         $stmt->execute([$fname, $lname, $email, $_user['id']]);
 
         $update_msg = 'Profile updated successfully.';
@@ -42,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
 // --- UPDATE PASSWORD ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
-
     $current = $_POST['current_password'];
     $new     = $_POST['new_password'];
     $confirm = $_POST['confirm_password'];
@@ -59,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
         $stmt = $_db->prepare("
             UPDATE admin SET password = ? WHERE admin_id = ?
         ");
+
         $stmt->execute([$hash, $_user['id']]);
 
         $pw_msg = 'Password updated successfully.';
@@ -86,7 +86,9 @@ include '../../layout/_shop-header.php';
                         alt="User Avatar"
                         style="width:100%; height:100%; border-radius:50%; object-fit:cover; cursor:pointer;">
                 </div>
+
                 <h3 style="margin: 10px 0 5px;"><?= htmlspecialchars($admin->first_name . ' ' . $admin->last_name) ?></h3>
+
                 <span style="color: #FFD700; font-weight:bold; font-size:12px; letter-spacing:1px; text-transform: uppercase;">
                     <i class="fa-solid fa-crown"></i> Admin
                 </span>
@@ -113,7 +115,6 @@ include '../../layout/_shop-header.php';
 
         <!-- MAIN CONTENT -->
         <main class="profile-content">
-
             <!-- MY DETAILS -->
             <section id="details" class="content-section">
                 <?php if (!empty($update_msg)): ?>
@@ -125,6 +126,7 @@ include '../../layout/_shop-header.php';
                 <div class="profile-card">
                     <div class="card-header">
                         <h2 class="section-title">My Details</h2>
+
                         <button type="button" id="editBtn" class="btn btn-primary btn-sm" onclick="toggleEdit(true)">
                             <i class="fa-solid fa-pen"></i> Edit Profile
                         </button>
@@ -273,7 +275,6 @@ include '../../layout/_shop-header.php';
                         <input type="hidden" id="pwHasError"
                             value="<?= !empty($pw_msg) && !str_contains($pw_msg, 'successfully') ? '1' : '0' ?>">
 
-
                         <div class="profile-grid" style="grid-template-columns:1fr;max-width:400px;">
                             <div class=" form-group">
                                 <label>Current Password</label>
@@ -311,5 +312,3 @@ include '../../layout/_shop-header.php';
 
 <script src="/Apparel4U/js/member.js"></script>
 <script src="/Apparel4U/js/photo-uploader.js"></script>
-
-<?php include '../../layout/_foot.php'; ?>

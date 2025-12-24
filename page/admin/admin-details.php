@@ -1,5 +1,6 @@
 <?php
 require '../../_base.php';
+
 auth('Admin');
 
 $_title = 'Admin Detail';
@@ -17,14 +18,6 @@ $stmt->execute([$id]);
 $admin = $stmt->fetch(PDO::FETCH_OBJ);
 
 if (!$admin) die('Admin not found');
-
-/* =========================
-   PROFILE PICTURE FALLBACK
-   ========================= */
-$default_avatar = '/Apparel4U/image/user/noprofilepic.jpg';
-$profile_pic = !empty($admin->profile_pic)
-    ? $admin->profile_pic
-    : $default_avatar;
 ?>
 
 <style>
@@ -67,12 +60,12 @@ $profile_pic = !empty($admin->profile_pic)
     <h2>Admin Detail</h2>
 
     <div class="detail-card">
-
         <div class="profile-section">
             <img src="<?= !empty($admin->profile_pic)
                             ? $admin->profile_pic
                             : '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
                 alt="Profile Picture">
+
             <h3><?= htmlspecialchars($admin->first_name . ' ' . $admin->last_name) ?></h3>
         </div>
 
@@ -83,8 +76,5 @@ $profile_pic = !empty($admin->profile_pic)
             <div class="info-item"><strong>Email:</strong> <?= htmlspecialchars($admin->email) ?></div>
             <div class="info-item"><strong>Contact:</strong> <?= htmlspecialchars($admin->contact_no ?: '-') ?></div>
         </div>
-
     </div>
 </div>
-
-<?php include '../../layout/_foot.php'; ?>

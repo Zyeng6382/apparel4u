@@ -1,9 +1,7 @@
 <?php
-
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['visual_file'])) {
-
     $python_api_url = "http://127.0.0.1:5000/scan"; // Local Python Service
 
     // Create a cURL file object

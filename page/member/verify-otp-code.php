@@ -1,7 +1,7 @@
 <?php
 require '../../_base.php';
 
-auth('Customer');
+auth('Admin', 'Customer');
 
 header('Content-Type: application/json');
 
@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['otp']) && isset($_POS
     }
 
     if ($session_otp && $user_otp == $session_otp) {
-
         if ($type === 'email') {
             $_SESSION['email_verified_status'] = true;
         } elseif ($type === 'phone') {

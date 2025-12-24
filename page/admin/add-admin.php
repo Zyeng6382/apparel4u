@@ -1,5 +1,6 @@
 <?php
 require '../../_base.php';
+
 auth('Admin');
 
 $_title = 'Add New Admin';
@@ -13,7 +14,6 @@ $success = '';
 $generated_id = generate_new_id('admin', 'admin_id', 'ADMN-');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     $admin_id   = $_POST['admin_id'];
     $first_name = trim($_POST['first_name']);
     $last_name  = trim($_POST['last_name']);
@@ -26,17 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$first_name || !$last_name || !$ic || !$email || !$password) {
         $error = 'Please fill in all required fields.';
     } else {
-
         $stmt = $_db->prepare("
             SELECT COUNT(*) FROM admin
             WHERE ic = ? OR email = ?
         ");
+
         $stmt->execute([$ic, $email]);
 
         if ($stmt->fetchColumn() > 0) {
             $error = 'IC or Email already exists.';
         } else {
-
             $stmt = $_db->prepare("
                 INSERT INTO admin
                 (admin_id, first_name, last_name, ic, email, contact_no, dob, password)
@@ -100,7 +99,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h2>Add New Admin</h2>
 
     <div class="detail-card">
-
         <?php if ($error): ?>
             <div style="color:#721c24;background:#f8d7da;padding:10px;border-radius:6px;">
                 <?= $error ?>
@@ -114,11 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post">
-
             <input type="hidden" name="admin_id" value="<?= $generated_id ?>">
 
             <div class="info-grid">
-
                 <div class="info-item">
                     <strong>Admin ID</strong>
                     <div><?= $generated_id ?></div>
@@ -158,15 +154,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <strong>Password *</strong>
                     <input type="password" name="password" required>
                 </div>
-
             </div>
 
             <div class="form-actions">
                 <button type="submit" class="view-btn">Save Admin</button>
                 <a href="user-listing.php?tab=admin" class="view-btn" style="background:#999">Cancel</a>
             </div>
-
         </form>
-
     </div>
 </div>

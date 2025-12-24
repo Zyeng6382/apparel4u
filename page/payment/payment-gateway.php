@@ -1,5 +1,4 @@
 <?php
-// page/member/payment_gateway.php
 require '../../_base.php';
 
 auth('Customer');
@@ -21,9 +20,7 @@ include '../../layout/_shop-header.php';
 
 <div class="shop-wrapper" style="background-color: #fafafa; min-height: 80vh; padding-bottom: 50px;">
     <div class="shop-container" style="padding-top: 60px; max-width: 550px; margin: 0 auto;">
-
         <div class="checkout-card">
-
             <h2 style="margin-bottom: 5px; color: #333; font-weight: 400;">Complete Payment</h2>
             <p style="color: #999; font-size: 14px; margin-bottom: 35px;">Secure Transaction</p>
 
@@ -33,7 +30,6 @@ include '../../layout/_shop-header.php';
             </div>
 
             <form action="<?php echo $form_action; ?>" method="POST" id="paymentForm">
-
                 <?php foreach ($post_data as $key => $val): ?>
                     <input type="hidden" name="<?php echo htmlspecialchars($key); ?>" value="<?php echo htmlspecialchars($val); ?>">
                 <?php endforeach; ?>
@@ -45,14 +41,12 @@ include '../../layout/_shop-header.php';
                             You will be redirected to Stripe's hosted checkout page to complete the payment securely.
                         </p>
                     </div>
-
                 <?php elseif ($method === 'TNG'): ?>
                     <div class="gateway-ui tng-ui">
                         <img src="https://i0.wp.com/vsdaily.com/wp-content/uploads/2023/04/TNG-eWallet.png?w=915&ssl=1" alt="TNG" style="height: 35px; margin-bottom: 25px;">
 
                         <div class="form-group" style="margin-bottom: 20px; text-align: left;">
                             <label style="font-size: 12px; font-weight: bold; color: #555;">TNG eWallet Number</label>
-
                             <input type="text" name="tng_phone" id="tng_phone" class="co-input"
                                 placeholder="e.g. 012-3456789" required oninput="clearError()">
 
@@ -66,7 +60,6 @@ include '../../layout/_shop-header.php';
                             <input type="password" name="tng_pin" class="co-input" maxlength="6" pattern="\d{6}" placeholder="******" style="letter-spacing: 5px; text-align: center;" required>
                         </div>
                     </div>
-
                 <?php elseif ($method === 'BANK'): ?>
                     <div class="gateway-ui bank-ui">
                         <i class="fa-solid fa-building-columns" style="font-size: 40px; color: #5e3f44; margin-bottom: 20px;"></i>
@@ -81,12 +74,12 @@ include '../../layout/_shop-header.php';
                             </select>
                         </div>
                     </div>
-
                 <?php else: ?>
                     <div class="gateway-ui cod-ui">
                         <div style="background: #f9f9f9; padding: 20px; border-radius: 50%; width: 80px; height: 80px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
                             <i class="fa-solid fa-truck-fast" style="font-size: 30px; color: #5e3f44;"></i>
                         </div>
+
                         <h4 style="margin: 0 0 10px 0; color: #333;">Cash on Delivery</h4>
                         <p style="font-size: 13px; color: #777;">Please ensure you have the exact amount ready upon delivery.</p>
                     </div>

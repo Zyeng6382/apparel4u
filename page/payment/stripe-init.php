@@ -62,6 +62,7 @@ if ($discount > 0) {
             'duration'   => 'once',
             'name'       => 'Voucher: ' . $voucher_code
         ]);
+
         $coupon_id = $coupon->id;
     } catch (Exception $e) {
     }
@@ -88,7 +89,7 @@ try {
     $checkout_session = \Stripe\Checkout\Session::create($session_params);
 
     header("HTTP/1.1 303 See Other");
-    header("Location: " . $checkout_session->url);
+    redirect($checkout_session->url);
 } catch (Error $e) {
     echo "Error: " . $e->getMessage();
 } catch (\Stripe\Exception\ApiErrorException $e) {

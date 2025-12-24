@@ -20,7 +20,7 @@ function redirect($url = null)
 }
 
 // Auto login via Remember Me cookie
-// Cookie-based auto login (NO DATABASE)
+// Cookie-based auto login
 $currentPage = basename($_SERVER['PHP_SELF']);
 
 if (

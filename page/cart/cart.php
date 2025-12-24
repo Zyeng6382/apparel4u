@@ -209,6 +209,7 @@ include '../../layout/_shop-header.php';
         <div style="margin-bottom: 20px;">
             <a href="javascript:history.back()" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Previous</a>
         </div>
+
         <h2 style="margin-bottom: 20px; font-size: 24px; font-family: 'Playfair Display', serif;">Shopping Cart</h2>
 
         <?php if ($sort_col): ?>
@@ -222,7 +223,6 @@ include '../../layout/_shop-header.php';
         <form action="checkout.php" method="POST" id="cartForm">
             <div class="cart-layout">
                 <div class="cart-items-section">
-
                     <div class="cart-header-row">
                         <div class="col-product" style="display:flex; align-items:center; gap:10px;">
                             <input type="checkbox" id="selectAll" checked onchange="toggleSelectAll(this); updateCheckoutButtonState();">
@@ -374,7 +374,6 @@ include '../../layout/_shop-header.php';
                 $grand_total = $subtotal + $shipping;
                 ?>
 
-
                 <?php if (!empty($final_cart_display)): ?>
                     <div class="cart-summary-section">
                         <div class="summary-box sticky-summary">
@@ -382,6 +381,7 @@ include '../../layout/_shop-header.php';
                             <input type="hidden" id="server-shipping" value="<?php echo $shipping; ?>">
 
                             <h3>Order Summary</h3>
+
                             <div class="summary-row">
                                 <span>Subtotal</span>
                                 <span id="display-subtotal">RM <?php echo number_format(round($subtotal, 2), 2); ?></span>
@@ -414,10 +414,12 @@ include '../../layout/_shop-header.php';
                                     <span style="color: #5e3f44; font-weight: 600;">Voucher Code</span>
                                     <span class="badge-level"><?php echo $currentLevel; ?> Member</span>
                                 </div>
+
                                 <div class="voucher-input-group">
                                     <input type="text" id="voucher-code" placeholder="Select a voucher" class="voucher-input" readonly>
                                     <button type="button" id="open-voucher-modal" class="voucher-btn">Select</button>
                                 </div>
+
                                 <div id="remove-voucher-link" style="display:none; text-align:right; margin-top:5px;">
                                     <small onclick="removeVoucher()" style="cursor:pointer; text-decoration:underline; color:#999;">Remove Voucher</small>
                                 </div>
