@@ -17,24 +17,38 @@ $pw_msg = '';
 
 // --- UPDATE PROFILE ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-    $fname = trim($_POST['first_name']);
-    $lname = trim($_POST['last_name']);
-    $email = trim($_POST['email']);
 
-    if ($fname && $lname && $email) {
+    $fname   = trim($_POST['first_name']);
+    $lname   = trim($_POST['last_name']);
+    $email   = trim($_POST['email']);
+    $phone   = trim($_POST['contact_no']);
+
+    if ($fname && $lname && $email && $phone) {
+
         $stmt = $_db->prepare("
             UPDATE admin 
-            SET first_name = ?, last_name = ?, email = ?
+            SET first_name = ?, 
+                last_name  = ?, 
+                email      = ?, 
+                contact_no = ?
             WHERE admin_id = ?
         ");
 
-        $stmt->execute([$fname, $lname, $email, $_user['id']]);
+        $stmt->execute([
+            $fname,
+            $lname,
+            $email,
+            $phone,
+            $_user['id']
+        ]);
 
         $update_msg = 'Profile updated successfully.';
 
+        // Update local object
         $admin->first_name = $fname;
         $admin->last_name  = $lname;
         $admin->email      = $email;
+        $admin->contact_no = $phone;
     } else {
         $update_msg = 'All fields are required.';
     }

@@ -25,6 +25,10 @@ function isValidMYPhone(phone) {
   return /^01\d-?\d{7,8}$/.test(phone);
 }
 
+/* =========================
+   PROFILE EDIT TOGGLE
+   ========================= */
+
 function toggleEdit(enable) {
   const form = document.getElementById("profileForm");
   const editBtn = document.getElementById("editBtn");
@@ -32,7 +36,6 @@ function toggleEdit(enable) {
 
   const emailView = document.getElementById("emailViewMode");
   const emailEdit = document.getElementById("emailEditMode");
-  const otpContainer = document.getElementById("otpContainer");
   const emailInput = document.getElementById("emailInput");
 
   const phoneView = document.getElementById("phoneViewMode");
@@ -44,11 +47,9 @@ function toggleEdit(enable) {
     editBtn.style.display = "none";
     editActions.style.display = "flex";
 
-    // Email
     emailView.style.display = "none";
     emailEdit.style.display = "flex";
 
-    // Phone
     phoneView.style.display = "none";
     phoneEdit.style.display = "flex";
   } else {
@@ -56,214 +57,89 @@ function toggleEdit(enable) {
     editBtn.style.display = "inline-flex";
     editActions.style.display = "none";
 
-    // Email
     emailView.style.display = "block";
     emailEdit.style.display = "none";
-    otpContainer.style.display = "none";
+
+    phoneView.style.display = "block";
+    phoneEdit.style.display = "none";
 
     if (emailInput) {
       emailInput.value = emailInput.dataset.original;
       emailView.querySelector(".view-text").innerText =
         emailInput.dataset.original;
-      emailInput.readOnly = false;
     }
-
-    // Phone ✅ FIXED
-    phoneView.style.display = "block";
-    phoneEdit.style.display = "none";
 
     if (phoneInput) {
       phoneInput.value = phoneInput.dataset.original;
       phoneView.querySelector(".view-text").innerText =
         phoneInput.dataset.original;
-      phoneInput.readOnly = false;
     }
   }
 }
 
-function cancelEdit() {
-  document.getElementById("otpContainer").style.display = "none";
-  document.getElementById("sendOtpBtn").style.display = "none";
-  document.getElementById("otpInput").value = "";
-
-  document.getElementById("phoneOtpContainer").style.display = "none";
-  document.getElementById("sendPhoneOtpBtn").style.display = "none";
-  document.getElementById("phoneOtpInput").value = "";
-  document.getElementById("phoneOtpMessage").innerText = "";
-}
+/* =========================
+   INPUT VALIDATION
+   ========================= */
 
 document.addEventListener("DOMContentLoaded", function () {
-  const sendOtpBtn = document.getElementById("sendOtpBtn");
-  const verifyOtpBtn = document.getElementById("verifyOtpBtn");
   const emailInput = document.getElementById("emailInput");
-  const otpContainer = document.getElementById("otpContainer");
-  const otpInput = document.getElementById("otpInput");
-  const otpMessage = document.getElementById("otpMessage");
-  const isVerifiedField = document.getElementById("isEmailVerified");
-
   const phoneInput = document.getElementById("phoneInput");
-  const verifyPhoneOtpBtn = document.getElementById("verifyPhoneOtpBtn");
-  const phoneOtpInput = document.getElementById("phoneOtpInput");
-  const phoneOtpContainer = document.getElementById("phoneOtpContainer");
-  const phoneMessage = document.getElementById("phoneOtpMessage");
-  const isPhoneVerifiedField = document.getElementById("isPhoneVerified");
 
   /* ---------- Email ---------- */
-
   if (emailInput) {
     const emailError = document.createElement("small");
     emailError.style.color = "red";
     emailInput.after(emailError);
 
     emailInput.addEventListener("input", function () {
-      const originalEmail = this.getAttribute("data-original");
-      const currentEmail = this.value.trim();
+      const email = this.value.trim();
 
-      if (!isValidEmail(currentEmail)) {
+      if (!isValidEmail(email)) {
         emailError.innerText = "Invalid email format";
-        sendOtpBtn.style.display = "none";
-        return;
-      }
-
-      emailError.innerText = "";
-
-      if (currentEmail !== originalEmail && currentEmail !== "") {
-        sendOtpBtn.style.display = "inline-block";
-        isVerifiedField.value = "false";
       } else {
-        sendOtpBtn.style.display = "none";
-        otpContainer.style.display = "none";
+        emailError.innerText = "";
       }
-    });
-  }
-
-  if (sendOtpBtn) {
-    sendOtpBtn.addEventListener("click", function () {
-      if (!isValidEmail(emailInput.value)) {
-        alert("Invalid email format");
-        return;
-      }
-
-      sendOtpBtn.disabled = true;
-      sendOtpBtn.innerText = "Sending...";
-
-      fetch("send_otp_code.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "type=email&target=" + encodeURIComponent(emailInput.value),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.status === "success") {
-            otpContainer.style.display = "block";
-            alert("Code sent!");
-          } else alert(data.message);
-
-          sendOtpBtn.disabled = false;
-          sendOtpBtn.innerText = "Verify";
-        });
-    });
-  }
-
-  if (verifyOtpBtn) {
-    verifyOtpBtn.addEventListener("click", function () {
-      fetch("verify_otp_code.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "type=email&otp=" + encodeURIComponent(otpInput.value),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.status === "success") {
-            otpMessage.style.color = "green";
-            otpMessage.innerText = "Verified!";
-            isVerifiedField.value = "true";
-            emailInput.readOnly = true;
-            sendOtpBtn.style.display = "none";
-            otpContainer.style.display = "none";
-          } else {
-            otpMessage.style.color = "red";
-            otpMessage.innerText = "Invalid Code";
-          }
-        });
     });
   }
 
   /* ---------- Phone ---------- */
-
   if (phoneInput) {
     const phoneError = document.createElement("small");
     phoneError.style.color = "red";
     phoneInput.after(phoneError);
 
     phoneInput.addEventListener("input", function () {
-      this.value = formatMYPhone(this.value);
+      const phone = this.value.trim();
 
-      const originalPhone = this.getAttribute("data-original");
-      const currentPhone = this.value.trim();
-
-      if (!isValidMYPhone(currentPhone)) {
+      if (!isValidMYPhone(phone)) {
         phoneError.innerText = "Invalid Malaysia phone number";
-        sendPhoneOtpBtn.style.display = "none";
-        return;
-      }
-
-      phoneError.innerText = "";
-
-      if (currentPhone !== originalPhone && currentPhone !== "") {
-        sendPhoneOtpBtn.style.display = "inline-block";
-        if (isPhoneVerifiedField) isPhoneVerifiedField.value = "false";
       } else {
-        sendPhoneOtpBtn.style.display = "none";
-        if (phoneOtpContainer) phoneOtpContainer.style.display = "none";
+        phoneError.innerText = "";
       }
     });
   }
+
+  /* ---------- Form Submit ---------- */
   document
     .getElementById("profileForm")
-    .addEventListener("submit", function (e) {
-      const emailInput = document.getElementById("emailInput");
-      const phoneInput = document.getElementById("phoneInput");
-      const isEmailVerified = document.getElementById("isEmailVerified");
-      const isPhoneVerified = document.getElementById("isPhoneVerified");
-
-      /* ===== Email Validation ===== */
-      if (emailInput) {
-        const email = emailInput.value.trim();
-        const originalEmail = emailInput.getAttribute("data-original");
-
-        if (!isValidEmail(email)) {
-          alert("Please enter a valid email address.");
-          e.preventDefault();
-          return;
-        }
-
-        if (email !== originalEmail && isEmailVerified.value !== "true") {
-          alert("Please verify your email before saving.");
-          e.preventDefault();
-          return;
-        }
+    ?.addEventListener("submit", function (e) {
+      if (emailInput && !isValidEmail(emailInput.value.trim())) {
+        alert("Please enter a valid email address.");
+        e.preventDefault();
+        return;
       }
 
-      /* ===== Phone Validation ===== */
-      if (phoneInput) {
-        const phone = phoneInput.value.trim();
-        const originalPhone = phoneInput.getAttribute("data-original");
-
-        if (!isValidMYPhone(phone)) {
-          alert("Please enter a valid Malaysia phone number.");
-          e.preventDefault();
-          return;
-        }
-
-        if (phone !== originalPhone && isPhoneVerified.value !== "true") {
-          alert("Please verify your phone number before saving.");
-          e.preventDefault();
-          return;
-        }
+      if (phoneInput && !isValidMYPhone(phoneInput.value.trim())) {
+        alert("Please enter a valid Malaysia phone number.");
+        e.preventDefault();
+        return;
       }
     });
 });
+
+/* =========================
+   ADDRESS MODAL
+   ========================= */
 
 function openAddressModal(data = null) {
   const modal = document.getElementById("addressModal");
@@ -320,36 +196,30 @@ function handleAddressSubmit(e) {
         alert(d.message || "Failed to save address");
       }
     })
-    .catch((err) => {
-      console.error(err);
-      alert("Server error while saving address");
-    });
+    .catch(() => alert("Server error while saving address"));
 }
+
+/* =========================
+   PASSWORD EDIT
+   ========================= */
 
 function togglePasswordEdit(enable) {
   const form = document.getElementById("passwordForm");
   const pwInputs = form.querySelectorAll(".pw-input");
-
   const editBtn = document.getElementById("pwEditBtn");
   const editActions = document.getElementById("pwEditActions");
 
   if (enable) {
     form.classList.add("is-editing");
-
-    pwInputs.forEach(input => {
-      input.disabled = false;
-    });
-
+    pwInputs.forEach((i) => (i.disabled = false));
     editBtn.style.display = "none";
     editActions.style.display = "flex";
   } else {
     form.classList.remove("is-editing");
-
-    pwInputs.forEach(input => {
-      input.disabled = true;
-      input.value = "";
+    pwInputs.forEach((i) => {
+      i.disabled = true;
+      i.value = "";
     });
-
     editBtn.style.display = "inline-flex";
     editActions.style.display = "none";
   }
@@ -357,7 +227,6 @@ function togglePasswordEdit(enable) {
 
 document.addEventListener("DOMContentLoaded", () => {
   const hasError = document.getElementById("pwHasError");
-
   if (hasError && hasError.value === "1") {
     togglePasswordEdit(true);
   }
