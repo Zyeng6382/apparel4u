@@ -29,10 +29,41 @@ if ($deliveries) {
     $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
 
     $itemStmt = $_db->prepare("
-        SELECT oi.order_id, p.name, oi.order_qty, p.price
-        FROM order_item oi
-        JOIN product p ON oi.product_id = p.product_id
-        WHERE oi.order_id IN ($placeholders)
+    SELECT 
+        oi.order_id,
+        oi.order_qty,
+
+        p.name AS product_name,
+        p.price,
+
+        v.sku,
+        v.size,
+
+        c.color_name,
+        c.color_code,
+
+        img.image_url,
+        img.alt_text
+
+    FROM order_item oi
+    JOIN product p 
+        ON oi.product_id = p.product_id
+
+    JOIN product_variant v 
+        ON oi.variant_id = v.variant_id
+
+    LEFT JOIN product_color c 
+        ON v.color_id = c.color_id
+
+    LEFT JOIN (
+        SELECT i1.*
+        FROM image i1
+        GROUP BY i1.product_id, i1.color_id
+    ) img
+        ON img.product_id = p.product_id
+       AND img.color_id = v.color_id
+
+    WHERE oi.order_id IN ($placeholders)
     ");
 
     $itemStmt->execute($orderIds);
@@ -124,6 +155,20 @@ if ($deliveries) {
         justify-content: flex-end;
         margin-top: 15px;
     }
+
+    .table td {
+        padding: 14px 12px;
+        vertical-align: middle;
+    }
+
+    .table th {
+        padding: 12px;
+    }
+
+    .table img {
+        margin-right: 8px;
+        background: #f8f8f8;
+    }
 </style>
 
 <div class="shop-wrapper" style="background-color:#fafafa;">
@@ -182,13 +227,29 @@ if ($deliveries) {
                         <table class="table">
                             <tr>
                                 <th>Product</th>
+                                <th>Variant</th>
                                 <th>Qty</th>
                                 <th>Price</th>
                             </tr>
                             <?php foreach ($orderItems[$d->order_id] ?? [] as $item): ?>
                                 <tr>
-                                    <td><?= $item->name ?></td>
+                                    <td style="display:flex;align-items:center;gap:14px;">
+                                        <img src="<?= $item->image_url ?>"
+                                            alt="<?= $item->alt_text ?? $item->product_name ?>"
+                                            style="width:60px;height:60px;object-fit:cover;border-radius:8px;">
+                                        <div>
+                                            <strong><?= $item->product_name ?></strong><br>
+                                            <small style="color:#777;">SKU: <?= $item->sku ?></small>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        Size: <?= $item->size ?><br>
+                                        Color: <?= $item->color_name ?>
+                                    </td>
+
                                     <td><?= $item->order_qty ?></td>
+
                                     <td>RM <?= number_format($item->price, 2) ?></td>
                                 </tr>
                             <?php endforeach; ?>
