@@ -58,25 +58,27 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
-    <h2 style="margin:0 0 20px 0;font-size:24px;color:#5e3f44">Reset Password</h2>
+<div class="content">
+    <h2>Reset Password</h2>
 
-    <form method="POST">
+    <hr>
+
+    <?php if ($error): ?>
+        <p class="message" style="color:red; margin-bottom:15px;"><?php echo $error; ?></p>
+    <?php endif; ?>
+
+    <form method="POST" class="form">
         <div class="form-group">
             <label for="password">New Password</label>
-            <input type="password" id="password" name="password" required>
+            <input type="password" id="password" name="password" placeholder="********" required>
         </div>
 
         <div class="form-group">
             <label for="confirm_password">Confirm Password</label>
-            <input type="password" id="confirm_password" name="confirm_password" required>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="********" required>
         </div>
 
-        <?php if ($error): ?>
-            <p style="color:red;margin:15px 0;"><?php echo $error; ?></p>
-        <?php endif; ?>
-
-        <button class="btn-save">Reset Password</button>
+        <button class="form-button">Reset Password</button>
     </form>
 </div>
 

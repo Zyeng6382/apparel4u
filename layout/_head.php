@@ -17,6 +17,7 @@
     $shareDashboardScripts = ['dashboard.php'];
     $shareMemberScripts = ['profile.php', 'customer-delivery.php'];
     $shareProductScripts = ['products.php'];
+    $shareSecurityScripts = ['forgot-password.php', 'login.php', 'register.php', 'reset-password.php', 'verify.php'];
     ?>
 
     <?php if (in_array($currentScript, $shareAddProductScripts)): ?>
@@ -27,6 +28,8 @@
         <link rel="stylesheet" href="/Apparel4U/css/member.css">
     <?php elseif (in_array($currentScript, $shareProductScripts)): ?>
         <link rel="stylesheet" href="/Apparel4U/css/products.css">
+    <?php elseif (in_array($currentScript, $shareSecurityScripts)): ?>
+        <link rel="stylesheet" href="/Apparel4U/css/security.css">
     <?php endif; ?>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

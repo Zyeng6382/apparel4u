@@ -1,0 +1,60 @@
+.content {
+    width: 50%;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: white;
+}
+
+h2 {
+    font-size: 24px;
+    color: #5e3f44;
+    text-align: center;
+}
+
+hr {
+    margin: 20px 0;
+    border-color: #5e3f442d;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+}
+
+.form-group label {
+    font-weight: bold;
+}
+
+.form-group input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.form-button {
+    width: 100%;
+    padding: 10px;
+    background-color: #5e3f44;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.message {
+    text-align: center;
+    margin-top: 15px;
+    color: #5e3f44;
+}
+
+a {
+    color: #5e3f44;
+    text-decoration: none;
+}

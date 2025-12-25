@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($customer) {
                     if ($customer->status === 'Inactive') {
-                        $error = "Your account is inactive. Please verify your email or contact the administrator.";
+                        $error = 'Your account is inactive. Please verify your email or <a href="mailto:apparel4u.onlineshopping@gmail.com">contact the administrator</a>.';
                     } elseif (password_verify($password, $customer->password)) {
                         $user = $customer;
                         $role = 'Customer';
@@ -99,22 +99,28 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
-    <h2 style="margin:0 0 20px 0;font-size:24px;color:#5e3f44">Login</h2>
+<div class="content">
+    <h2>Login</h2>
 
-    <form method="POST">
+    <hr>
+
+    <?php if ($error): ?>
+        <p class="message" style="color:red; margin-bottom:15px;"><?= $error ?></p>
+    <?php endif; ?>
+
+    <form method="POST" class="form">
         <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+            <input type="email" id="email" name="email" placeholder="xxx@example.com" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
         </div>
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <input type="password" id="password" name="password" placeholder="********" required>
         </div>
 
-        <div class="form-group" style="flex-direction:row;align-items:center;">
-            <input type="checkbox" name="remember" id="remember" <?= isset($_POST['remember']) ? 'checked' : '' ?>>
+        <div class="form-group" style="display:flex; flex-direction:row; gap:10px;">
+            <input type="checkbox" name="remember" id="remember" style="margin:0; flex:none;" <?= isset($_POST['remember']) ? 'checked' : '' ?>>
             <label for="remember" style="margin:0;">Remember Me</label>
         </div>
 
@@ -123,19 +129,15 @@ include '../../layout/_shop-header.php';
             <div class="g-recaptcha" data-sitekey="6Lcl2DAsAAAAAEOgRh2d86cW61YmV6J1C39t9i5F"></div>
         </div>
 
-        <?php if ($error): ?>
-            <p style="color:red;margin:15px 0;"><?= htmlspecialchars($error) ?></p>
-            <?php if (str_contains($error, 'inactive')): ?>
-                <p style="margin:15px 0;">
-                    <a href="mailto:apparel4u.onlineshopping@gmail.com">Contact Administrator</a>
-                </p>
-            <?php endif; ?>
-        <?php endif; ?>
-
-        <button class="btn-save">Login</button><br><br>
-        <a href="register.php">Register</a> |
-        <a href="forgot-password.php">Forgot Password?</a>
+        <button class="form-button">Login</button>
     </form>
+
+    <br>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; text-align:center;">
+        <a href="register.php">Register</a>
+        <a href="forgot-password.php">Forgot Password?</a>
+    </div>
 </div>
 
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
