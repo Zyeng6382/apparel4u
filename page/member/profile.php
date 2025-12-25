@@ -140,10 +140,11 @@ $wishlist_items = $stmt->fetchAll();
 $update_msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-    $u_fname = trim($_POST['first_name']);
-    $u_lname = trim($_POST['last_name']);
-    $u_email = trim($_POST['email']);
-    $u_phone = trim($_POST['contact_no']);
+
+    $u_fname = trim($_POST['first_name'] ?? '');
+    $u_lname = trim($_POST['last_name'] ?? '');
+    $u_email = trim($_POST['email'] ?? '');
+    $u_phone = trim($_POST['contact_no'] ?? '');
 
     if (
         $u_fname == $user->first_name &&
@@ -153,29 +154,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     ) {
         $update_msg = '';
     } else {
-        if ($u_fname && $u_lname && $u_email && $u_phone) {
+
+        if (!$u_fname || !$u_lname || !$u_email || !$u_phone) {
+            $update_msg = "Please fill in all required fields.";
+        } else {
             try {
-                $sql = "UPDATE customer SET 
-                        first_name = ?, 
-                        last_name = ?, 
-                        email = ?, 
-                        contact_no = ? 
-                        WHERE customer_id = ?";
+                $stmt = $_db->prepare("
+                    UPDATE customer SET
+                        first_name = ?,
+                        last_name  = ?,
+                        email      = ?,
+                        contact_no = ?
+                    WHERE customer_id = ?
+                ");
 
-                $stmt = $_db->prepare($sql);
-                $stmt->execute([$u_fname, $u_lname, $u_email, $u_phone, $current_user_id]);
-
-                $update_msg = "Profile updated successfully!";
+                $stmt->execute([
+                    $u_fname,
+                    $u_lname,
+                    $u_email,
+                    $u_phone,
+                    $_user['id']   // ✅ FIXED
+                ]);
 
                 $user->first_name = $u_fname;
                 $user->last_name  = $u_lname;
                 $user->email      = $u_email;
                 $user->contact_no = $u_phone;
+
+                $update_msg = "Profile updated successfully!";
             } catch (Exception $e) {
                 $update_msg = "Error updating profile: " . $e->getMessage();
             }
-        } else {
-            $update_msg = "Please fill in all required fields.";
         }
     }
 }
@@ -193,9 +202,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
             die("Error: The verified email does not match the submitted email.");
         }
     }
-
-    unset($_SESSION['email_verified_status']);
-    unset($_SESSION['temp_email_otp']);
 }
 
 // update password
@@ -298,10 +304,9 @@ include '../../layout/_shop-header.php';
                     style="position: relative; width:120px; height:120px; border-radius:50%; overflow:hidden; cursor:pointer;">
 
                     <img class="photo-preview"
-                        src="<?= $user_data->profile_pic ?? '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
+                        src="<?= $user_data['profile_pic'] ?? '/Apparel4U/image/user/noprofilepic.jpg'; ?>"
                         alt="User Avatar"
                         style="width:100%; height:100%; object-fit:cover;">
-
                     <button type="button" class="btn-change-photo"
                         style="position:absolute; bottom:0; right:0; background:#000000aa; color:#fff; border:none; border-radius:50%; width:30px; height:30px;">
                         <i class="fa-solid fa-camera"></i>
