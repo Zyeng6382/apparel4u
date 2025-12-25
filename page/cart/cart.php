@@ -3,32 +3,27 @@ require '../../_base.php';
 
 auth('Customer');
 
-// 获取当前用户的 Cart ID
 $userId = $_user['id'];
 $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
 $stmt->execute([$userId]);
 $currentCartId = $stmt->fetchColumn();
 
-// 如果还没有购物车，就新建一个 (防止报错)
 if (!$currentCartId) {
     $currentCartId = generate_new_id('cart', 'cart_id', 'CRT-');
     $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
     $stmt->execute([$currentCartId, $userId]);
 }
 
-// ==========================================
-// 1. Handle Updates (处理数量加减/删除/规格变更)
-// ==========================================
+// 1. Handle Updates 
 $selected_keys_arr = [];
 $first_load = !isset($_GET['selected']);
 if (!$first_load && isset($_GET['selected'])) {
     $selected_keys_arr = explode(',', $_GET['selected']);
 }
 
-// 辅助函数：根据 Key (PDT-001_Red_S) 解析出 Variant ID
 function get_variant_id_by_key($key) {
     global $_db;
-    $parts = explode('_', $key); // [PDT-001, Red, S]
+    $parts = explode('_', $key); 
     if (count($parts) < 3) return null;
     
     $pid = $parts[0];
@@ -45,13 +40,12 @@ function get_variant_id_by_key($key) {
 if (isset($_GET['mode'])) {
     $mode = $_GET['mode'];
 
-    // --- A. 数量更新 / 删除 (Plus, Minus, Delete) ---
+    // --- Plus, Minus, Delete ---
     if (isset($_GET['update_id']) && ($mode == 'plus' || $mode == 'minus' || $mode == 'delete')) {
         $key = urldecode($_GET['update_id']);
         $targetVarId = get_variant_id_by_key($key);
 
         if ($targetVarId) {
-            // 获取当前数量
             $stmt = $_db->prepare("SELECT cart_qty FROM cart_item WHERE cart_id = ? AND variant_id = ?");
             $stmt->execute([$currentCartId, $targetVarId]);
             $currQty = $stmt->fetchColumn();
@@ -65,7 +59,6 @@ if (isset($_GET['mode'])) {
                         $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = cart_qty - 1 WHERE cart_id = ? AND variant_id = ?");
                         $stmt->execute([$currentCartId, $targetVarId]);
                     } else {
-                        // 减到0自动删除
                         $stmt = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ? AND variant_id = ?");
                         $stmt->execute([$currentCartId, $targetVarId]);
                     }
@@ -77,21 +70,17 @@ if (isset($_GET['mode'])) {
         }
     }
 
-    // --- B. 规格更新 (Update Variant) ---
-    // (逻辑：把旧 Variant 改成新 Variant。如果新 Variant 已存在，则合并数量)
+    // --- Update Variant ---
     if ($mode == 'update_variant' && isset($_GET['key'])) {
         $old_key   = urldecode($_GET['key']);
-        $new_color = urldecode($_GET['new_color']); // 名字
+        $new_color = urldecode($_GET['new_color']); 
         $new_size  = urldecode($_GET['new_size']);
 
-        // 解析旧 ID
         $oldVarId = get_variant_id_by_key($old_key);
         
-        // 解析新 ID (需要先拿到 PID)
         $parts = explode('_', $old_key);
         $pid = $parts[0];
         
-        // 找新 Variant ID
         $stmt = $_db->prepare("SELECT variant_id FROM product_variant pv 
                                JOIN product_color pc ON pv.color_id = pc.color_id 
                                WHERE pv.product_id = ? AND pc.color_name = ? AND pv.size = ? LIMIT 1");
@@ -99,18 +88,15 @@ if (isset($_GET['mode'])) {
         $newVarId = $stmt->fetchColumn();
 
         if ($oldVarId && $newVarId && $oldVarId !== $newVarId) {
-            // 1. 检查新 Variant 是否已经在车里
             $stmt = $_db->prepare("SELECT cart_qty FROM cart_item WHERE cart_id = ? AND variant_id = ?");
             $stmt->execute([$currentCartId, $newVarId]);
             $existsQty = $stmt->fetchColumn();
 
-            // 2. 获取旧 Variant 的数量
             $stmt = $_db->prepare("SELECT cart_qty FROM cart_item WHERE cart_id = ? AND variant_id = ?");
             $stmt->execute([$currentCartId, $oldVarId]);
             $oldQty = $stmt->fetchColumn();
 
             if ($existsQty) {
-                // 合并：旧的数量加到新的上面，删除旧的
                 $totalQty = $existsQty + $oldQty;
                 $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = ? WHERE cart_id = ? AND variant_id = ?");
                 $stmt->execute([$totalQty, $currentCartId, $newVarId]);
@@ -118,7 +104,6 @@ if (isset($_GET['mode'])) {
                 $stmt = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ? AND variant_id = ?");
                 $stmt->execute([$currentCartId, $oldVarId]);
             } else {
-                // 直接修改：把旧的 ID 改成新的 ID
                 $stmt = $_db->prepare("UPDATE cart_item SET variant_id = ? WHERE cart_id = ? AND variant_id = ?");
                 $stmt->execute([$newVarId, $currentCartId, $oldVarId]);
             }
@@ -137,12 +122,9 @@ if (isset($_GET['mode'])) {
     exit();
 }
 
-// ==========================================
-// 2. Fetch Cart Data (从数据库读取)
-// ==========================================
-$cart_items = []; // 这个数组将替代 $_SESSION['cart']
+// 2. Fetch Cart Data 
+$cart_items = []; 
 
-// 联表查询：获取商品详情
 $sql = "SELECT 
             ci.cart_qty as qty, 
             p.product_id, p.name, p.price,
@@ -158,9 +140,7 @@ $stmt = $_db->prepare($sql);
 $stmt->execute([$currentCartId]);
 $dbRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// 重组成前端需要的格式 (Key => Data)
 foreach ($dbRows as $row) {
-    // 重新生成 Key: ID_Color_Size (保持和前端 JS 兼容)
     $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
     
     $cart_items[$key] = [
@@ -174,9 +154,7 @@ foreach ($dbRows as $row) {
     ];
 }
 
-// ==========================================
-// 3. Stock Check & Display Logic (保持原有逻辑)
-// ==========================================
+// 3. Stock Check & Display Logic 
 $available_list = [];
 $oos_list = [];
 
@@ -185,7 +163,6 @@ foreach ($cart_items as $key => $item) {
     $color = $item['color'];
     $size  = $item['size'];
 
-    // Double check real stock status
     $stmt = $_db->prepare("SELECT product_status, product_qty
                            FROM product_variant
                            WHERE product_id = ?
@@ -199,12 +176,9 @@ foreach ($cart_items as $key => $item) {
     $item['product_status'] = $db_info['product_status'] ?? 'Inactive';
     $item['real_stock']     = (int)($db_info['product_qty'] ?? 0);
 
-    // Stock Adjustment Logic (如果数据库库存变少了，自动修正显示的购物车数量)
-    // 注意：这里只是显示修正，为了体验更好，最好也同步更新回 cart_item 表，但这里暂只做显示层修正
     if ($item['product_status'] === 'Active' && $item['real_stock'] > 0) {
         if ($item['qty'] > $item['real_stock']) {
             $item['qty'] = $item['real_stock'];
-            // 可以在这里加一个 UPDATE SQL 修正数据库
         }
         $available_list[$key] = $item;
     } else {
@@ -215,10 +189,8 @@ foreach ($cart_items as $key => $item) {
     }
 }
 
-// ==========================================
-// 4. Membership & Voucher (保持原有逻辑)
-// ==========================================
-$currentLevel = 'Bronze'; // Default
+// 4. Membership & Voucher 
+$currentLevel = 'Bronze';
 try {
     $stmt = $_db->prepare("SELECT membership_lvl FROM customer WHERE customer_id = ?");
     $stmt->execute([$userId]);
@@ -236,7 +208,7 @@ try {
 } catch (Exception $e) {}
 
 $available_vouchers = [];
-// ... (这里的 Voucher 逻辑和你原来的一样，为了节省篇幅我省略了，请把你原来的 Voucher 代码拷过来) ...
+
 try {
     $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
     $stmt->execute([$currentLevel]);
@@ -251,7 +223,7 @@ try {
     }
 } catch (Exception $e) {}
 
-// Sorting Logic (保持原有逻辑)
+// Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
 $sort_dir = isset($_GET['dir']) ? $_GET['dir'] : '';
 

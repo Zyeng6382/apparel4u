@@ -9,7 +9,6 @@ require_once '../../library/stripe-php/init.php';
 // 2. SET API KEY
 \Stripe\Stripe::setApiKey('STRIPE_SECRET_REMOVED');
 
-// 3. GET DATA
 $checkout_mode = $_POST['checkout_mode'] ?? 'cart'; 
 $fullname = $_POST['fullname'] ?? 'Customer';
 $address  = $_POST['address'] ?? '';
@@ -17,12 +16,11 @@ $keys_str = $_POST['purchased_keys'] ?? '';
 $discount = floatval($_POST['discount_amount'] ?? 0);
 $voucher_code = $_POST['voucher_code'] ?? 'DISCOUNT';
 
-// 4. PREPARE LINE ITEMS
 $line_items = [];
 
 
 if ($checkout_mode == 'buy_now') {
-    // --- SCENARIO A: Buy Now ---
+    // --- Buy Now ---
     if (isset($_SESSION['direct_checkout_item'])) {
         $item = $_SESSION['direct_checkout_item'];
 
@@ -43,17 +41,12 @@ if ($checkout_mode == 'buy_now') {
         ];
     }
 } else {
-    // ==========================================
-    // SCENARIO B: Cart Checkout (从数据库读取)
-    // ==========================================
+    // Cart Checkout 
     $keys_arr = explode(',', $keys_str);
     
-    // 1. 准备一个数组来存放数据库取出的商品
     $db_cart_items = [];
-    $userId = $_user['id']; // 确保 _base.php 里有 $_user
+    $userId = $_user['id']; 
 
-    // 2. 查询数据库获取购物车内容
-    // (这跟 checkout.php 里的逻辑一模一样)
     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
     $stmt->execute([$userId]);
     $myCartId = $stmt->fetchColumn();
@@ -73,9 +66,7 @@ if ($checkout_mode == 'buy_now') {
         $stmt->execute([$myCartId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // 3. 重组数据格式 (Key => Item)
         foreach ($rows as $row) {
-            // 生成和前端一样的 Key: PDT-001_Red_S
             $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
             
             $db_cart_items[$key] = [
@@ -88,9 +79,7 @@ if ($checkout_mode == 'buy_now') {
         }
     }
 
-    // 4. 匹配前端传来的 Selected Keys 并加入 Stripe Line Items
     foreach ($keys_arr as $key) {
-        // 现在去查 $db_cart_items 而不是 $_SESSION
         if (isset($db_cart_items[$key])) {
             $item = $db_cart_items[$key];
     
@@ -116,7 +105,7 @@ if ($checkout_mode == 'buy_now') {
     }
 }
 
-// 5. ADD SHIPPING FEE
+// ADD SHIPPING FEE
 $line_items[] = [
     'price_data' => [
         'currency' => 'myr',
@@ -126,7 +115,7 @@ $line_items[] = [
     'quantity' => 1,
 ];
 
-// 6. HANDLE DISCOUNT
+// HANDLE DISCOUNT
 $coupon_id = null;
 
 if ($discount > 0) {
@@ -143,7 +132,7 @@ if ($discount > 0) {
     }
 }
 
-// 7. CREATE CHECKOUT SESSION
+// CREATE CHECKOUT SESSION
 $domain = "http://localhost/Apparel4U/page/payment";
 
 $session_params = [

@@ -1,7 +1,6 @@
 <?php
 require '../../_base.php';
 
-// 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
 if (empty($product_id)) {
@@ -65,7 +64,7 @@ try {
 } catch (Exception $e) {
 }
 
-// 7. FETCH VARIANT STOCK DATA (Separated Logic)
+// 7. FETCH VARIANT STOCK DATA
 $stmt = $_db->prepare("
     SELECT c.color_name, pv.size, pv.product_qty, pv.product_status 
     FROM product_variant pv
@@ -84,12 +83,11 @@ foreach ($variants as $v) {
     $status_data[$key] = $v->product_status;
 }
 
-// 8. FETCH VOUCHER DATA (Corrected Logic)
+// 8. FETCH VOUCHER DATA
 $current_user_id = $_user['id'] ?? null;
-$currentLevel = null; // Default: Guests have NO level
+$currentLevel = null;
 $used_voucher_ids = [];
 
-// Only check database if user is actually logged in
 if ($current_user_id) {
     // A. Get Membership Level
     try {
@@ -100,14 +98,12 @@ if ($current_user_id) {
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
-            // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
-            // Or keep null if your system enforces levels strict.
             $currentLevel = 'Bronze';
         }
     } catch (Exception $e) {
     }
 
-    // B. Get Used Voucher IDs (Only for logged in users)
+    // B. Get Used Voucher
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
@@ -313,19 +309,14 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
-    // 1. 核心登录状态检查 (Core Login Check)
-    // 根据 PHP 会话判断用户是否登录
+    // 1. Core Login Check
     const isUserLoggedIn = <?php echo (isset($_user['id']) && $_user['id']) ? 'true' : 'false'; ?>;
-    const loginRedirectUrl = '/Apparel4U/page/security/login.php'; 
+    const loginRedirectUrl = '/Apparel4U/page/security/login.php';
 
-    // 2. 拦截 Add to Cart 和 Buy Now
-    // (Intercept Add to Cart & Buy Now)
     window.validateAndAdd = function(action) {
-        // --- 强制登录检查 ---
         if (!isUserLoggedIn) {
-            // 如果没登录，直接跳去登录页，不再往下执行
             window.location.href = loginRedirectUrl;
-            return; 
+            return;
         }
 
         const form = document.getElementById('addToCartForm');
@@ -340,91 +331,70 @@ include '../../layout/_shop-header.php';
 
         const key = colorInput.value + '_' + sizeInput.value;
 
-        // 检查库存 (Stock Check)
+        // Check Stock
         if (stockData[key] !== undefined) {
-            // 注意：因为 PHP 这里传过来的是 int，JS 也是 int
-            // 但如果 PHP 传的是关联数组对象，需要用 key 访问
-            // 下面的 stockData 是 PHP 生成的: 'Color_Size' => int
-            
-            // 这里 statusData 也是 PHP 生成的
-            const status = statusData[key]; 
+            const status = statusData[key];
             const stock = parseInt(stockData[key]);
 
             if (status !== 'Active') {
                 alert("Sorry, this item is currently unavailable (Inactive).");
-                return; 
+                return;
             }
 
             const requestQty = parseInt(qtyInput.value) || 1;
-            
+
             if (stock <= 0) {
                 alert("Sorry, this item is Out of Stock.");
-                return; 
+                return;
             }
             if (requestQty > stock) {
                 alert("Sorry, we only have " + stock + " units available.");
-                return; 
+                return;
             }
 
         } else {
             console.error("Stock data missing for:", key);
-            // 某些情况下可能是数据还没加载完，或者 key 拼写不对
-            // 但为了安全起见，如果不确定库存，最好不要提交
-            // alert("System Error: Cannot verify stock status.");
-            // return;
         }
 
         document.getElementById('is_buy_now').value = (action === 'buy_now') ? '1' : '0';
         form.submit();
     };
-    
-    // 3. 拦截优惠券弹窗 (Intercept Voucher Modal)
-    // 我们不需要覆盖 originalOpenVoucher，直接定义新的逻辑即可
+
     window.openProductVoucherModal = function() {
-        // --- 强制登录检查 ---
         if (!isUserLoggedIn) {
             window.location.href = loginRedirectUrl;
             return;
         }
-        
+
         renderProductVouchers();
         document.getElementById('prod-voucher-modal').style.display = 'flex';
     };
 
-    // 4. 拦截心愿单 (Intercept Wishlist)
-    // 保存原始函数以防万一，但这里我们重写它
     const originalToggleWishlist = window.toggleWishlist;
 
     window.toggleWishlist = function(event, pid, btn, url) {
-        // --- 强制登录检查 ---
         if (!isUserLoggedIn) {
-            if(event) event.preventDefault();
-            if(event) event.stopPropagation();
-            
+            if (event) event.preventDefault();
+            if (event) event.stopPropagation();
+
             window.location.href = loginRedirectUrl;
             return;
         }
-        
-        // 如果已登录，调用全局定义的原始逻辑 (如果有的话)
-        // 或者直接执行你的 ajax 逻辑
+
         if (typeof originalToggleWishlist === 'function') {
             originalToggleWishlist(event, pid, btn, url);
         } else {
-            // 如果 originalToggleWishlist 没定义 (可能在 _foot.php 或 header 里没加载)
-            // 你可能需要在这里补上 ajax 代码，或者确保 shop.js 被正确加载了
             console.error("toggleWishlist function not found!");
         }
     };
 
-    // --- 数据注入 (PHP to JS) ---
+    // --- PHP to JS ---
     const stockData = <?php echo json_encode($stock_data ?: []); ?>;
     const statusData = <?php echo json_encode($status_data ?: []); ?>;
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const productPrice = <?php echo (float)$product->price; ?>;
     const modal = document.getElementById('prod-voucher-modal');
-
-    // --- 辅助函数 ---
 
     function closeProductVoucherModal() {
         modal.style.display = 'none';
@@ -481,7 +451,7 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    // Apply Voucher (Updates Hidden Input)
+    // Apply Voucher
     function applyProductVoucher(id, label) {
         document.getElementById('voucher-display').value = label;
         document.getElementById('input-voucher-id').value = id;
@@ -500,7 +470,7 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    // 监听库存变化 (Radio Buttons Change)
+    // Radio Buttons Change
     const radioButtons = document.querySelectorAll('input[name="color"], input[name="size"]');
     radioButtons.forEach(btn => {
         btn.addEventListener('change', function() {
@@ -510,9 +480,6 @@ include '../../layout/_shop-header.php';
 
             if (c && s && display) {
                 const key = c.value + '_' + s.value;
-                
-                // 这里要小心，因为 stockData 是 key => value
-                // 我们直接取值即可
                 const qty = stockData[key];
                 const status = statusData[key];
 
@@ -527,17 +494,16 @@ include '../../layout/_shop-header.php';
         });
     });
 
-    // 页面加载处理 (Toast Alert)
     window.onload = function() {
         const urlParams = new URLSearchParams(window.location.search);
 
         if (urlParams.get('success') === '1') {
-            // alert("Item successfully added to cart!"); 
-            // 既然你有 toast div，用 toast 更好
             const toast = document.getElementById('cart-toast');
-            if(toast) {
-                toast.style.display = 'flex'; // 或者 block, 根据你的 css
-                setTimeout(() => { toast.style.display = 'none'; }, 3000);
+            if (toast) {
+                toast.style.display = 'flex';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
             } else {
                 alert("Item successfully added to cart!");
             }
@@ -547,15 +513,12 @@ include '../../layout/_shop-header.php';
         }
     };
 
-    // 数量加减 (Quantity Buttons)
+    // Quantity Buttons
     window.updateDetailQty = function(change) {
         const input = document.getElementById('qtyInput');
         let val = parseInt(input.value) || 1;
         val += change;
         if (val < 1) val = 1;
-        // 如果想限制最大库存，可以在这里加检查，但需要先选颜色尺码
-        // 比如: if (currentStock && val > currentStock) val = currentStock;
-        
         input.value = val;
     };
 </script>

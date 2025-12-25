@@ -16,83 +16,33 @@ $stmt = $_db->prepare("
 $stmt->execute([$_user['id']]);
 $saved_addresses = $stmt->fetchAll();
 
-// // 2. Subtotal
-// $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
-
-// // Handle "Buy Now" or Session Recovery
-// if (empty($selected_keys) && isset($_SESSION['buy_now_keys'])) {
-//     $selected_keys = $_SESSION['buy_now_keys'];
-// }
-
-// if (!empty($selected_keys)) {
-//     $_SESSION['checkout_keys'] = $selected_keys;
-// } elseif (empty($selected_keys) && isset($_SESSION['checkout_keys'])) {
-//     $selected_keys = $_SESSION['checkout_keys'];
-// }
-
-// if (empty($selected_keys)) {
-//     redirect('cart.php');
-//     exit();
-// }
-
-// $keys_string = implode(',', $selected_keys);
-// $cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
-// $order_items = [];
-// $subtotal = 0;
-
-// // Calculate Subtotal
-// foreach ($selected_keys as $key) {
-//     if (isset($cart_items[$key])) {
-//         $item = $cart_items[$key];
-//         $order_items[] = $item;
-//         $subtotal += ($item['price'] * $item['qty']);
-//     }
-// }
-
 // 2. Subtotal & Item Fetching
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['selected_keys'])) {
-    
-    // 强制设为 cart 模式
+
     $checkout_mode = 'cart';
-    
-    // 更新 Session，以免刷新页面后跳回 buy_now
     $_SESSION['checkout_mode'] = 'cart';
-    
-    // (可选) 顺手把残留的 buy_now 商品清空，防止混淆
+
     if (isset($_SESSION['direct_checkout_item'])) {
         unset($_SESSION['direct_checkout_item']);
     }
-
 } else {
-    // 否则，才读取 Session (这通常是 Buy Now 跳转过来的情况)
     $checkout_mode = isset($_SESSION['checkout_mode']) ? $_SESSION['checkout_mode'] : 'cart';
 }
 $order_items = [];
 $subtotal = 0;
-$keys_string = ""; // 用于购物车结算时的 Keys
+$keys_string = "";
 
 if ($checkout_mode == 'buy_now') {
-    // ================================
-    // 场景 A: 立即购买 (Buy Now)
-    // ================================
-    // 从临时 Session 读取单个商品
     if (isset($_SESSION['direct_checkout_item'])) {
         $item = $_SESSION['direct_checkout_item'];
 
-        // 确保格式统一
         $order_items[] = $item;
-        $subtotal = $item['subtotal']; // 或者 $item['price'] * $item['qty']
+        $subtotal = $item['subtotal'];
     } else {
-        // 如果 Session 丢失，跳回首页或报错
         redirect('../product/index.php');
         exit();
     }
 } else {
-    // ================================
-    // 场景 B: 购物车结算 (从数据库读取)
-    // ================================
-
-    // 1. 获取 selected_keys
     $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : (isset($_SESSION['checkout_keys']) ? $_SESSION['checkout_keys'] : []);
 
     if (empty($selected_keys)) {
@@ -100,20 +50,17 @@ if ($checkout_mode == 'buy_now') {
         exit();
     }
 
-    $_SESSION['checkout_keys'] = $selected_keys; // 记住 keys
+    $_SESSION['checkout_keys'] = $selected_keys;
     $keys_string = implode(',', $selected_keys);
 
-    // 2. 【关键修改】从数据库获取当前用户的所有购物车商品，构建成之前的数组格式
     $userId = $_user['id'];
-    $db_cart_items = []; // 用来替代 $_SESSION['cart']
+    $db_cart_items = [];
 
-    // 2.1 查 cart_id
     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
     $stmt->execute([$userId]);
     $myCartId = $stmt->fetchColumn();
 
     if ($myCartId) {
-        // 2.2 查商品详情 (联表查询)
         $sql = "SELECT 
                     ci.cart_qty as qty, 
                     p.product_id, p.name, p.price,
@@ -124,15 +71,14 @@ if ($checkout_mode == 'buy_now') {
                 JOIN product_variant pv ON ci.variant_id = pv.variant_id
                 JOIN product_color pc ON pv.color_id = pc.color_id
                 WHERE ci.cart_id = ?";
-        
+
         $stmt = $_db->prepare($sql);
         $stmt->execute([$myCartId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // 2.3 重组成 Key => Data 的格式 (为了匹配 selected_keys)
         foreach ($rows as $row) {
             $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
-            
+
             $db_cart_items[$key] = [
                 'product_id' => $row['product_id'],
                 'name'       => $row['name'],
@@ -145,9 +91,7 @@ if ($checkout_mode == 'buy_now') {
         }
     }
 
-    // 3. 匹配 Selected Keys (逻辑和以前一样，只是源数据变了)
     foreach ($selected_keys as $key) {
-        // 现在去 $db_cart_items 里找，而不是 $_SESSION['cart']
         if (isset($db_cart_items[$key])) {
             $item = $db_cart_items[$key];
             $order_items[] = $item;
@@ -157,26 +101,13 @@ if ($checkout_mode == 'buy_now') {
 }
 $shipping_fee = 10.00;
 
-// // 3. Voucher
-// if (isset($_POST['voucher_code'])) {
-//     $voucher_id = $_POST['voucher_code'];
-//     $_SESSION['checkout_voucher_code'] = $voucher_id;
-// } else {
-//     $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
-// }
-
-// 3. Voucher Handling
-
-// 步骤 A: 如果是 POST 请求 (代表是从 Cart 页面提交过来的)，我们需要更新 Session
+// Handle Voucher
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // 只要 POST 里有 voucher_code 这个字段（哪怕是空的），就更新 Session
     if (isset($_POST['voucher_code'])) {
         $_SESSION['checkout_voucher_code'] = $_POST['voucher_code'];
     }
 }
 
-// 步骤 B: 无论如何，最终的 voucher_id 都从 Session 读取
-// (这样既能读到刚才 POST 更新的，也能读到 Buy Now 存进来的)
 $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
 
 // Calculate Discount
