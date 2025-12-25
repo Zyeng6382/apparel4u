@@ -57,18 +57,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // ==========================================
     // 4. Handle Redirect
     // ==========================================
-    if ($is_buy_now) {
-    } else {
+    if (!$is_buy_now) {
         $referer = $_SERVER['HTTP_REFERER'];
+
         if (strpos($referer, '?') !== false) {
             $redirect_url = $referer . '&success=1';
         } else {
             $redirect_url = $referer . '?success=1';
         }
+
         redirect($redirect_url);
-        exit(); 
+        exit();
     }
-} 
+}
 
 $_title = "Redirecting to Checkout...";
 include '../../layout/_head.php';

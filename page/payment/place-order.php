@@ -77,11 +77,10 @@ try {
     $stmt->execute([$order_id, $date_now, $total_qty_count, $final_total, $cart_id]);
 
     // --- INSERT ORDER ITEMS & DEDUCT STOCK ---
-   if (isset($_SESSION['cart'])) {
-        
+    if (isset($_SESSION['cart'])) {
         $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty, variant_id) VALUES (?, ?, ?, ?)");
         $stmt_color = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
-        
+
         $stmt_find_variant = $_db->prepare("SELECT variant_id FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ? LIMIT 1");
 
         $stmt_stock = $_db->prepare("
@@ -95,7 +94,7 @@ try {
                 $item = $_SESSION['cart'][$k];
                 $pid   = $item['product_id'];
                 $qty   = $item['qty'];
-                $color = $item['color']; 
+                $color = $item['color'];
                 $size  = $item['size'];
 
                 $stmt_color->execute([$color]);
@@ -113,9 +112,9 @@ try {
                 }
 
                 $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
-                
+
                 if ($stmt_stock->rowCount() == 0) {
-                     throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
+                    throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
                 }
 
                 try {
@@ -126,6 +125,7 @@ try {
             }
         }
     }
+
     // --- PAYMENT ---
     $pay_status = ($payment_method == 'COD') ? 'Successful' : 'Successful';
     $method_map = [
@@ -134,7 +134,6 @@ try {
         'COD' => 'Cash On Delivery',
         'BANK' => 'Online Banking'
     ];
-
     $db_method = $method_map[$payment_method] ?? 'Credit Card';
 
     $stmt = $_db->prepare("INSERT INTO payment (payment_id, method, status, order_id) VALUES (?, ?, ?, ?)");
