@@ -206,20 +206,41 @@ function handleAddressSubmit(e) {
 function togglePasswordEdit(enable) {
   const form = document.getElementById("passwordForm");
   const pwInputs = form.querySelectorAll(".pw-input");
+  const toggleIcons = form.querySelectorAll(".toggle-password");
   const editBtn = document.getElementById("pwEditBtn");
   const editActions = document.getElementById("pwEditActions");
 
   if (enable) {
+    // Enter edit mode
     form.classList.add("is-editing");
-    pwInputs.forEach((i) => (i.disabled = false));
+
+    pwInputs.forEach(input => {
+      input.disabled = false;
+    });
+
+    toggleIcons.forEach(icon => {
+      icon.classList.remove("disabled");
+      icon.style.display = "inline"; // 👁 SHOW
+    });
+
     editBtn.style.display = "none";
     editActions.style.display = "flex";
   } else {
+    // Exit edit mode
     form.classList.remove("is-editing");
-    pwInputs.forEach((i) => {
-      i.disabled = true;
-      i.value = "";
+
+    pwInputs.forEach(input => {
+      input.disabled = true;
+      input.type = "password";
+      input.value = "";
     });
+
+    toggleIcons.forEach(icon => {
+      icon.classList.add("disabled");
+      icon.textContent = "👁";
+      icon.style.display = "none"; // 👁 HIDE
+    });
+
     editBtn.style.display = "inline-flex";
     editActions.style.display = "none";
   }

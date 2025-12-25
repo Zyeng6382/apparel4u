@@ -107,55 +107,67 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<div class="card" style="max-width:400px;margin:5% auto;background:#d8c8bf;">
-    <h2 style="margin:0 0 20px 0;font-size:24px;color:#5e3f44">Register</h2>
+<div class="content">
+    <h2>Register</h2>
 
-    <form method="POST">
-        <div class="form-group">
-            <label for="first_name">First Name</label>
-            <input type="text" id="first_name" name="first_name" required>
+    <hr>
+
+    <?php if ($error): ?>
+        <p class="message" style="color:red; margin-bottom:15px;"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
+
+    <?php if ($success): ?>
+        <p class="message" style="color:green; margin-bottom:15px;"><?= htmlspecialchars($success) ?></p>
+    <?php endif; ?>
+
+    <form method="POST" class="form">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div class="form-group">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" placeholder="First Name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" placeholder="Last Name" required>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="last_name">Last Name</label>
-            <input type="text" id="last_name" name="last_name" required>
-        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" required max="<?= date('Y-m-d') ?>">
+            </div>
 
-        <div class="form-group">
-            <label for="dob">Date of Birth</label>
-            <input type="date" id="dob" name="dob" required max="<?= date('Y-m-d') ?>">
-        </div>
-
-        <div class="form-group">
-            <label for="gender">Gender</label>
-            <select id="gender" name="gender" required>
-                <option value="">-- Select --</option>
-                <option value="M">Male</option>
-                <option value="F">Female</option>
-            </select>
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">-- Select --</option>
+                    <option value="M">Male</option>
+                    <option value="F">Female</option>
+                </select>
+            </div>
         </div>
 
         <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" placeholder="xxx@example.com" required>
         </div>
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+
+            <div class="password-input">
+                <input type="password" id="password" name="password" placeholder="********" required>
+                <span class="toggle-password" onclick="togglePassword(this)">👁</span>
+            </div>
         </div>
 
-        <button class="btn-save">Register</button>
+        <button class="form-button">Register</button>
     </form>
-
-    <?php if ($error): ?>
-        <p style="color:red;margin:15px 0;"><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
-
-    <?php if ($success): ?>
-        <p style="color:green;margin:15px 0;"><?= $success ?></p>
-    <?php endif; ?>
 </div>
+
+<script src="/Apparel4U/js/password.js"></script>
 
 </body>
 

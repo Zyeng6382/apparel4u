@@ -733,31 +733,31 @@ include '../../layout/_shop-header.php';
                             value="<?= !empty($pw_msg) && !str_contains($pw_msg, 'successfully') ? '1' : '0' ?>">
 
                         <div class="profile-grid" style="grid-template-columns:1fr;max-width:400px;">
-                            <div class=" form-group">
-                                <label>Current Password</label>
-                                <input type="password"
-                                    name="current_password"
-                                    class="form-input pw-input"
-                                    placeholder="Enter current password"
-                                    disabled required>
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+
+                                <div class="password-input">
+                                    <input type="password" id="current-password" name="current-password" class="form-input pw-input" placeholder="********" disabled required>
+                                    <span class="toggle-password disabled" onclick="togglePassword(this)">👁</span>
+                                </div>
                             </div>
 
                             <div class="form-group">
-                                <label>New Password</label>
-                                <input type="password"
-                                    name="new_password"
-                                    class="form-input pw-input"
-                                    placeholder="Enter new password"
-                                    disabled required>
+                                <label for="new-password">New Password</label>
+
+                                <div class="password-input">
+                                    <input type="password" id="new-password" name="new-password" class="form-input pw-input" placeholder="********" disabled required>
+                                    <span class="toggle-password disabled" onclick="togglePassword(this)">👁</span>
+                                </div>
                             </div>
 
                             <div class="form-group">
-                                <label>Confirm New Password</label>
-                                <input type="password"
-                                    name="confirm_password"
-                                    class="form-input pw-input"
-                                    placeholder="Confirm new password"
-                                    disabled required>
+                                <label for="confirm-password">Confirm New Password</label>
+
+                                <div class="password-input">
+                                    <input type="password" id="confirm-password" name="confirm-password" class="form-input pw-input" placeholder="********" disabled required>
+                                    <span class="toggle-password disabled" onclick="togglePassword(this)">👁</span>
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -769,5 +769,6 @@ include '../../layout/_shop-header.php';
 
 <script src="/Apparel4U/js/member.js"></script>
 <script src="/Apparel4U/js/photo-uploader.js"></script>
+<script src="/Apparel4U/js/password.js"></script>
 
 <?php include '../../layout/_foot.php'; ?>

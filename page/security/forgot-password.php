@@ -78,18 +78,24 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<div class="card" style="max-width:400px;height:80vh;margin:5% auto;background:#d8c8bf;">
-    <h2 style="margin:0 0 20px 0;font-size:24px;color:#5e3f44">Forgot Password</h2>
+<div class="content">
+    <h2>Forgot Password</h2>
 
-    <form method="POST">
+    <hr>
+
+    <form method="POST" class="form">
         <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" placeholder="xxx@example.com" required>
         </div>
-        <button class="btn-save">Send Reset Link</button>
+
+        <button class="form-button">Send Reset Link</button>
     </form>
 
-    <p style="margin:15px 0;"><?= htmlspecialchars($msg) ?></p>
+    <p class="message"
+        style="<?php if (str_contains($msg, 'not')) : ?>color: red;<?php else : ?>color: green;<?php endif; ?>">
+        <?= htmlspecialchars($msg) ?>
+    </p>
 </div>
 
 </body>

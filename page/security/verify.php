@@ -39,8 +39,8 @@ $_title = 'Email Verification';
 include '../../layout/_head.php';
 ?>
 
-<div class="card" style="max-width:400px;margin:5% auto;background:#d8c8bf;padding:20px;">
-    <p><?= $message ?></p>
+<div class="content">
+    <p class="message"><?= $message ?></p>
 </div>
 
 </body>

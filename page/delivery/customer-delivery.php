@@ -231,6 +231,7 @@ if ($deliveries) {
                                 <th>Qty</th>
                                 <th>Price</th>
                             </tr>
+
                             <?php foreach ($orderItems[$d->order_id] ?? [] as $item): ?>
                                 <tr>
                                     <td style="display:flex;align-items:center;gap:14px;">
