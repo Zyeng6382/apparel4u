@@ -17,14 +17,12 @@ $pw_msg = '';
 
 // --- UPDATE PROFILE ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-
     $fname   = trim($_POST['first_name']);
     $lname   = trim($_POST['last_name']);
     $email   = trim($_POST['email']);
     $phone   = trim($_POST['contact_no']);
 
     if ($fname && $lname && $email && $phone) {
-
         $stmt = $_db->prepare("
             UPDATE admin 
             SET first_name = ?, 
@@ -200,7 +198,6 @@ include '../../layout/_shop-header.php';
 
                             <div class="form-group">
                                 <label>Phone Number</label>
-
                                 <div id="phoneViewMode" class="input-wrapper">
                                     <span class="view-text"><?php echo htmlspecialchars($admin->contact_no); ?></span>
                                 </div>
