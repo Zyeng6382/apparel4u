@@ -23,20 +23,16 @@ $line_items = [];
 foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
         $item = $_SESSION['cart'][$key];
-
         $unit_amount = (int) round($item['price'] * 100);
-        
         $color = $item['color'] ?? '-';
         $size  = $item['size'] ?? '-';
-
         $variant_desc = "Color: $color | Size: $size";
-
         $line_items[] = [
             'price_data' => [
                 'currency' => 'myr',
                 'product_data' => [
                     'name' => $item['name'],
-                    'description' => $variant_desc, 
+                    'description' => $variant_desc,
                 ],
                 'unit_amount' => $unit_amount,
             ],

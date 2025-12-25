@@ -14,7 +14,7 @@ $fullname       = $_GET['fullname'] ?? 'Customer';
 $address        = $_GET['address'] ?? '';
 $purchased_keys_str = $_GET['keys'] ?? '';
 $discount       = $_GET['discount'] ?? 0;
-$payment_method = "Credit Card"; 
+$payment_method = "Credit Card";
 $admin_id       = 'ADMN-01';
 
 $purchased_keys_arr = explode(',', $purchased_keys_str);
@@ -70,7 +70,6 @@ try {
     $stmt = $_db->prepare("INSERT INTO `e_invoice` (invoice_id, balance, payment_id) VALUES (?, ?, ?)");
     $stmt->execute([$inv_id, $final_total, $pay_id]);
 
-
     // ===================================
     // Process Order Items & Inventory 
     // ===================================
@@ -87,11 +86,10 @@ try {
         foreach ($purchased_keys_arr as $k) {
             if (isset($_SESSION['cart'][$k])) {
                 $item = $_SESSION['cart'][$k];
-                
                 $pid   = $item['product_id'];
                 $qty   = $item['qty'];
-                $color = $item['color']; 
-                $size  = $item['size']; 
+                $color = $item['color'];
+                $size  = $item['size'];
 
                 // --- Get Color ID ---
                 $stmt_color->execute([$color]);
@@ -125,7 +123,6 @@ try {
     $voucher_code_used = $_GET['voucher'] ?? '';
 
     if (!empty($voucher_code_used) && $voucher_code_used !== 'DISCOUNT' && $current_user_id) {
-        
         $stmt_voucher = $_db->prepare("UPDATE customer_voucher SET is_use = 1 WHERE customer_id = ? AND voucher_id = ?");
         $stmt_voucher->execute([$current_user_id, $voucher_code_used]);
 
@@ -141,15 +138,15 @@ try {
     $_db->commit();
 
     foreach ($purchased_keys_arr as $keyToDelete) {
-       if (isset($_SESSION['cart'][$keyToDelete])) {
-           unset($_SESSION['cart'][$keyToDelete]);
-       }
+        if (isset($_SESSION['cart'][$keyToDelete])) {
+            unset($_SESSION['cart'][$keyToDelete]);
+        }
     }
-
 } catch (Exception $e) {
     if ($_db->inTransaction()) {
         $_db->rollBack();
     }
+
     die("Order Processing Error: " . $e->getMessage());
 }
 
@@ -162,7 +159,7 @@ $display_method = $payment_method;
 $_title = 'Payment Successful';
 include_once '../../layout/_head.php';
 include_once '../../layout/_shop-header.php';
-include_once '../e-invoice/invoice.php'; 
+include_once '../e-invoice/invoice.php';
 ?>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
