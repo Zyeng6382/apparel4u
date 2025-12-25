@@ -21,11 +21,12 @@ if (!$first_load && isset($_GET['selected'])) {
     $selected_keys_arr = explode(',', $_GET['selected']);
 }
 
-function get_variant_id_by_key($key) {
+function get_variant_id_by_key($key)
+{
     global $_db;
-    $parts = explode('_', $key); 
+    $parts = explode('_', $key);
     if (count($parts) < 3) return null;
-    
+
     $pid = $parts[0];
     $color = $parts[1];
     $size = $parts[2];
@@ -73,14 +74,14 @@ if (isset($_GET['mode'])) {
     // --- Update Variant ---
     if ($mode == 'update_variant' && isset($_GET['key'])) {
         $old_key   = urldecode($_GET['key']);
-        $new_color = urldecode($_GET['new_color']); 
+        $new_color = urldecode($_GET['new_color']);
         $new_size  = urldecode($_GET['new_size']);
 
         $oldVarId = get_variant_id_by_key($old_key);
-        
+
         $parts = explode('_', $old_key);
         $pid = $parts[0];
-        
+
         $stmt = $_db->prepare("SELECT variant_id FROM product_variant pv 
                                JOIN product_color pc ON pv.color_id = pc.color_id 
                                WHERE pv.product_id = ? AND pc.color_name = ? AND pv.size = ? LIMIT 1");
@@ -123,7 +124,7 @@ if (isset($_GET['mode'])) {
 }
 
 // 2. Fetch Cart Data 
-$cart_items = []; 
+$cart_items = [];
 
 $sql = "SELECT 
             ci.cart_qty as qty, 
@@ -142,7 +143,7 @@ $dbRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($dbRows as $row) {
     $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
-    
+
     $cart_items[$key] = [
         'product_id' => $row['product_id'],
         'name'       => $row['name'],
@@ -198,14 +199,16 @@ try {
     if ($user_data && !empty($user_data['membership_lvl'])) {
         $currentLevel = trim($user_data['membership_lvl']);
     }
-} catch (Exception $e) {}
+} catch (Exception $e) {
+}
 
 $used_voucher_ids = [];
 try {
     $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
     $stmt->execute([$userId]);
     $used_voucher_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-} catch (Exception $e) {}
+} catch (Exception $e) {
+}
 
 $available_vouchers = [];
 
@@ -217,11 +220,16 @@ try {
         $jsType = ($v['voucher_type'] === 'Percentage-Off') ? 'percent' : 'fixed';
         $displayLabel = ($jsType === 'fixed') ? 'RM ' . number_format($v['discount_value'], 2) . ' OFF' : ($v['discount_value'] * 100) . '% Discount';
         $available_vouchers[] = [
-            'id' => $v['voucher_id'], 'code' => 'VOUCHER-' . $v['voucher_id'], 'type' => $jsType,
-            'value' => (float)$v['discount_value'], 'min_spend' => (float)$v['minimum_spend'], 'label' => $displayLabel
+            'id' => $v['voucher_id'],
+            'code' => 'VOUCHER-' . $v['voucher_id'],
+            'type' => $jsType,
+            'value' => (float)$v['discount_value'],
+            'min_spend' => (float)$v['minimum_spend'],
+            'label' => $displayLabel
         ];
     }
-} catch (Exception $e) {}
+} catch (Exception $e) {
+}
 
 // Sorting Logic
 $sort_col = isset($_GET['sort']) ? $_GET['sort'] : '';
@@ -230,11 +238,14 @@ $sort_dir = isset($_GET['dir']) ? $_GET['dir'] : '';
 if ($sort_col && !empty($available_list)) {
     uasort($available_list, function ($a, $b) use ($sort_col, $sort_dir) {
         if ($sort_col == 'total') {
-            $valA = $a['price'] * $a['qty']; $valB = $b['price'] * $b['qty'];
+            $valA = $a['price'] * $a['qty'];
+            $valB = $b['price'] * $b['qty'];
         } elseif ($sort_col == 'qty') {
-            $valA = $a['qty']; $valB = $b['qty'];
+            $valA = $a['qty'];
+            $valB = $b['qty'];
         } else {
-            $valA = $a['price']; $valB = $b['price'];
+            $valA = $a['price'];
+            $valB = $b['price'];
         }
         if ($valA == $valB) return 0;
         if ($sort_dir == 'asc') return ($valA < $valB) ? -1 : 1;
@@ -244,7 +255,8 @@ if ($sort_col && !empty($available_list)) {
 
 $final_cart_display = $available_list + $oos_list;
 
-function is_active_sort($col, $dir) {
+function is_active_sort($col, $dir)
+{
     global $sort_col, $sort_dir;
     return ($sort_col == $col && $sort_dir == $dir) ? 'active' : '';
 }
