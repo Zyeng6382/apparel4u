@@ -638,3 +638,34 @@ Alert Message
 .btn-icon:hover {
     background: #f0f0f0;
 }
+
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input input {
+    width: 100%;
+    padding-right: 40px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 16px;
+    opacity: 0.6;
+    display: none;
+}
+
+.toggle-password:hover {
+    opacity: 1;
+}
+
+.toggle-password.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}

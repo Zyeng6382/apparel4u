@@ -1,11 +1,9 @@
 function togglePassword(icon) {
-    const input = icon.previousElementSibling;
+    if (icon.classList.contains("disabled")) return;
 
-    if (input.type === "password") {
-        input.type = "text";
-        icon.textContent = "🙈";
-    } else {
-        input.type = "password";
-        icon.textContent = "👁";
-    }
+    const input = icon.previousElementSibling;
+    const isHidden = input.type === "password";
+
+    input.type = isHidden ? "text" : "password";
+    icon.textContent = isHidden ? "🙈" : "👁";
 }
