@@ -1650,7 +1650,6 @@ footer {
     0% {
         transform: translateX(-150%);
     }
-
     100% {
         transform: translateX(250%);
     }
@@ -1661,12 +1660,10 @@ footer {
         transform: scale(1);
         opacity: 1;
     }
-
     50% {
         transform: scale(1.1);
         opacity: 0.8;
     }
-
     100% {
         transform: scale(1);
         opacity: 1;
