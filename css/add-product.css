@@ -1,6 +1,12 @@
-/* 1. GLOBAL & CARD STYLES */
-body, .main, #contentArea {
-    background-color: #f4f6f9;
+body, html {
+    overflow-y: auto !important;
+    height: auto !important;
+}
+
+.main, #contentArea {
+    height: auto !important;
+    overflow: visible !important;
+    min-height: 100vh;
 }
 
 .card-section {

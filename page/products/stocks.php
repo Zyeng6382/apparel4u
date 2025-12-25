@@ -1,24 +1,22 @@
 <?php
 require '../../_base.php';
-require 'functions.php';
-include '../../layout/_head.php';
 
-$_title = 'Product Management';
+auth('Admin');
+
+require 'functions.php';
 
 $products = get_all_products();
 $colors   = get_all_colors();
 
 $jsonProducts = json_encode($products);
 $jsonColors   = json_encode($colors);
+
+$_title = 'Stock Management';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
-<script>
-    window.dbProducts = <?php echo $jsonProducts; ?>;
-    window.dbColors = <?php echo $jsonColors; ?>;
-</script>
-
 <div class="main">
-    <?php include '../../layout/_shop-header.php'; ?>
     <div id="contentArea">
         <div class="product-controls">
 
@@ -85,15 +83,6 @@ $jsonColors   = json_encode($colors);
                 </select>
             </div>
 
-            <div class="filter-box">
-                <label>Price Range (RM)</label>
-                <div class="price-range-inputs">
-                    <input type="number" id="filterPriceMin" placeholder="Min" class="form-user-input price-input" min="0">
-                    <span>-</span>
-                    <input type="number" id="filterPriceMax" placeholder="Max" class="form-user-input price-input" min="0">
-                </div>
-            </div>
-
             <div style="flex: 1;"></div>
             <div class="item-count">
                 <span id="totalItems">0</span> items found
@@ -117,7 +106,6 @@ $jsonColors   = json_encode($colors);
                         <th>Category</th>
                         <th>Color</th>
                         <th>Audience</th>
-                        <th>Price</th>
                         <th>Qty</th>
                         <th>Stock</th>
                         <th>Status</th>
@@ -144,6 +132,11 @@ $jsonColors   = json_encode($colors);
         </div>
     </div>
 </div>
+
+<script>
+    window.dbProducts = <?php echo $jsonProducts; ?>;
+    window.dbColors = <?php echo $jsonColors; ?>;
+</script>
 
 <script src="/Apparel4U/js/common.js"></script>
 <script src="/Apparel4U/js/product-list.js"></script>

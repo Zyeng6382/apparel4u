@@ -3,10 +3,9 @@ $(document).ready(function () {
 
   let rowCount = 0;
 
-  // Setup Color Dropdown
   let colorOpts = '<option value="">-- Color --</option>';
   window.availableColors.forEach((c) => {
-    colorOpts += `<option value="${c.color_name}" data-code="${c.color_code}">${c.color_name}</option>`;
+    colorOpts += `<option value="${c.color_name}" data-code="${c.color_code}">${c.color_name} - ${c.color_code}</option>`;
   });
   colorOpts +=
     '<option value="other" style="color:blue; font-weight:bold;">+ Custom</option>';
@@ -229,39 +228,95 @@ $(document).ready(function () {
   }
 
   // --- FORM SUBMISSION VALIDATION (CORRECT PLACEMENT) ---
-  // This sits OUTSIDE the loop, ensuring it runs once for the whole form.
   $("#variantTableBody")
     .closest("form")
     .on("submit", function (e) {
       let isValid = true;
       let errorMsg = "";
+      let colorGroups = {};
 
+      // 1. SCAN ROWS AND BUILD GROUPS
       $("#variantTableBody tr").each(function (index) {
         const row = $(this);
-        const colorVal = row.find(".variant-color").val();
-        const isColorSelected = colorVal && colorVal !== "";
+        const rowIndex = index + 1;
+
+        // Reset error style
+        row.css("background-color", "");
+
+        // Get Data
+        const colorSelect = row.find(".variant-color");
+        const colorVal = colorSelect.val();
         const hasImage = row.find(".img-slot.has-image").length > 0;
 
-        let totalQty = 0;
+        let rowQty = 0;
         row.find(".qty-input").each(function () {
-          totalQty += parseInt($(this).val()) || 0;
+          rowQty += parseInt($(this).val()) || 0;
         });
 
-        if ((isColorSelected || hasImage) && totalQty === 0) {
-          row.css("background-color", "#ffe6e6");
-          isValid = false;
-          errorMsg = `Error in Row ${
-            index + 1
-          }: You selected a Color or Image, but the Quantity is 0.\nPlease add stock or remove the row.`;
-          return false;
-        } else {
-          row.css("background-color", "");
-        }
-      });
+        const isRowActive =
+          (colorVal && colorVal !== "") || hasImage || rowQty > 0;
+        if (!isRowActive) return;
 
+        // CHECK 1: If row has data, Color is MANDATORY
+        if (!colorVal || colorVal === "") {
+          isValid = false;
+          errorMsg = `Error in Row ${rowIndex}: You added stock or images but didn't select a Color.`;
+          row.css("background-color", "#ffe6e6");
+          return false; // Stop loop
+        }
+
+        // Determine Unique Group Key (Handle Custom Colors)
+        let groupKey = colorVal;
+        let displayColorName = colorSelect.find("option:selected").text();
+
+        if (colorVal === "other") {
+          const customCode = row
+            .find(".custom-code")
+            .val()
+            .trim()
+            .toUpperCase();
+          if (!customCode) {
+            isValid = false;
+            errorMsg = `Error in Row ${rowIndex}: Please enter a Custom Color Code.`;
+            row.css("background-color", "#ffe6e6");
+            return false;
+          }
+          groupKey = "CUSTOM_" + customCode;
+          displayColorName = "Custom (" + customCode + ")";
+        }
+
+        if (!colorGroups[groupKey]) {
+          colorGroups[groupKey] = {
+            name: displayColorName,
+            hasImage: false,
+            totalQty: 0,
+          };
+        }
+        if (hasImage) colorGroups[groupKey].hasImage = true;
+        colorGroups[groupKey].totalQty += rowQty;
+      });
       if (!isValid) {
         e.preventDefault();
         alert(errorMsg);
+        return;
+      }
+
+      // 2. VALIDATE GROUPS (CROSS-ROW CHECKS)
+      for (const [key, group] of Object.entries(colorGroups)) {
+        if (!group.hasImage) {
+          e.preventDefault();
+          alert(
+            `Error: The color "${group.name}" has NO images. Please upload at least one picture for this color.`
+          );
+          return;
+        }
+        if (group.totalQty === 0) {
+          e.preventDefault();
+          alert(
+            `Error: The color "${group.name}" has 0 stock. Please add quantity to at least one size.`
+          );
+          return;
+        }
       }
     });
 });

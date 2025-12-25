@@ -43,51 +43,20 @@ include '../../layout/_shop-header.php';
             </div>
 
             <div class="filter-box">
-                <label>Size</label>
-                <select id="filterSize">
-                    <option value="">All</option>
-                    <option value="XXS">XXS</option>
-                    <option value="XS">XS</option>
-                    <option value="S">S</option>
-                    <option value="M">M</option>
-                    <option value="L">L</option>
-                    <option value="XL">XL</option>
-                    <option value="XXL">XXL</option>
-                </select>
-            </div>
-
-            <div class="filter-box">
-                <label>Colour</label>
-                <select id="filterColor">
-                    <option value="">All</option>
-                </select>
-            </div>
-
-            <div class="filter-box">
-                <label>Stock</label>
-                <select id="filterStock">
-                    <option value="">All</option>
-                    <option value="Alert">Alert</option>
-                    <option value="Attention">Attention</option>
-                    <option value="Stocked">Stocked</option>
-                </select>
-            </div>
-
-            <div class="filter-box">
-                <label>Status</label>
-                <select id="filterStatus">
-                    <option value="">All</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
-            </div>
-
-            <div class="filter-box">
                 <label>Price Range (RM)</label>
                 <div style="display: flex; gap: 5px; align-items: center;">
                     <input type="number" id="filterPriceMin" placeholder="Min" class="form-user-input" style="width: 70px; padding:10px;" min="0">
                     <span>-</span>
                     <input type="number" id="filterPriceMax" placeholder="Max" class="form-user-input" style="width: 70px; padding: 10px;" min="0">
+                </div>
+            </div>
+
+            <div class="filter-box">
+                <label>Date Created</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="date" id="filterDateMin" class="form-user-input" style="width: 110px; padding: 9px; border:1px solid #ccc; border-radius:4px;">
+                    <span>-</span>
+                    <input type="date" id="filterDateMax" class="form-user-input" style="width: 110px; padding: 9px; border:1px solid #ccc; border-radius:4px;">
                 </div>
             </div>
 
@@ -100,41 +69,17 @@ include '../../layout/_shop-header.php';
             <a href="add-product.php" class="add-product-btn" style="text-decoration:none;">+ Add Product</a>
         </div>
 
-        <div class="collapsible-container">
-            <button type="button" class="collapsible">Stock Alerts</button>
-            <div class="content"></div>
-        </div>
-
-        <div class="product-table">
-            <table>
-                <thead>
-                    <tr>
-                        <th width="60"></th>
-                        <th>SKU</th>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Color</th>
-                        <th>Audience</th>
-                        <th>Price</th>
-                        <th>Qty</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody id="productTableBody"></tbody>
-            </table>
+        <div id="productGridContainer" class="product-card-grid">
         </div>
 
         <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
             <div id="paginationContainer" class="pagination-container" style="margin-top: 0;"></div>
             <div class="rows-per-page">
                 <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
-                    <option value="10">10 / page</option>
+                    <option value="8">8 / page</option>
+                    <option value="12">12 / page</option>
                     <option value="20">20 / page</option>
-                    <option value="50">50 / page</option>
-                    <option value="100">100 / page</option>
+                    <option value="40">40 / page</option>
                 </select>
             </div>
         </div>
