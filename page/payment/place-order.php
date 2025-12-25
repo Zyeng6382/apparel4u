@@ -3,13 +3,11 @@ require '../../_base.php';
 
 auth('Customer');
 
-// 2. Validate Request Method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('/Apparel4U/index.php');
     exit();
 }
 
-// 3. TNG Phone Validation (Fixed Redirect)
 if ($_POST['payment_method'] === 'TNG') {
     $phone = $_POST['tng_phone'] ?? '';
 
@@ -30,7 +28,6 @@ if ($_POST['payment_method'] === 'TNG') {
     }
 }
 
-// 4. Get Data
 $fullname       = $_POST['fullname'] ?? 'Customer';
 $address        = $_POST['address'] ?? 'Self Collect';
 $payment_method = $_POST['payment_method'] ?? 'COD';
@@ -80,11 +77,13 @@ try {
     $stmt->execute([$order_id, $date_now, $total_qty_count, $final_total, $cart_id]);
 
     // --- INSERT ORDER ITEMS & DEDUCT STOCK ---
-    if (isset($_SESSION['cart'])) {
-        $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty) VALUES (?, ?, ?)");
+   if (isset($_SESSION['cart'])) {
+        
+        $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty, variant_id) VALUES (?, ?, ?, ?)");
         $stmt_color = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
+        
+        $stmt_find_variant = $_db->prepare("SELECT variant_id FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ? LIMIT 1");
 
-        // Stock update with safety check (prevents negative stock)
         $stmt_stock = $_db->prepare("
             UPDATE product_variant 
             SET product_qty = product_qty - ? 
@@ -96,29 +95,39 @@ try {
                 $item = $_SESSION['cart'][$k];
                 $pid   = $item['product_id'];
                 $qty   = $item['qty'];
-                $color = $item['color'];
+                $color = $item['color']; 
                 $size  = $item['size'];
 
                 $stmt_color->execute([$color]);
                 $color_id = $stmt_color->fetchColumn();
 
-                if ($color_id) {
-                    $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
-
-                    if ($stmt_stock->rowCount() == 0) {
-                        throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
-                    }
+                if (!$color_id) {
+                    die("Error: Color not found in DB. Color: $color");
                 }
 
-                $stmt_item->execute([$order_id, $pid, $qty]);
+                $stmt_find_variant->execute([$pid, $color_id, $size]);
+                $real_variant_id = $stmt_find_variant->fetchColumn();
+
+                if (!$real_variant_id) {
+                    die("Data Error: Cannot find Variant ID for Product: $pid, Color: $color (ID: $color_id), Size: $size. Please remove this item from cart and add again.");
+                }
+
+                $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
+                
+                if ($stmt_stock->rowCount() == 0) {
+                     throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
+                }
+
+                try {
+                    $stmt_item->execute([$order_id, $pid, $qty, $real_variant_id]);
+                } catch (Exception $e) {
+                    die("Insert Error: " . $e->getMessage() . " | Variant ID was: " . var_export($real_variant_id, true));
+                }
             }
         }
     }
-
     // --- PAYMENT ---
     $pay_status = ($payment_method == 'COD') ? 'Successful' : 'Successful';
-    // Logic note: Usually COD is 'Pending' until delivered, but keeping your logic 'Successful'
-
     $method_map = [
         'TNG' => 'TNG E-Wallet',
         'STRIPE' => 'Credit Card',

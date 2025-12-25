@@ -24,15 +24,19 @@ foreach ($keys_arr as $key) {
     if (isset($_SESSION['cart'][$key])) {
         $item = $_SESSION['cart'][$key];
 
-        // Convert to Cents
         $unit_amount = (int) round($item['price'] * 100);
-        $imgUrl = 'https://yourwebsite.com' . $item['image'];
+        
+        $color = $item['color'] ?? '-';
+        $size  = $item['size'] ?? '-';
+
+        $variant_desc = "Color: $color | Size: $size";
 
         $line_items[] = [
             'price_data' => [
                 'currency' => 'myr',
                 'product_data' => [
                     'name' => $item['name'],
+                    'description' => $variant_desc, 
                 ],
                 'unit_amount' => $unit_amount,
             ],
@@ -51,7 +55,7 @@ $line_items[] = [
     'quantity' => 1,
 ];
 
-// 6. HANDLE DISCOUNT (NEW LOGIC HERE)
+// 6. HANDLE DISCOUNT
 $coupon_id = null;
 
 if ($discount > 0) {

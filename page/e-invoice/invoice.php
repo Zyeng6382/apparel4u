@@ -1,8 +1,6 @@
 <?php
-require '../../_base.php';
-
+require_once __DIR__ . '/../../_base.php';
 auth('Customer');
-
 include '../../layout/_head.php';
 ?>
 
