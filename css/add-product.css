@@ -367,7 +367,7 @@ input:checked + .slider:before { transform: translateX(16px); }
 
 /* "Main" Label for the 1st Slot */
 .img-slot[data-slot-index="0"]::after {
-    content: "MAIN";
+    content: "THUMBNAIL";
     position: absolute;
     bottom: 0;
     left: 0;

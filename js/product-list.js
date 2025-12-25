@@ -184,7 +184,7 @@ $(document).ready(function () {
                 <div style="font-size:12px; color:red;">Current Stock: <b id="stock-display-${p.sku}">${p.quantity}</b></div>
             </div>
             <div class="alert-actions" style="display:flex; gap:5px; align-items:center;">
-                <input type="number" id="add-qty-${p.sku}" placeholder="qty" class="form-user-input" style="width:79px; padding:5px; font-size:12px;" min="1">
+                <input type="number" id="add-qty-${p.sku}" placeholder="qty to add" class="form-user-input" style="width:79px; padding:5px; font-size:12px;" min="1">
                 <button type="button" class="btn-small quick-restock-btn" data-sku="${p.sku}" style="padding:5px 10px; font-size:12px;">Restock</button>
             </div>
         </div>`;
