@@ -20,7 +20,7 @@ function redirect($url = null)
 }
 
 // Auto login via Remember Me cookie
-// Cookie-based auto login (NO DATABASE)
+// Cookie-based auto login
 $currentPage = basename($_SERVER['PHP_SELF']);
 
 if (
@@ -62,7 +62,7 @@ function generate_new_id($table, $column, $prefix)
     global $_db;
     $totalLength = 7;
 
-    $sql = "SELECT MAX($column) as max_id FROM $table WHERE $column LIKE '$prefix%'";
+    $sql = "SELECT MAX($column) as max_id FROM `$table` WHERE $column LIKE '$prefix%'";
     $stmt = $_db->query($sql);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     $max_id = $row['max_id'];

@@ -1,12 +1,15 @@
 <?php
 require '../../_base.php';
-include '../../layout/_head.php';
+
 auth('Admin');
 
-require 'functions.php';
 $_title = 'Add New Product';
+require 'functions.php';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 
 $editData = null;
+
 if (isset($_GET['id'])) {
     $target_id = $_GET['id'];
     $editData = get_product_details($target_id);
@@ -47,7 +50,6 @@ $colors = get_all_colors();
 </script>
 
 <div class="main">
-    <?php include '../../layout/_shop-header.php'; ?>
     <div id="contentArea">
         <h2 style="margin-bottom: 20px;">Add New Product</h2>
         <form method="POST" enctype="multipart/form-data" id="productForm">
@@ -55,6 +57,7 @@ $colors = get_all_colors();
             <div class="card-section">
                 <div class="section-header-flex">
                     <h3 class="section-title" style="border:none; margin:0; padding:0;">1. General Information</h3>
+
                     <?php if ($editData): ?>
                         <a href="delete-product.php?id=<?php echo $editData['product_id']; ?>"
                             class="btn-delete"
@@ -63,6 +66,7 @@ $colors = get_all_colors();
                         </a>
                     <?php endif; ?>
                 </div>
+
                 <div style="border-bottom: 1px solid #eee; margin-top: 5px; margin-bottom: 20px;"></div>
 
                 <div class="form-row">
@@ -70,10 +74,12 @@ $colors = get_all_colors();
                         <label>Product Name <span style="color:red">*</span></label>
                         <input type="text" name="name" id="mainName" class="form-user-input" required placeholder="e.g. Summer Tee">
                     </div>
+
                     <div class="form-group form-col-sm">
                         <label>Product Code <span style="color:red">*</span></label>
                         <input type="text" name="code" id="mainCode" class="form-user-input" required placeholder="e.g. TEE01">
                     </div>
+
                     <div class="form-group form-col-sm">
                         <label>Price (RM) <span style="color:red">*</span></label>
                         <input type="number" name="price" step="0.01" class="form-user-input" required placeholder="0.00" min="0">
@@ -92,6 +98,7 @@ $colors = get_all_colors();
                             <option value="Hat">Hat</option>
                         </select>
                     </div>
+
                     <div class="form-group form-col-sm">
                         <label>Audience <span style="color:red">*</span></label>
                         <select name="audience" class="form-select" required>
@@ -115,6 +122,7 @@ $colors = get_all_colors();
                     <h3 class="section-title" style="border:none; margin:0;">2. Variants</h3>
                     <button type="button" id="addVariantBtn" class="btn-save">+ Add Variant</button>
                 </div>
+
                 <div style="margin-top: 15px;">
                     <table class="variants-table">
                         <thead>
@@ -147,6 +155,7 @@ $colors = get_all_colors();
                 <div class="image-preview-container"></div>
             </div>
         </td>
+
         <td class="col-color">
             <select name="variants[{INDEX}][color]" class="variant-color table-select" required></select>
             <div class="custom-color-wrapper custom-color-box">
@@ -154,6 +163,7 @@ $colors = get_all_colors();
                 <input type="text" name="variants[{INDEX}][custom_code]" class="custom-code input-custom-code" placeholder="Code" maxlength="4">
             </div>
         </td>
+
         <td>
             <div class="inventory-grid">
                 <?php
@@ -185,9 +195,11 @@ $colors = get_all_colors();
                 <?php endforeach; ?>
             </div>
         </td>
+
         <td class="col-sku">
             <div class="sku-display-box" style="font-size: 12px; color: #555;"></div>
         </td>
+
         <td class="col-action">
             <button type="button" class="remove-row-btn" title="Remove Row">−</button>
         </td>

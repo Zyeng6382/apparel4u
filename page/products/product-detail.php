@@ -59,6 +59,7 @@ if (empty($images)) $images[] = '';
 // 6. FETCH WISHLIST 
 $customer_id = $_user['id'];
 $wishlist_arr = [];
+
 try {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
     $stmt->execute([$customer_id]);
@@ -132,7 +133,6 @@ if ($currentLevel) {
             $displayLabel = ($jsType === 'fixed')
                 ? 'RM ' . number_format($v['discount_value'], 2) . ' OFF'
                 : ($v['discount_value'] * 100) . '% Discount';
-
             $available_vouchers[] = [
                 'id'        => $v['voucher_id'],
                 'type'      => $jsType,
@@ -150,12 +150,6 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
 
-<script>
-    console.log("Stock:", stockData);
-    console.log("Status:", statusData);
-</script>
-
-
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
     <div id="cart-toast" class="cart-toast" style="display: none;">
         <i class="fa-solid fa-circle-check"></i>
@@ -164,23 +158,25 @@ include '../../layout/_shop-header.php';
 
     <div class="shop-container" style="padding: 20px 0; font-size: 14px; color: #666;">
         <a href="/Apparel4U/index.php" style="color: #666; text-decoration:none;">Home</a>
+
         <span style="margin: 0 5px;">&gt;</span>
+
         <a href="category.php?audience=<?php echo $product->audience_type; ?>" style="color: #666; text-decoration:none;">
             <?php echo $product->audience_type; ?>
         </a>
 
-
         <span style="margin: 0 5px;">&gt;</span>
+
         <span style="color: #333; font-weight: bold;"><?php echo $product->name; ?></span>
     </div>
 
     <div class="shop-container product-card-container">
         <div class="product-detail-wrapper">
-
             <div class="gallery-section">
                 <div class="main-image-box">
                     <img src="<?php echo $images[0]; ?>" alt="Main" id="mainImg" onerror="this.src=''">
                 </div>
+
                 <div class="thumbnail-list">
                     <?php foreach ($images as $img): ?>
                         <div class="thumb"
@@ -192,7 +188,6 @@ include '../../layout/_shop-header.php';
             </div>
 
             <div class="info-section">
-
                 <?php
                 // Check status
                 $is_fav = in_array($product_id, $wishlist_arr);
@@ -328,7 +323,6 @@ include '../../layout/_shop-header.php';
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const productPrice = <?php echo (float)$product->price; ?>;
-
     const modal = document.getElementById('prod-voucher-modal');
 
     // --- Voucher Modal Functions ---
@@ -374,16 +368,16 @@ include '../../layout/_shop-header.php';
                 div.style.cssText = "border:1px dashed #5e3f44; border-radius:6px; padding:12px; margin-bottom:10px; background:#fff; display:flex; justify-content:space-between; align-items:center;";
 
                 div.innerHTML = `
-                    <div>
-                        <strong style="color:#333; font-size:14px;">${v.label}</strong><br>
-                        <small style="color:#777;">Min Spend: RM ${minSpend.toFixed(2)}</small>
-                    </div>
-                    <button type="button" 
-                        style="background:${bg}; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; cursor:pointer; opacity:${opacity}"
-                        onclick="applyProductVoucher('${v.id}', '${v.label}')" 
-                        ${btnState}>
-                        ${btnText}
-                    </button>
+                <div>
+                <strong style="color:#333; font-size:14px;">${v.label}</strong><br>
+                <small style="color:#777;">Min Spend: RM ${minSpend.toFixed(2)}</small>
+                </div>
+                <button type="button" 
+                style="background:${bg}; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; cursor:pointer; opacity:${opacity}"
+                onclick="applyProductVoucher('${v.id}', '${v.label}')" 
+                ${btnState}>
+                ${btnText}
+                </button>
                 `;
                 list.appendChild(div);
             });
@@ -477,6 +471,7 @@ include '../../layout/_shop-header.php';
             if (c && s && display) {
                 const key = c.value + '_' + s.value;
                 const v = stockData[key];
+
                 if (v) {
                     if (v.status !== 'Active') display.innerText = "Unavailable";
                     else if (v.qty <= 0) display.innerText = "Out of Stock";

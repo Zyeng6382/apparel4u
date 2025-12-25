@@ -3,6 +3,11 @@ require '../../_base.php';
 
 auth('Admin');
 
+/* ================= NORMAL PAGE LOAD ================= */
+$_title = 'Order Details';
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
+
 /* ================= AJAX HANDLER ================= */
 if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
     header('Content-Type: application/json');
@@ -22,6 +27,7 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
         echo json_encode(['success' => false, 'error' => 'Delivery not found']);
         exit;
     }
+
     if (!isset($allowed[$current]) || !in_array($newStatus, $allowed[$current])) {
         echo json_encode(['success' => false, 'error' => 'Invalid status transition']);
         exit;
@@ -32,11 +38,6 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'updateStatus') {
     echo json_encode(['success' => true]);
     exit;
 }
-
-/* ================= NORMAL PAGE LOAD ================= */
-$_title = 'Order Details';
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
 
 $order_id = $_GET['order_id'] ?? null;
 if (!$order_id) die('Invalid order');
@@ -60,17 +61,49 @@ $stmt = $_db->prepare("
     LEFT JOIN delivery d ON o.order_id=d.order_id
     WHERE o.order_id=?
 ");
+
 $stmt->execute([$order_id]);
 $order = $stmt->fetch();
+
 if (!$order) die('Order not found');
 
 /* ================= FETCH ORDER ITEMS ================= */
 $itemStmt = $_db->prepare("
-    SELECT p.name, oi.order_qty, p.price
+    SELECT 
+        p.name AS product_name,
+        oi.order_qty,
+        p.price,
+
+        v.sku,
+        v.size,
+
+        c.color_name,
+        c.color_code,
+
+        img.image_url,
+        img.alt_text
+
     FROM order_item oi
-    JOIN product p ON oi.product_id=p.product_id
-    WHERE oi.order_id=?
-");
+    JOIN product p 
+        ON oi.product_id = p.product_id
+
+    JOIN product_variant v 
+        ON oi.variant_id = v.variant_id
+
+    LEFT JOIN product_color c 
+        ON v.color_id = c.color_id
+
+    LEFT JOIN (
+        SELECT i1.*
+        FROM image i1
+        GROUP BY i1.product_id, i1.color_id
+    ) img
+        ON img.product_id = p.product_id
+       AND img.color_id = v.color_id
+
+    WHERE oi.order_id = ?
+    ");
+
 $itemStmt->execute([$order_id]);
 $items = $itemStmt->fetchAll();
 
@@ -143,10 +176,12 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
         <table class="admin-table">
             <tr>
                 <th>Product</th>
+                <th>Variant</th>
                 <th>Qty</th>
                 <th>Price (RM)</th>
                 <th>Subtotal (RM)</th>
             </tr>
+
             <?php
             $itemsTotal = 0;
             foreach ($items as $i):
@@ -154,52 +189,70 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
                 $itemsTotal += $sub;
             ?>
                 <tr>
-                    <td><?= htmlspecialchars($i->name) ?></td>
+                    <td style="display:flex;align-items:center;gap:12px;">
+                        <img src="<?= $i->image_url ?>"
+                            alt="<?= $i->alt_text ?? $i->product_name ?>"
+                            style="width:50px;height:50px;object-fit:cover;border-radius:6px;">
+                        <div>
+                            <strong><?= htmlspecialchars($i->product_name) ?></strong><br>
+                            <small style="color:#777;">SKU: <?= $i->sku ?></small>
+                        </div>
+                    </td>
+
+                    <td>
+                        Size: <?= $i->size ?><br>
+                        Color: <?= $i->color_name ?>
+                    </td>
+
                     <td><?= $i->order_qty ?></td>
+
                     <td><?= number_format($i->price, 2) ?></td>
+
                     <td><?= number_format($sub, 2) ?></td>
                 </tr>
             <?php endforeach; ?>
 
             <!-- Items total -->
             <tr>
-                <th colspan="3" style="text-align:right">Items Total</th>
+                <th colspan="4" style="text-align:right">Items Total</th>
                 <th>RM <?= number_format($itemsTotal, 2) ?></th>
             </tr>
 
             <!-- Delivery Fee -->
             <?php $deliveryFee = 10;
             $totalWithDelivery = $itemsTotal + $deliveryFee; ?>
+
             <tr>
-                <th colspan="3" style="text-align:right">Delivery Fee</th>
+                <th colspan="4" style="text-align:right">Delivery Fee</th>
                 <th>RM <?= number_format($deliveryFee, 2) ?></th>
             </tr>
 
             <!-- Total including delivery -->
             <tr>
-                <th colspan="3" style="text-align:right">Total (Including Delivery)</th>
+                <th colspan="4" style="text-align:right">Total (Including Delivery)</th>
                 <th>RM <?= number_format($totalWithDelivery, 2) ?></th>
             </tr>
 
             <!-- Discount -->
             <?php $discount = $totalWithDelivery - $order->total_amount; ?>
+
             <tr>
-                <th colspan="3" style="text-align:right">Discount</th>
+                <th colspan="4" style="text-align:right">Discount</th>
                 <th>RM <?= number_format($discount, 2) ?></th>
             </tr>
 
             <!-- Final Amount from DB -->
             <tr>
-                <th colspan="3" style="text-align:right">Final Amount</th>
+                <th colspan="4" style="text-align:right">Final Amount</th>
                 <th>RM <?= number_format($order->total_amount, 2) ?></th>
             </tr>
         </table>
     </div>
 
-
     <!-- DELIVERY INFO -->
     <div class="detail-box">
         <strong>Delivery Information</strong><br><br>
+
         Delivery ID: <?= $order->delivery_id ?? '—' ?><br>
         Delivery Date: <?= $order->delivery_date ?? '—' ?><br>
         Status: <span id="statusBadge" class="status-<?= strtolower($order->delivery_status) ?>"><?= $order->delivery_status ?></span>
@@ -214,6 +267,7 @@ $nextStatus = ['Preparing' => ['Shipping', 'Cancelled']];
                 <button class="btn-small" onclick="updateStatus()">Update</button>
             </div>
         <?php endif; ?>
+
         <div id="statusMsg" style="margin-top:8px;font-size:14px"></div>
     </div>
 

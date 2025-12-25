@@ -18,10 +18,13 @@ if ($token) {
     if ($row) {
         // Activate customer
         $_db->beginTransaction();
+
         $_db->prepare("UPDATE customer SET status='Active' WHERE customer_id=:id")
             ->execute(['id' => $row['customer_id']]);
+
         $_db->prepare("UPDATE customer_verifications SET verified=1 WHERE customer_id=:id")
             ->execute(['id' => $row['customer_id']]);
+
         $_db->commit();
 
         $message = 'Email verified! You can now <a href="login.php">login</a>.';

@@ -1,11 +1,11 @@
 <?php
 require '../../_base.php';
+
 auth('Admin');
 
 $_title = 'User Listing';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
-
 
 // Search logic
 $search = $_GET['search'] ?? '';
@@ -20,6 +20,7 @@ if ($tab === 'admin') {
                OR email LIKE :s
             ORDER BY admin_id ASC
         ");
+
         $stmt->execute([':s' => "%$search%"]);
         $admins = $stmt->fetchAll();
     } else {
@@ -34,6 +35,7 @@ if ($tab === 'admin') {
                OR email LIKE :s
             ORDER BY customer_id ASC
         ");
+
         $stmt->execute([':s' => "%$search%"]);
         $members = $stmt->fetchAll();
     } else {
@@ -162,9 +164,7 @@ if ($tab === 'admin') {
         </table>
 
         <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
-
             <div id="paginationContainer" class="pagination-container"></div>
-
             <div class="rows-per-page">
                 <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
                     <option value="10">10 / page</option>
@@ -173,7 +173,6 @@ if ($tab === 'admin') {
                     <option value="100">100 / page</option>
                 </select>
             </div>
-
         </div>
     <?php else: ?>
         <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
@@ -207,9 +206,7 @@ if ($tab === 'admin') {
         </table>
 
         <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
-
             <div id="paginationContainer" class="pagination-container"></div>
-
             <div class="rows-per-page">
                 <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
                     <option value="10">10 / page</option>
@@ -218,7 +215,6 @@ if ($tab === 'admin') {
                     <option value="100">100 / page</option>
                 </select>
             </div>
-
         </div>
     <?php endif; ?>
 </div>

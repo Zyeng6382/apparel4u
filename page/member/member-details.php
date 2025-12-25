@@ -45,14 +45,15 @@ if (isset($_POST['ajax']) && $_POST['ajax'] === 'statusUpdate') {
         'success' => true,
         'status' => $newStatus
     ]);
+
     exit;
 }
-
 
 /* =========================
    FETCH MEMBER DETAIL
    ========================= */
 $id = $_GET['id'] ?? '';
+
 if (!$id) {
     die('Member ID missing');
 }
@@ -161,7 +162,6 @@ if (!$member) {
     <h2>Member Detail</h2>
 
     <div class="detail-card">
-
         <!-- Hidden values for AJAX -->
         <input type="hidden" id="customerId" value="<?= $member->customer_id ?>">
         <input type="hidden" id="csrfToken" value="<?= $_SESSION['csrf_token'] ?>">
@@ -223,7 +223,6 @@ if (!$member) {
                     : '<i class="fa-solid fa-unlock"></i> Unblock Member' ?>
             </button>
         </div>
-
     </div>
 </div>
 

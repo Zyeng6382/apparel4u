@@ -1,5 +1,8 @@
 <?php
 require '../../_base.php';
+
+auth('Admin', 'Customer');
+
 header('Content-Type: application/json');
 
 $id = $_POST['id'] ?? null;
@@ -26,12 +29,14 @@ function upload_and_update_photo($fileKey, $table, $idColumn, $idValue, $photoCo
 
     $file = $_FILES[$fileKey];
     $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
     if (!in_array($file['type'], $allowedTypes)) {
         return ['success' => false, 'message' => 'Invalid image type'];
     }
 
     // Ensure folder exists
     $targetDir = $_SERVER['DOCUMENT_ROOT'] . $folder . '/';
+
     if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
 
     $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
@@ -44,6 +49,7 @@ function upload_and_update_photo($fileKey, $table, $idColumn, $idValue, $photoCo
 
     // Update DB
     $stmt = $_db->prepare("UPDATE `$table` SET `$photoColumn` = ? WHERE `$idColumn` = ?");
+
     if (!$stmt->execute([$folder . '/' . $filename, $idValue])) {
         return ['success' => false, 'message' => 'Failed to update database'];
     }

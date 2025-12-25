@@ -1,43 +1,17 @@
 <?php
-// page/payment/place_order.php
 require '../../_base.php';
 
 auth('Customer');
 
-// 1. Move Function Definition to Top
-if (!function_exists('generate_next_id')) {
-    function generate_next_id($pdo, $prefix, $table, $column)
-    {
-        $stmt = $pdo->prepare("SELECT $column FROM `$table` 
-                               WHERE $column REGEXP ? 
-                               ORDER BY LENGTH($column) DESC, $column DESC 
-                               LIMIT 1");
-        $pattern = "^" . $prefix . "-[0-9]+$";
-        $stmt->execute([$pattern]);
-        $last_id = $stmt->fetchColumn();
-
-        if ($last_id) {
-            $num = intval(substr($last_id, strlen($prefix) + 1));
-            $new_num = $num + 1;
-        } else {
-            $new_num = 1;
-        }
-        return sprintf("%s-%03d", $prefix, $new_num);
-    }
-}
-
-// 2. Validate Request Method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('/Apparel4U/index.php');
     exit();
 }
 
-// 3. TNG Phone Validation (Fixed Redirect)
 if ($_POST['payment_method'] === 'TNG') {
     $phone = $_POST['tng_phone'] ?? '';
 
     if (!function_exists('is_phone')) {
-
         function is_phone($v)
         {
             return preg_match('/^01[0-9]{8,9}$/', preg_replace('/[^0-9]/', '', $v));
@@ -49,11 +23,11 @@ if ($_POST['payment_method'] === 'TNG') {
             alert('Invalid Touch \'n Go phone number format.');
             window.history.back();
         </script>";
+
         exit();
     }
 }
 
-// 4. Get Data
 $fullname       = $_POST['fullname'] ?? 'Customer';
 $address        = $_POST['address'] ?? 'Self Collect';
 $payment_method = $_POST['payment_method'] ?? 'COD';
@@ -63,7 +37,7 @@ $purchased_keys_str = $_POST['purchased_keys'] ?? '';
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 
 // Ensure we have a User ID
-$current_user_id = $_user['id'] ?? $_SESSION['user_id'] ?? $_SESSION['customer_id'];
+$current_user_id = $_user['id'];
 
 try {
     $_db->beginTransaction();
@@ -74,16 +48,16 @@ try {
     $cart_id = $stmt->fetchColumn();
 
     if (!$cart_id) {
-        $cart_id = generate_next_id($_db, 'CRT', 'cart', 'cart_id');
+        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
         $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
         $stmt->execute([$cart_id, $current_user_id]);
     }
 
     // --- GENERATE IDs ---
-    $order_id   = generate_next_id($_db, 'ORD', 'order', 'order_id');
-    $pay_id     = generate_next_id($_db, 'PAY', 'payment', 'payment_id');
-    $del_id     = generate_next_id($_db, 'DEL', 'delivery', 'delivery_id');
-    $inv_id     = generate_next_id($_db, 'INV', 'e_invoice', 'invoice_id');
+    $order_id   = generate_new_id('order', 'order_id', 'ORD-');
+    $pay_id     = generate_new_id('payment', 'payment_id', 'PAY-');
+    $del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-');
+    $inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-');
     $admin_id   = 'ADMN-01';
 
     // --- CALCULATE TOTAL QTY ---
@@ -98,15 +72,17 @@ try {
 
     // --- INSERT ORDER ---
     $date_now = date('Y-m-d H:i:s');
+
     $stmt = $_db->prepare("INSERT INTO `order` (order_id, date_time, total_qty, total_amount, cart_id) VALUES (?, ?, ?, ?, ?)");
     $stmt->execute([$order_id, $date_now, $total_qty_count, $final_total, $cart_id]);
 
     // --- INSERT ORDER ITEMS & DEDUCT STOCK ---
     if (isset($_SESSION['cart'])) {
-        $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty) VALUES (?, ?, ?)");
+        $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty, variant_id) VALUES (?, ?, ?, ?)");
         $stmt_color = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
 
-        // Stock update with safety check (prevents negative stock)
+        $stmt_find_variant = $_db->prepare("SELECT variant_id FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ? LIMIT 1");
+
         $stmt_stock = $_db->prepare("
             UPDATE product_variant 
             SET product_qty = product_qty - ? 
@@ -124,21 +100,34 @@ try {
                 $stmt_color->execute([$color]);
                 $color_id = $stmt_color->fetchColumn();
 
-                if ($color_id) {
-                    $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
-                    if ($stmt_stock->rowCount() == 0) {
-                        throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
-                    }
+                if (!$color_id) {
+                    die("Error: Color not found in DB. Color: $color");
                 }
-                $stmt_item->execute([$order_id, $pid, $qty]);
+
+                $stmt_find_variant->execute([$pid, $color_id, $size]);
+                $real_variant_id = $stmt_find_variant->fetchColumn();
+
+                if (!$real_variant_id) {
+                    die("Data Error: Cannot find Variant ID for Product: $pid, Color: $color (ID: $color_id), Size: $size. Please remove this item from cart and add again.");
+                }
+
+                $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
+
+                if ($stmt_stock->rowCount() == 0) {
+                    throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
+                }
+
+                try {
+                    $stmt_item->execute([$order_id, $pid, $qty, $real_variant_id]);
+                } catch (Exception $e) {
+                    die("Insert Error: " . $e->getMessage() . " | Variant ID was: " . var_export($real_variant_id, true));
+                }
             }
         }
     }
 
     // --- PAYMENT ---
     $pay_status = ($payment_method == 'COD') ? 'Successful' : 'Successful';
-    // Logic note: Usually COD is 'Pending' until delivered, but keeping your logic 'Successful'
-
     $method_map = [
         'TNG' => 'TNG E-Wallet',
         'STRIPE' => 'Credit Card',
@@ -168,6 +157,7 @@ try {
 
     // --- DELIVERY ---
     $del_date = date('Y-m-d', strtotime('+3 days'));
+
     $stmt = $_db->prepare("INSERT INTO delivery (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");
     $stmt->execute([$del_id, $del_date, $admin_id, $order_id]);
 
@@ -200,7 +190,7 @@ include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 
 // Ensure this path is correct relative to this file
-include '../../page/e-invoice/invoice.php';
+include '../e-invoice/invoice.php';
 ?>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

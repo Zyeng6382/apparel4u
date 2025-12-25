@@ -1,13 +1,12 @@
 <?php
-// page/member/category.php
 require '../../_base.php';
 
-// 1. GLOBAL SETUP (User & Wishlist)
 // A. Identify User
 $current_user_id = $_user['id'];
 
 // B. Fetch Wishlist 
 $wishlist_arr = [];
+
 if ($current_user_id) {
     $stmt = $_db->prepare("SELECT product_id FROM wishlist WHERE customer_id = ?");
     $stmt->execute([$current_user_id]);
@@ -33,12 +32,9 @@ if (isset($_GET['audience'])) {
     $display_title = "Woman's Collection";
 }
 
-$_title = "$display_title";
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
-
 // 3. FETCH FROM DB
 $display_products = [];
+
 $sql = "SELECT DISTINCT p.product_id, p.name, p.price, 
         (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
         FROM product p 
@@ -48,11 +44,14 @@ $sql = "SELECT DISTINCT p.product_id, p.name, p.price,
 $stmt = $_db->prepare($sql);
 $stmt->execute([$filter_val]);
 $display_products = $stmt->fetchAll();
+
+$_title = "$display_title";
+include '../../layout/_head.php';
+include '../../layout/_shop-header.php';
 ?>
 
 <div class="shop-wrapper">
     <div class="shop-container" style="padding-top: 40px; min-height: 60vh;">
-
         <div style="margin-bottom: 30px;">
             <a href="/Apparel4U/index.php" style="color: #888; text-decoration: none; font-size: 14px;">Home</a>
             <span style="color: #ccc; margin: 0 10px;">/</span>
@@ -66,10 +65,8 @@ $display_products = $stmt->fetchAll();
         <?php if (!empty($display_products)): ?>
             <div class="product-grid">
                 <?php foreach ($display_products as $p): ?>
-
                     <?php
                     $img = $p->image ? $p->image : '';
-
                     // Heart Logic
                     $is_fav = in_array($p->product_id, $wishlist_arr);
                     $active_class = $is_fav ? 'active' : '';
@@ -78,7 +75,6 @@ $display_products = $stmt->fetchAll();
                     ?>
 
                     <a href="product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
-
                         <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                             <?php if ($current_user_id): ?>
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
@@ -102,7 +98,6 @@ $display_products = $stmt->fetchAll();
                 <a href="/Apparel4U/index.php" class="btn-buy" style="display:inline-block; margin-top: 20px; text-decoration:none;">Back to Home</a>
             </div>
         <?php endif; ?>
-
     </div>
 </div>
 

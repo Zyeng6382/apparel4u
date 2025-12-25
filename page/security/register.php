@@ -49,10 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
 
         // Create empty cart for customer
-        $stmt = $_db->prepare(
-            "INSERT INTO cart (cart_id, customer_id)
-     VALUES (:cart_id, :customer_id)"
-        );
+        $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (:cart_id, :customer_id)");
 
         $stmt->execute([
             'cart_id'     => $cart_id,

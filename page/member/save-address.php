@@ -1,5 +1,4 @@
 <?php
-// page/member/save-address.php
 require '../../_base.php';
 
 auth('Customer');
@@ -32,6 +31,7 @@ try {
                 house_no = ?, street_line = ?, city = ?, state = ?, postal_code = ?, address_type = ?
             WHERE address_id = ?
         ");
+
         $stmt->execute([
             $input['house'],
             $input['street'],
@@ -41,14 +41,15 @@ try {
             $input['type'],
             $addr_id
         ]);
+
         $final_id = $addr_id;
         $mode = 'edit';
     } else {
         // --- 模式 2：执行 INSERT (新增模式) ---
-
         // 1. 生成新的 ID (A00xx)
         $stmt = $_db->query("SELECT address_id FROM address ORDER BY address_id DESC LIMIT 1");
         $last_id = $stmt->fetchColumn();
+
         if ($last_id) {
             $num = intval(substr($last_id, 1));
             $new_id = 'A' . sprintf('%04d', $num + 1);
@@ -61,6 +62,7 @@ try {
             INSERT INTO address (address_id, house_no, street_line, city, state, postal_code, address_type)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         ");
+
         $stmtAddr->execute([
             $new_id,
             $input['house'],
@@ -76,6 +78,7 @@ try {
             INSERT INTO customer_address (customer_id, address_id, link_status)
             VALUES (?, ?, 1)
         ");
+
         $stmtLink->execute([$current_user_id, $new_id]);
 
         $final_id = $new_id;

@@ -3,6 +3,7 @@
 function get_all_products()
 {
     global $_db;
+
     $sql = "SELECT 
                 p.product_id, v.sku, p.name, p.category, 
                 c.color_name AS color, 
@@ -27,6 +28,7 @@ function get_all_products()
 function get_product_details($product_id)
 {
     $product = get_product_basic_info($product_id);
+
     if (!$product) return null;
 
     $rawVariants = get_raw_variants($product_id);
@@ -47,21 +49,25 @@ function get_all_colors()
 function get_product_basic_info($product_id)
 {
     global $_db;
+
     $sql = "SELECT * FROM product WHERE product_id = ?";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id]);
+
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
 function get_raw_variants($product_id)
 {
     global $_db;
+
     $sql = "SELECT v.variant_id, v.size, v.product_qty, v.product_status, v.color_id, c.color_name, c.color_code 
             FROM product_variant v 
             JOIN product_color c ON v.color_id = c.color_id 
             WHERE v.product_id = ?";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id]);
+
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -72,6 +78,7 @@ function get_raw_images($product_id)
     $sql = "SELECT image_url, color_id FROM image WHERE product_id = ? ORDER BY image_id ASC";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id]);
+
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -79,8 +86,10 @@ function get_raw_images($product_id)
 function add_new_product_multi($productData, $variants, $files)
 {
     global $_db;
+
     try {
         $_db->beginTransaction();
+
         $product_id = insert_product_record(
             $productData['name'],
             $productData['code'],
@@ -89,6 +98,7 @@ function add_new_product_multi($productData, $variants, $files)
             $productData['category'],
             $productData['description']
         );
+
         foreach ($variants as $index => $row) {
             $colorData = [
                 'color' => $row['color'],
@@ -101,6 +111,7 @@ function add_new_product_multi($productData, $variants, $files)
             sync_inventory_sizes($product_id, $color_id, $row, $productData['code'], $rowStatus);
             process_images_for_row($files, $index, $product_id, $color_id, $productData['name']);
         }
+
         $_db->commit();
         return true;
     } catch (Exception $e) {
@@ -112,8 +123,10 @@ function add_new_product_multi($productData, $variants, $files)
 function update_product_multi($productData, $variants, $files)
 {
     global $_db;
+
     try {
         $_db->beginTransaction();
+
         $product_id = $productData['product_id'];
 
         update_main_product_info($product_id, $productData);
@@ -149,6 +162,7 @@ function update_product_multi($productData, $variants, $files)
 function delete_product($product_id)
 {
     global $_db;
+
     try {
         // 1. MASTER VALIDATION (Product Level)
         // Checks: Inactive? In Cart? In Order?
@@ -176,6 +190,7 @@ function delete_product($product_id)
 function delete_variant_by_sku($sku)
 {
     global $_db;
+
     try {
         // Get IDs needed for cleanup later
         $stmt = $_db->prepare("SELECT variant_id, product_id, color_id FROM product_variant WHERE sku = ?");
@@ -246,6 +261,7 @@ function group_variants_for_grid($rawVariants, $rawImages)
     }
     foreach ($rawImages as $img) {
         $cid = $img['color_id'];
+
         if (isset($grouped[$cid])) {
             $grouped[$cid]['images'][] = $img['image_url'];
         }
@@ -256,31 +272,39 @@ function group_variants_for_grid($rawVariants, $rawImages)
 function insert_product_record($name, $prodCode, $price, $audience, $category, $description)
 {
     global $_db;
+
     $product_id = generate_new_id('product', 'product_id', 'PDT-');
+
     $sql = "INSERT INTO product (product_id, name, product_code, price, audience_type, category, date_created, description) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id, $name, $prodCode, $price, $audience, $category, $description]);
+
     return $product_id;
 }
 
 function insert_variant_record($product_id, $color_id, $sku, $quantity, $size, $status)
 {
     global $_db;
+
     $variant_id = generate_new_id('product_variant', 'variant_id', 'VAR-');
+
     $sql = "INSERT INTO product_variant (variant_id, sku, product_qty, size, product_status, product_id, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$variant_id, $sku, $quantity, $size, $status, $product_id, $color_id]);
+
     return $variant_id;
 }
 
 function update_main_product_info($id, $data)
 {
     global $_db;
+
     $sql = "UPDATE product SET 
             name = ?, product_code = ?, price = ?, audience_type = ?, 
             category = ?, description = ?
             WHERE product_id = ?";
     $stmt = $_db->prepare($sql);
+
     $stmt->execute([
         $data['name'],
         $data['code'],
@@ -328,12 +352,14 @@ function sync_inventory_sizes($product_id, $color_id, $row, $prodCodePrefix)
             }
         }
     }
+
     return $createdOrUpdatedIds;
 }
 
 function validate_item_is_inactive($value, $type)
 {
     global $_db;
+
     if ($type === 'product') {
         $product_id = $value;
         $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ? AND product_status = 'Active'");
@@ -354,12 +380,14 @@ function validate_item_is_inactive($value, $type)
             throw new Exception("Cannot delete variant ($sku) because it is currently Active. Please change status to Inactive first.");
         }
     }
+
     return true;
 }
 
 function get_or_create_color_id($data)
 {
     global $_db;
+
     $colorName = $data['color'];
     $customColor = $data['new_custom_color'] ?? '';
     $customCode  = $data['new_custom_code'] ?? '';
@@ -374,24 +402,29 @@ function get_or_create_color_id($data)
 function create_new_color($name, $code)
 {
     global $_db;
+
     if (empty($name) || empty($code)) throw new Exception("Color Name and Code are required.");
 
     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? OR color_code = ?");
     $stmt->execute([$name, $code]);
+
     if ($stmt->fetch()) throw new Exception("Color Name or Code already exists.");
 
     $color_id = generate_new_id('product_color', 'color_id', 'COL-');
     $stmt = $_db->prepare("INSERT INTO product_color (color_id, color_name, color_code) VALUES (?, ?, ?)");
     $stmt->execute([$color_id, $name, $code]);
+
     return $color_id;
 }
 
 function get_existing_color_id($name)
 {
     global $_db;
+
     $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ?");
     $stmt->execute([$name]);
     $row = $stmt->fetch(PDO::FETCH_OBJ);
+
     if (!$row) throw new Exception("Invalid color selected.");
     return $row->color_id;
 }
@@ -423,6 +456,7 @@ function process_images_for_row($files, $index, $product_id, $color_id, $product
 function process_single_variant_image($file, $product_id, $color_id, $productName)
 {
     global $_db;
+
     $uploadDir = '../../image/product/';
     if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
 
@@ -469,6 +503,7 @@ function cleanup_orphaned_data($product_id, $keptVariantIds, $keptColorIds)
         if (!empty($keptVariantIds)) {
             $placeholders = implode(',', array_fill(0, count($keptVariantIds), '?'));
             $deleteParams = array_merge([$product_id], $keptVariantIds);
+
             $sql = "DELETE FROM product_variant WHERE product_id = ? AND variant_id NOT IN ($placeholders)";
             $stmt = $_db->prepare($sql);
             $stmt->execute($deleteParams);
@@ -514,6 +549,7 @@ function delete_images_for_specific_color($product_id, $color_id)
 function delete_existing_images($product_id)
 {
     global $_db;
+
     $stmt = $_db->prepare("SELECT image_url FROM image WHERE product_id = ?");
     $stmt->execute([$product_id]);
     $oldImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -664,10 +700,12 @@ function validate_variant_safe_to_delete($variant_id, $sku)
         if (check_column_exists('order_item', 'variant_id')) {
             $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE variant_id = ?");
             $stmt->execute([$variant_id]);
+
             if ($stmt->fetchColumn() > 0) throw new Exception("Cannot delete variant ($sku): It exists in past orders.");
         } elseif (check_column_exists('order_item', 'sku')) {
             $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE sku = ?");
             $stmt->execute([$sku]);
+
             if ($stmt->fetchColumn() > 0) throw new Exception("Cannot delete variant ($sku): It exists in past orders.");
         }
     }
@@ -680,6 +718,7 @@ function validate_product_safe_to_delete($product_id)
     // 1. Status Check
     $stmt = $_db->prepare("SELECT COUNT(*) FROM product_variant WHERE product_id = ? AND product_status = 'Active'");
     $stmt->execute([$product_id]);
+
     if ($stmt->fetchColumn() > 0) {
         throw new Exception("Cannot delete product: It contains Active variants. Please set all to 'Inactive' first.");
     }
@@ -688,6 +727,7 @@ function validate_product_safe_to_delete($product_id)
     $stmt = $_db->prepare("SELECT COUNT(*) FROM cart_item WHERE product_id = ?");
     $stmt->execute([$product_id]);
     $count = $stmt->fetchColumn();
+
     if ($count > 0) {
         throw new Exception("Cannot delete product: It is currently inside $count customer shopping cart(s). Please set to 'Inactive'.");
     }
@@ -696,6 +736,7 @@ function validate_product_safe_to_delete($product_id)
     if (check_table_exists('order_item')) {
         $stmt = $_db->prepare("SELECT COUNT(*) FROM order_item WHERE product_id = ?");
         $stmt->execute([$product_id]);
+
         if ($stmt->fetchColumn() > 0) {
             throw new Exception("Cannot delete product: It exists in past orders. Deleting it will corrupt sales history. Please set to 'Inactive'.");
         }
@@ -705,15 +746,19 @@ function validate_product_safe_to_delete($product_id)
 function check_table_exists($tableName)
 {
     global $_db;
+
     $stmt = $_db->prepare("SHOW TABLES LIKE ?");
     $stmt->execute([$tableName]);
+
     return $stmt->rowCount() > 0;
 }
 
 function check_column_exists($tableName, $columnName)
 {
     global $_db;
+
     $stmt = $_db->prepare("SHOW COLUMNS FROM `$tableName` LIKE ?");
     $stmt->execute([$columnName]);
+
     return $stmt->rowCount() > 0;
 }

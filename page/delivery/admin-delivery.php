@@ -30,6 +30,7 @@ if ($search) {
             OR c.last_name LIKE :s
         ORDER BY d.delivery_date DESC
     ");
+
     $stmt->execute([':s' => "%$search%"]);
     $deliveries = $stmt->fetchAll();
 } else {

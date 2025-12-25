@@ -1,5 +1,6 @@
 <?php
 require '_base.php';
+
 $_title = 'Homepage';
 include 'layout/_head.php';
 include 'layout/_shop-header.php';
@@ -111,7 +112,7 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
 
     if (!empty($image_conditions)) {
         $sql_or = implode(' OR ', $image_conditions);
-        
+
         $sql = "SELECT DISTINCT p.product_id, p.name, p.price,
                 (
                     SELECT image_url 
@@ -146,12 +147,14 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
         $keywords = explode(' ', $q);
         $params = [];
         $conditions = [];
+
         foreach ($keywords as $word) {
             if (!empty($word)) {
                 $conditions[] = "p.name LIKE ?";
                 $params[] = "%$word%";
             }
         }
+
         if (!empty($conditions)) {
             $sql_strict = implode(' AND ', $conditions);
             $sql = "SELECT p.product_id, p.name, p.price,
@@ -173,6 +176,7 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
             $stmt->execute($params);
             $search_results = $stmt->fetchAll();
         }
+
         if (empty($search_results) && count($conditions) > 1) {
             $sql_broad = implode(' OR ', $conditions);
             $sql = "SELECT p.product_id, p.name, p.price,
@@ -193,6 +197,7 @@ if (isset($_GET['img_search']) && !empty($_GET['img_search'])) {
             $stmt = $_db->prepare($sql);
             $stmt->execute($params);
             $search_results = $stmt->fetchAll();
+
             if (!empty($search_results)) $search_title .= " (Similar Matches)";
         }
     }
@@ -207,24 +212,20 @@ if (!$is_search_mode) {
         'Female' => [
             'title' => 'Female Apparel',
             'link' => 'page/products/category.php?audience=Female',
-            'link' => 'page/products/category.php?audience=Female',
             'products' => getProducts($_db, 'audience_type', 'Female')
         ],
         'Male'   => [
             'title' => 'Male Apparel',
-            'link' => 'page/products/category.php?audience=Male',
             'link' => 'page/products/category.php?audience=Male',
             'products' => getProducts($_db, 'audience_type', 'Male')
         ],
         'Kids'   => [
             'title' => 'Kids Apparel',
             'link' => 'page/products/category.php?audience=Kids',
-            'link' => 'page/products/category.php?audience=Kids',
             'products' => getProducts($_db, 'audience_type', 'Kids')
         ],
         'Baby'   => [
             'title' => 'Baby Apparel',
-            'link' => 'page/products/category.php?audience=Baby',
             'link' => 'page/products/category.php?audience=Baby',
             'products' => getProducts($_db, 'audience_type', 'Baby')
         ]
@@ -240,6 +241,7 @@ if (!$is_search_mode) {
 
     // Add Recommended Badge
     $firstKey = array_key_first($sections);
+
     if ($scores[$firstKey] > 0) {
         $sections[$firstKey]['title'] .= ' <span style="font-size:11px; background:#5e3f44; color:white; padding:3px 8px; border-radius:10px; margin-left:10px; vertical-align:middle; text-transform:uppercase; letter-spacing:1px;">Recommended</span>';
     }
@@ -247,12 +249,12 @@ if (!$is_search_mode) {
 ?>
 
 <div class="shop-wrapper">
-
     <?php if ($is_search_mode): ?>
         <div class="shop-container" style="padding-top: 40px; min-height: 60vh;">
             <h2 class="section-title" style="margin-top: 0; text-align: left;">
                 <?php echo $search_title; ?>
             </h2>
+
             <a href="/Apparel4U/index.php" style="color:#777; text-decoration:none;">&larr; Back to Home</a>
 
             <?php if (!empty($search_results)): ?>
@@ -266,6 +268,7 @@ if (!$is_search_mode) {
                         $icon_class   = $is_fav ? 'fa-solid' : 'fa-regular';
                         $icon_color   = $is_fav ? '#dc3545' : '#ccc';
                         ?>
+
                         <a href="page/products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
                                 <button class="wishlist-btn <?php echo $active_class; ?>"
@@ -273,6 +276,7 @@ if (!$is_search_mode) {
                                     <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                 </button>
                             </div>
+
                             <div class="card-info">
                                 <div class="card-title"><?php echo $p->name; ?></div>
                                 <div class="card-price">RM <?php echo number_format($p->price, 2); ?></div>
@@ -288,19 +292,20 @@ if (!$is_search_mode) {
                 </div>
             <?php endif; ?>
         </div>
-
     <?php else: ?>
         <div class="hero-banner">
-            <img src="image/product/testjeans.jpg" alt="Hero Banner">
+            <img src="image/testjeans.jpg" alt="Hero Banner">
             <div class="hero-overlay"></div>
         </div>
 
         <?php foreach ($sections as $key => $sec): ?>
             <div id="<?php echo strtolower($key); ?>-section">
                 <h2 class="section-title"><?php echo $sec['title']; ?></h2>
+
                 <div class="see-all-container">
                     <a href="<?php echo $sec['link']; ?>" class="see-all-btn">See All <?php echo $key; ?> Products</a>
                 </div>
+
                 <div class="product-grid">
                     <?php
                     foreach ($sec['products'] as $p):
@@ -329,22 +334,18 @@ if (!$is_search_mode) {
                                         <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
                                     </button>
                                 <?php endif; ?>
-
                             </div>
 
                             <div class="card-info">
                                 <div class="card-title"><?php echo $p->name; ?></div>
                                 <div class="card-price">RM <?php echo number_format($p->price, 2); ?></div>
                             </div>
-
                         </div>
                     <?php endforeach; ?>
                 </div>
             </div>
         <?php endforeach; ?>
-
     <?php endif; ?>
-
 </div>
 
 <script>

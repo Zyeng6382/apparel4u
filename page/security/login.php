@@ -14,7 +14,7 @@ if (!isset($_SESSION['login_attempts'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim($_POST['email']);
     $password = $_POST['password'];
-    $remember = isset($_POST['remember']); // Remember Me checkbox
+    $remember = isset($_POST['remember']);
 
     // Check if user is temporarily blocked due to failed attempts
     if ($_SESSION['login_attempts'] >= $max_attempts && (time() - $_SESSION['last_attempt_time'] < $lockout_time)) {

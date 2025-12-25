@@ -1,7 +1,7 @@
 <?php
 require '../../_base.php';
 
-auth('Customer');
+auth('Admin', 'Customer');
 
 header('Content-Type: application/json');
 

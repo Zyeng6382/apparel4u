@@ -6,13 +6,13 @@
  * Delivery ID format: DEL-001, DEL-002, ...
  */
 
-require '../../_base.php'; // adjust path if needed
+require '../../_base.php';
 
 auth('Customer');
 
 try {
     // 1. Default admin (must exist in admin table)
-    $defaultAdminId = 'ADMN-01'; // change if needed
+    $defaultAdminId = 'ADMN-01';
 
     // 2. Get all orders that do NOT have a delivery
     $stmt = $_db->prepare("
@@ -21,6 +21,7 @@ try {
         LEFT JOIN delivery d ON o.order_id = d.order_id
         WHERE d.order_id IS NULL
     ");
+
     $stmt->execute();
     $ordersWithoutDelivery = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -55,7 +56,7 @@ try {
 
     foreach ($ordersWithoutDelivery as $orderId) {
         $currentMax++;
-        $deliveryId = 'DEL-' . str_pad($currentMax, 3, '0', STR_PAD_LEFT);
+        $deliveryId = generate_new_id('delivery', 'delivery_id', 'DEL-');
         $deliveryDate = date('Y-m-d');
 
         $insert->execute([

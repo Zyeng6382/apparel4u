@@ -6,7 +6,6 @@ auth('Customer');
 $current_user_id = $_user['id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     $upgrade_level  = $_POST['upgrade_level'] ?? '';
     $amount         = floatval($_POST['amount'] ?? 0);
     $payment_method = $_POST['payment_method'] ?? 'Unknown';
@@ -14,11 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($upgrade_level)) {
         die("Error: Upgrade level data is missing. Database update aborted to prevent data loss.");
     }
+
     try {
         $_db->beginTransaction();
 
-        $pay_id = generate_new_id('payment', 'payment_id', 'PAY');
-        $inv_id = generate_new_id('e_invoice', 'invoice_id', 'INV');
+        $pay_id = generate_new_id('payment', 'payment_id', 'PAY-');
+        $inv_id = generate_new_id('e_invoice', 'invoice_id', 'INV-');
 
         $stmt = $_db->prepare("INSERT INTO payment (payment_id, method, status, order_id) VALUES (?, ?, 'Successful', NULL)");
         $stmt->execute([$pay_id, $payment_method]);
@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 alert('Payment Successful! You are now a $upgrade_level member.');
                 window.location.href = '../../page/member/profile.php'; 
               </script>";
+
         exit();
     } catch (Exception $e) {
         $_db->rollBack();
@@ -43,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $level_display = $_GET['level'] ?? 'Gold';
+
 if (empty($level_display)) {
     $level_display = 'Gold';
 }
@@ -139,7 +141,6 @@ include '../../layout/_shop-header.php';
     </div>
 
     <form method="POST" id="upgradeForm">
-
         <input type="hidden" name="upgrade_level" value="<?php echo htmlspecialchars($level_display); ?>">
         <input type="hidden" name="amount" value="<?php echo htmlspecialchars($price_display); ?>">
 
@@ -156,11 +157,13 @@ include '../../layout/_shop-header.php';
                 <label>Card Number</label>
                 <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19">
             </div>
+
             <div style="display:flex; gap:15px;">
                 <div class="form-group" style="flex:1">
                     <label>Expiry</label>
                     <input type="text" class="form-control" placeholder="MM/YY">
                 </div>
+
                 <div class="form-group" style="flex:1">
                     <label>CVC</label>
                     <input type="text" class="form-control" placeholder="123">

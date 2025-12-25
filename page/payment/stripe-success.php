@@ -1,6 +1,5 @@
 <?php
-// page/member/stripe_success.php
-require '../../_base.php';
+require_once __DIR__ . '/../../_base.php';
 
 auth('Customer');
 
@@ -21,32 +20,10 @@ $admin_id       = 'ADMN-01';
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 $current_user_id = $_user['id'] ?? $_user['customer_id'] ?? $_SESSION['user']['id'] ?? null;
 
-function generate_next_id($pdo, $prefix, $table, $column)
-{
-    $stmt = $pdo->prepare("SELECT $column FROM `$table` 
-                           WHERE $column REGEXP ? 
-                           ORDER BY LENGTH($column) DESC, $column DESC 
-                           LIMIT 1");
-
-    $pattern = "^" . $prefix . "-[0-9]+$";
-    $stmt->execute([$pattern]);
-
-    $last_id = $stmt->fetchColumn();
-
-    if ($last_id) {
-        $num = intval(substr($last_id, strlen($prefix) + 1));
-        $new_num = $num + 1;
-    } else {
-        $new_num = 1;
-    }
-
-    return sprintf("%s-%03d", $prefix, $new_num);
-}
-
-$order_id   = generate_next_id($_db, 'ORD', 'order', 'order_id');
-$pay_id     = generate_next_id($_db, 'PAY', 'payment', 'payment_id');
-$del_id     = generate_next_id($_db, 'DEL', 'delivery', 'delivery_id');
-$inv_id     = generate_next_id($_db, 'INV', 'e_invoice', 'invoice_id');
+$order_id   = generate_new_id('order', 'order_id', 'ORD-');
+$pay_id     = generate_new_id('payment', 'payment_id', 'PAY-');
+$del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-');
+$inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-');
 
 // 3. Calculate Amount
 $total_amount = 0;
@@ -59,6 +36,7 @@ foreach ($purchased_keys_arr as $key) {
         $total_qty += $item['qty'];
     }
 }
+
 $final_total = ($total_amount + 10) - $discount;
 
 try {
@@ -72,69 +50,116 @@ try {
     if (!$cart_row) {
         throw new Exception("Cart not found for this customer.");
     }
+
     $cart_id = $cart_row->cart_id;
 
-    // Order table
+    // Insert Order
     $stmt = $_db->prepare("INSERT INTO `order` (order_id, date_time, total_qty, total_amount, cart_id) VALUES (?, NOW(), ?, ?, ?)");
     $stmt->execute([$order_id, $total_qty, $final_total, $cart_id]);
 
-    // Payment table
-    $stmt = $_db->prepare("INSERT INTO payment (payment_id, order_id, method, status) VALUES (?, ?, ?, ?)");
+    // Insert Payment
+    $stmt = $_db->prepare("INSERT INTO `payment` (payment_id, order_id, method, status) VALUES (?, ?, ?, ?)");
     $stmt->execute([$pay_id, $order_id, $payment_method, 'Successful']);
 
-    // Delivery Table 
+    // Insert Delivery
     $del_date = date('Y-m-d', strtotime('+3 days'));
-    $stmt = $_db->prepare("INSERT INTO delivery (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");
+    $stmt = $_db->prepare("INSERT INTO `delivery` (delivery_id, delivery_date, status, admin_id, order_id) VALUES (?, ?, 'Preparing', ?, ?)");
     $stmt->execute([$del_id, $del_date, $admin_id, $order_id]);
 
-    // Invoice Table 
-    $stmt = $_db->prepare("INSERT INTO e_invoice (invoice_id, balance, payment_id) VALUES (?, ?, ?)");
+    // Insert Invoice
+    $stmt = $_db->prepare("INSERT INTO `e_invoice` (invoice_id, balance, payment_id) VALUES (?, ?, ?)");
     $stmt->execute([$inv_id, $final_total, $pay_id]);
 
-    // Process Order Items & Inventory
-    foreach ($purchased_keys_arr as $key) {
-        if (isset($_SESSION['cart'][$key])) {
-            $item = $_SESSION['cart'][$key];
+    // ===================================
+    // Process Order Items & Inventory 
+    // ===================================
+    $stmt_item = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty, variant_id) VALUES (?, ?, ?, ?)");
+    $stmt_color = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
+    $stmt_find_variant = $_db->prepare("SELECT variant_id FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ? LIMIT 1");
+    $stmt_stock = $_db->prepare("
+        UPDATE product_variant 
+        SET product_qty = product_qty - ? 
+        WHERE product_id = ? AND color_id = ? AND size = ? AND product_qty >= ?
+    ");
 
-            // Insert order_item
-            $stmt = $_db->prepare("INSERT INTO order_item (order_id, product_id, order_qty) VALUES (?, ?, ?)");
-            $stmt->execute([$order_id, $item['product_id'], $item['qty']]);
+    if (isset($_SESSION['cart'])) {
+        foreach ($purchased_keys_arr as $k) {
+            if (isset($_SESSION['cart'][$k])) {
+                $item = $_SESSION['cart'][$k];
+                $pid   = $item['product_id'];
+                $qty   = $item['qty'];
+                $color = $item['color'];
+                $size  = $item['size'];
 
-            // Deduct Inventory
-            $stmt = $_db->prepare("
-                UPDATE product_variant pv
-                JOIN product_color pc ON pv.color_id = pc.color_id
-                SET pv.product_qty = pv.product_qty - ?
-                WHERE pv.product_id = ? AND pc.color_name = ? AND pv.size = ?
-            ");
-            $stmt->execute([$item['qty'], $item['product_id'], $item['color'], $item['size']]);
+                // --- Get Color ID ---
+                $stmt_color->execute([$color]);
+                $color_id = $stmt_color->fetchColumn();
+
+                if (!$color_id) {
+                    die("Stripe Success Error: Cannot find Color ID for '$color'.");
+                }
+
+                // --- Get Variant ID ---
+                $stmt_find_variant->execute([$pid, $color_id, $size]);
+                $real_variant_id = $stmt_find_variant->fetchColumn();
+
+                if (!$real_variant_id) {
+                    die("Stripe Success Error: Cannot find Variant ID for Product: $pid, Color: $color, Size: $size.");
+                }
+
+                // --- Deduct Inventory ---
+                $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
+
+                // --- Save order_item ---
+                $stmt_item->execute([$order_id, $pid, $qty, $real_variant_id]);
+            }
         }
     }
 
-    // Clear Cart Items
+    // Clear Cart 
     $stmt = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ?");
     $stmt->execute([$cart_id]);
 
+    $voucher_code_used = $_GET['voucher'] ?? '';
+
+    if (!empty($voucher_code_used) && $voucher_code_used !== 'DISCOUNT' && $current_user_id) {
+        $stmt_voucher = $_db->prepare("UPDATE customer_voucher SET is_use = 1 WHERE customer_id = ? AND voucher_id = ?");
+        $stmt_voucher->execute([$current_user_id, $voucher_code_used]);
+
+        if ($stmt_voucher->rowCount() == 0) {
+            try {
+                $stmt_insert_v = $_db->prepare("INSERT INTO customer_voucher (customer_id, voucher_id, is_use) VALUES (?, ?, 1)");
+                $stmt_insert_v->execute([$current_user_id, $voucher_code_used]);
+            } catch (Exception $e) {
+            }
+        }
+    }
+
     $_db->commit();
-    $_SESSION['cart'] = [];
+
+    foreach ($purchased_keys_arr as $keyToDelete) {
+        if (isset($_SESSION['cart'][$keyToDelete])) {
+            unset($_SESSION['cart'][$keyToDelete]);
+        }
+    }
 } catch (Exception $e) {
     if ($_db->inTransaction()) {
         $_db->rollBack();
     }
+
     die("Order Processing Error: " . $e->getMessage());
 }
 
 $current_date = date("d M Y, h:i A");
-
-$current_date_display = $current_date;   
-$db_method            = $payment_method; 
-$display_date   = $current_date; 
+$current_date_display = $current_date;
+$db_method            = $payment_method;
+$display_date   = $current_date;
 $display_method = $payment_method;
 
 $_title = 'Payment Successful';
-include '../../layout/_head.php';
-include '../../layout/_shop-header.php';
-include '../../page/e-invoice/invoice.php'
+include_once '../../layout/_head.php';
+include_once '../../layout/_shop-header.php';
+include_once '../e-invoice/invoice.php';
 ?>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

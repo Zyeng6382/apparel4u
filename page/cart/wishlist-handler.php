@@ -8,7 +8,6 @@ header('Content-Type: application/json');
 $customer_id = $_user['id'];
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['product_id'])) {
-
     $product_id = $_POST['product_id'];
 
     // CHECK IF ALREADY FAVORITED
@@ -27,5 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['product_id'])) {
         $insert->execute([$customer_id, $product_id]);
         echo json_encode(['status' => 'added']);
     }
+
     exit();
 }

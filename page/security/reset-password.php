@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $_db->prepare(
             "UPDATE $table SET password = :pw WHERE email = :email"
         );
+
         $stmt->execute([
             'pw'    => $hash,
             'email' => $data->email
