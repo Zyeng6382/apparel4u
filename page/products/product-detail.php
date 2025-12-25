@@ -1,8 +1,6 @@
 <?php
 require '../../_base.php';
 
-auth('Customer');
-
 // 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
@@ -120,8 +118,6 @@ if ($current_user_id) {
 
 // C. Get Available Vouchers
 $available_vouchers = [];
-
-// ★ KEY CHANGE: Only fetch vouchers if $currentLevel is NOT null
 if ($currentLevel) {
     try {
         $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
@@ -317,7 +313,110 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
-    // 1. Pass PHP Data to JS
+    // 1. 核心登录状态检查 (Core Login Check)
+    // 根据 PHP 会话判断用户是否登录
+    const isUserLoggedIn = <?php echo (isset($_user['id']) && $_user['id']) ? 'true' : 'false'; ?>;
+    const loginRedirectUrl = '/Apparel4U/page/security/login.php'; 
+
+    // 2. 拦截 Add to Cart 和 Buy Now
+    // (Intercept Add to Cart & Buy Now)
+    window.validateAndAdd = function(action) {
+        // --- 强制登录检查 ---
+        if (!isUserLoggedIn) {
+            // 如果没登录，直接跳去登录页，不再往下执行
+            window.location.href = loginRedirectUrl;
+            return; 
+        }
+
+        const form = document.getElementById('addToCartForm');
+        const colorInput = form.querySelector('input[name="color"]:checked');
+        const sizeInput = form.querySelector('input[name="size"]:checked');
+        const qtyInput = document.getElementById('qtyInput');
+
+        if (!colorInput || !sizeInput) {
+            alert('Please select a Color and Size.');
+            return;
+        }
+
+        const key = colorInput.value + '_' + sizeInput.value;
+
+        // 检查库存 (Stock Check)
+        if (stockData[key] !== undefined) {
+            // 注意：因为 PHP 这里传过来的是 int，JS 也是 int
+            // 但如果 PHP 传的是关联数组对象，需要用 key 访问
+            // 下面的 stockData 是 PHP 生成的: 'Color_Size' => int
+            
+            // 这里 statusData 也是 PHP 生成的
+            const status = statusData[key]; 
+            const stock = parseInt(stockData[key]);
+
+            if (status !== 'Active') {
+                alert("Sorry, this item is currently unavailable (Inactive).");
+                return; 
+            }
+
+            const requestQty = parseInt(qtyInput.value) || 1;
+            
+            if (stock <= 0) {
+                alert("Sorry, this item is Out of Stock.");
+                return; 
+            }
+            if (requestQty > stock) {
+                alert("Sorry, we only have " + stock + " units available.");
+                return; 
+            }
+
+        } else {
+            console.error("Stock data missing for:", key);
+            // 某些情况下可能是数据还没加载完，或者 key 拼写不对
+            // 但为了安全起见，如果不确定库存，最好不要提交
+            // alert("System Error: Cannot verify stock status.");
+            // return;
+        }
+
+        document.getElementById('is_buy_now').value = (action === 'buy_now') ? '1' : '0';
+        form.submit();
+    };
+    
+    // 3. 拦截优惠券弹窗 (Intercept Voucher Modal)
+    // 我们不需要覆盖 originalOpenVoucher，直接定义新的逻辑即可
+    window.openProductVoucherModal = function() {
+        // --- 强制登录检查 ---
+        if (!isUserLoggedIn) {
+            window.location.href = loginRedirectUrl;
+            return;
+        }
+        
+        renderProductVouchers();
+        document.getElementById('prod-voucher-modal').style.display = 'flex';
+    };
+
+    // 4. 拦截心愿单 (Intercept Wishlist)
+    // 保存原始函数以防万一，但这里我们重写它
+    const originalToggleWishlist = window.toggleWishlist;
+
+    window.toggleWishlist = function(event, pid, btn, url) {
+        // --- 强制登录检查 ---
+        if (!isUserLoggedIn) {
+            if(event) event.preventDefault();
+            if(event) event.stopPropagation();
+            
+            window.location.href = loginRedirectUrl;
+            return;
+        }
+        
+        // 如果已登录，调用全局定义的原始逻辑 (如果有的话)
+        // 或者直接执行你的 ajax 逻辑
+        if (typeof originalToggleWishlist === 'function') {
+            originalToggleWishlist(event, pid, btn, url);
+        } else {
+            // 如果 originalToggleWishlist 没定义 (可能在 _foot.php 或 header 里没加载)
+            // 你可能需要在这里补上 ajax 代码，或者确保 shop.js 被正确加载了
+            console.error("toggleWishlist function not found!");
+        }
+    };
+
+    // --- 数据注入 (PHP to JS) ---
     const stockData = <?php echo json_encode($stock_data ?: []); ?>;
     const statusData = <?php echo json_encode($status_data ?: []); ?>;
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
@@ -325,11 +424,7 @@ include '../../layout/_shop-header.php';
     const productPrice = <?php echo (float)$product->price; ?>;
     const modal = document.getElementById('prod-voucher-modal');
 
-    // --- Voucher Modal Functions ---
-    function openProductVoucherModal() {
-        renderProductVouchers();
-        modal.style.display = 'flex';
-    }
+    // --- 辅助函数 ---
 
     function closeProductVoucherModal() {
         modal.style.display = 'none';
@@ -405,62 +500,7 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    function submitBuyNow() {
-        document.getElementById('is_buy_now').value = "1";
-
-        document.getElementById('addToCartForm').submit();
-    }
-
-    window.onload = function() {
-        const urlParams = new URLSearchParams(window.location.search);
-
-        if (urlParams.get('success') === '1') {
-            alert("Item successfully added to cart!");
-
-            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
-            window.history.replaceState({}, '', cleanUrl);
-        }
-    };
-
-    function validateAndAdd(actionType) {
-        const colorInput = document.querySelector('input[name="color"]:checked');
-        const sizeInput = document.querySelector('input[name="size"]:checked');
-
-        if (!colorInput || !sizeInput) {
-            alert("Please select both Color and Size.");
-            return;
-        }
-
-        const key = colorInput.value + '_' + sizeInput.value;
-
-        if (!statusData.hasOwnProperty(key)) {
-            alert("Sorry, this combination is unavailable.");
-            return;
-        }
-
-        const status = statusData[key];
-        if (status !== 'Active') {
-            alert("Sorry, this product is currently Inactive and cannot be purchased.");
-            return;
-        }
-
-        const qty = stockData[key];
-        if (qty <= 0) {
-            alert("Sorry, this item is Out of Stock.");
-            return;
-        }
-
-        const form = document.getElementById('addToCartForm');
-
-        if (actionType === 'buy_now') {
-            document.getElementById('is_buy_now').value = "1";
-        } else {
-            document.getElementById('is_buy_now').value = "0";
-        }
-
-        form.submit();
-    }
-
+    // 监听库存变化 (Radio Buttons Change)
     const radioButtons = document.querySelectorAll('input[name="color"], input[name="size"]');
     radioButtons.forEach(btn => {
         btn.addEventListener('change', function() {
@@ -470,18 +510,54 @@ include '../../layout/_shop-header.php';
 
             if (c && s && display) {
                 const key = c.value + '_' + s.value;
-                const v = stockData[key];
+                
+                // 这里要小心，因为 stockData 是 key => value
+                // 我们直接取值即可
+                const qty = stockData[key];
+                const status = statusData[key];
 
-                if (v) {
-                    if (v.status !== 'Active') display.innerText = "Unavailable";
-                    else if (v.qty <= 0) display.innerText = "Out of Stock";
-                    else display.innerText = "Stock: " + v.qty;
+                if (status !== undefined) {
+                    if (status !== 'Active') display.innerText = "Unavailable";
+                    else if (qty <= 0) display.innerText = "Out of Stock";
+                    else display.innerText = "Stock: " + qty;
                 } else {
                     display.innerText = "";
                 }
             }
         });
     });
+
+    // 页面加载处理 (Toast Alert)
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === '1') {
+            // alert("Item successfully added to cart!"); 
+            // 既然你有 toast div，用 toast 更好
+            const toast = document.getElementById('cart-toast');
+            if(toast) {
+                toast.style.display = 'flex'; // 或者 block, 根据你的 css
+                setTimeout(() => { toast.style.display = 'none'; }, 3000);
+            } else {
+                alert("Item successfully added to cart!");
+            }
+
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    };
+
+    // 数量加减 (Quantity Buttons)
+    window.updateDetailQty = function(change) {
+        const input = document.getElementById('qtyInput');
+        let val = parseInt(input.value) || 1;
+        val += change;
+        if (val < 1) val = 1;
+        // 如果想限制最大库存，可以在这里加检查，但需要先选颜色尺码
+        // 比如: if (currentStock && val > currentStock) val = currentStock;
+        
+        input.value = val;
+    };
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

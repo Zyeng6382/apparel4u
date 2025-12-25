@@ -67,13 +67,20 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
             <a href="/Apparel4U/page/cart/cart.php" class="icon-btn cart-icon">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <?php
-                $total_qty = 0;
-                if (isset($_SESSION['cart'])) {
-                    foreach ($_SESSION['cart'] as $item) $total_qty += $item['qty'];
+                $db_cart_count = 0;
+
+                if (isset($_user['id'])) {
+                    $sql_count = "SELECT SUM(ci.cart_qty) 
+                                  FROM cart_item ci
+                                  JOIN cart c ON ci.cart_id = c.cart_id
+                                  WHERE c.customer_id = ?";
+                    $stmt_count = $_db->prepare($sql_count);
+                    $stmt_count->execute([$_user['id']]);
+                    $db_cart_count = (int)$stmt_count->fetchColumn();
                 }
                 ?>
                 <span class="cart-count">
-                    <?php echo get_active_cart_count(); ?>
+                    <?php echo $db_cart_count; ?>
                 </span>
             </a>
         <?php endif; ?>

@@ -207,67 +207,67 @@ function getUserLevel() {
     return levelElement ? levelElement.getAttribute('data-level').trim() : 'Bronze';
 }
 
-function renderVouchers() {
-    const listContainer = document.getElementById('voucher-list-container');
-    if (!listContainer) return;
+// function renderVouchers() {
+//     const listContainer = document.getElementById('voucher-list-container');
+//     if (!listContainer) return;
 
-    listContainer.innerHTML = '';
+//     listContainer.innerHTML = '';
 
-    // Get Subtotal for Min Spend Check
-    const subtotal = parseFloat(document.getElementById('server-subtotal').value) || 0;
+//     // Get Subtotal for Min Spend Check
+//     const subtotal = parseFloat(document.getElementById('server-subtotal').value) || 0;
 
-    if (dbAvailableVouchers.length > 0) {
-        dbAvailableVouchers.forEach(v => {
-            // Check if ID is in the used list
-            const isUsed = dbUsedIds.includes(v.id);
-            // Check Min Spend
-            const notEligible = subtotal < v.min_spend;
+//     if (dbAvailableVouchers.length > 0) {
+//         dbAvailableVouchers.forEach(v => {
+//             // Check if ID is in the used list
+//             const isUsed = dbUsedIds.includes(v.id);
+//             // Check Min Spend
+//             const notEligible = subtotal < v.min_spend;
 
-            let btnText = "Apply";
-            let btnState = "";
-            let opacity = "1";
+//             let btnText = "Apply";
+//             let btnState = "";
+//             let opacity = "1";
 
-            if (isUsed) {
-                btnText = "Redeemed";
-                btnState = "disabled";
-                opacity = "0.5";
-            } else if (notEligible) {
-                btnText = `Min RM${v.min_spend}`;
-                btnState = "disabled";
-                opacity = "0.5";
-            }
+//             if (isUsed) {
+//                 btnText = "Redeemed";
+//                 btnState = "disabled";
+//                 opacity = "0.5";
+//             } else if (notEligible) {
+//                 btnText = `Min RM${v.min_spend}`;
+//                 btnState = "disabled";
+//                 opacity = "0.5";
+//             }
 
-            const div = document.createElement('div');
-            div.className = 'styled-voucher-box';
-            div.style.padding = "10px";
-            div.style.marginBottom = "10px";
+//             const div = document.createElement('div');
+//             div.className = 'styled-voucher-box';
+//             div.style.padding = "10px";
+//             div.style.marginBottom = "10px";
 
-            div.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <strong style="color:#5e3f44">${v.label}</strong><br>
-                        <small style="color:#777">Min Spend: RM ${v.min_spend.toFixed(2)}</small>
-                    </div>
-                    <button type="button" 
-                        style="background:#5e3f44; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; opacity:${opacity}"
-                        onclick="selectVoucher(${v.id})" 
-                        ${btnState}>
-                        ${btnText}
-                    </button>
-                </div>`;
-            listContainer.appendChild(div);
-        });
-    } else {
-        listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
-    }
+//             div.innerHTML = `
+//                 <div style="display:flex; justify-content:space-between; align-items:center;">
+//                     <div>
+//                         <strong style="color:#5e3f44">${v.label}</strong><br>
+//                         <small style="color:#777">Min Spend: RM ${v.min_spend.toFixed(2)}</small>
+//                     </div>
+//                     <button type="button" 
+//                         style="background:#5e3f44; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; opacity:${opacity}"
+//                         onclick="selectVoucher(${v.id})" 
+//                         ${btnState}>
+//                         ${btnText}
+//                     </button>
+//                 </div>`;
+//             listContainer.appendChild(div);
+//         });
+//     } else {
+//         listContainer.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No vouchers available for ' + currentUserLevel + ' members.</p>';
+//     }
 
-    if (sessionVoucherId && sessionVoucherId !== '') {
-        console.log("Auto-selecting voucher from session:", sessionVoucherId);
-        setTimeout(() => {
-            selectVoucher(sessionVoucherId);
-        }, 100);
-    }
-}
+//     if (sessionVoucherId && sessionVoucherId !== '') {
+//         console.log("Auto-selecting voucher from session:", sessionVoucherId);
+//         setTimeout(() => {
+//             selectVoucher(sessionVoucherId);
+//         }, 100);
+//     }
+// }
 
 window.selectVoucher = function (id) {
     console.log("Voucher ID:", id);
@@ -844,7 +844,57 @@ window.showAllWishlist = function () {
     if (btn) btn.style.display = 'none';
 };
 
-function submitBuyNow() {
-    document.getElementById('is_buy_now').value = "1";
-    document.getElementById('addToCartForm').submit();
+// function submitBuyNow() {
+//     document.getElementById('is_buy_now').value = "1";
+//     document.getElementById('addToCartForm').submit();
+// }
+function getCart() {
+    const cart = localStorage.getItem('myCart');
+    return cart ? JSON.parse(cart) : [];
+}
+
+// 2. 保存购物车数据
+function saveCart(cart) {
+    localStorage.setItem('myCart', JSON.stringify(cart));
+}
+
+// 3. 核心功能：加入购物车 (支持 Buy Now 和 Add to Cart)
+function addToCart(product, isBuyNow = false) {
+    let cart = getCart();
+
+    // --- 关键逻辑开始 ---
+    // 我们用 .find() 去寻找购物车里有没有“完全一样”的商品
+    let existingItem = cart.find(item => 
+        item.id === product.id && 
+        item.color === product.color && 
+        item.size === product.size
+    );
+
+    if (existingItem) {
+        // 情况 A: 找到了！同款同色同码
+        // 我们只增加数量，不新增一行
+        existingItem.quantity += 1; 
+        console.log("数量已更新: " + existingItem.quantity);
+    } else {
+        // 情况 B: 没找到（或者是同款但不同色/码）
+        // 我们作为新的一行 Push 进去
+        // 确保新商品初始数量为 1
+        product.quantity = 1; 
+        cart.push(product);
+        console.log("新商品已加入");
+    }
+    // --- 关键逻辑结束 ---
+
+    // 保存回 LocalStorage
+    saveCart(cart);
+
+    // 4. 根据是否是 Buy Now 决定去向
+    if (isBuyNow) {
+        // 如果是 Buy Now，直接去 Payment
+        // 此时购物车里数量已经 +1 了，用户Cancel也不怕，当作他刚才加入购物车的
+        window.location.href = 'payment.html';
+    } else {
+        // 如果只是 Add to Cart，提示一下
+        alert("Item added to cart successfully!");
+    }
 }
