@@ -70,17 +70,27 @@ include '../../layout/_shop-header.php';
     <form method="POST" class="form">
         <div class="form-group">
             <label for="password">New Password</label>
-            <input type="password" id="password" name="password" placeholder="********" required>
+
+            <div class="password-input">
+                <input type="password" id="password" name="password" placeholder="********" required>
+                <span class="toggle-password" onclick="togglePassword(this)">👁</span>
+            </div>
         </div>
 
         <div class="form-group">
             <label for="confirm_password">Confirm Password</label>
-            <input type="password" id="confirm_password" name="confirm_password" placeholder="********" required>
+
+            <div class="password-input">
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="********" required>
+                <span class="toggle-password" onclick="togglePassword(this)">👁</span>
+            </div>
         </div>
 
         <button class="form-button">Reset Password</button>
     </form>
 </div>
+
+<script src="/Apparel4U/js/password.js"></script>
 
 </body>
 

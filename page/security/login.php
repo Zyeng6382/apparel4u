@@ -116,7 +116,11 @@ include '../../layout/_shop-header.php';
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="********" required>
+
+            <div class="password-input">
+                <input type="password" id="password" name="password" placeholder="********" required>
+                <span class="toggle-password" onclick="togglePassword(this)">👁</span>
+            </div>
         </div>
 
         <div class="form-group" style="display:flex; flex-direction:row; gap:10px;">
@@ -141,6 +145,7 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script src="/Apparel4U/js/password.js"></script>
 
 </body>
 
