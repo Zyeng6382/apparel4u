@@ -83,6 +83,15 @@ include '../../layout/_shop-header.php';
                 </select>
             </div>
 
+            <div>
+                <input type="text"
+                    id="searchInput"
+                    placeholder="Search name or SKU..."
+                    value="">
+
+                <button type="button" class="btn-small" onclick="applyFilters()">Search</button>
+            </div>
+
             <div style="flex: 1;"></div>
             <div class="item-count">
                 <span id="totalItems">0</span> items found
@@ -117,9 +126,7 @@ include '../../layout/_shop-header.php';
             </table>
         </div>
         <div class="pagination-wrapper">
-
-            <div id="paginationContainer"></div>
-
+            <div id="paginationContainer" class="pagination-container"></div>
             <div class="rows-per-page">
                 <select id="rowsPerPage" class="table-select">
                     <option value="10">10 / page</option>
@@ -128,7 +135,6 @@ include '../../layout/_shop-header.php';
                     <option value="100">100 / page</option>
                 </select>
             </div>
-
         </div>
     </div>
 </div>

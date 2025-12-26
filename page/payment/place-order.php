@@ -23,7 +23,6 @@ if ($_POST['payment_method'] === 'TNG') {
             alert('Invalid Touch \'n Go phone number format.');
             window.history.back();
         </script>";
-
         exit();
     }
 }
@@ -31,12 +30,12 @@ if ($_POST['payment_method'] === 'TNG') {
 $fullname       = $_POST['fullname'] ?? 'Customer';
 $address        = $_POST['address'] ?? 'Self Collect';
 $payment_method = $_POST['payment_method'] ?? 'COD';
+
 $final_total    = floatval($_POST['final_total'] ?? 0);
 $discount       = floatval($_POST['discount_amount'] ?? 0);
 $purchased_keys_str = $_POST['purchased_keys'] ?? '';
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 
-// Ensure we have a User ID
 $current_user_id = $_user['id'];
 
 try {
@@ -48,24 +47,42 @@ try {
     $cart_id = $stmt->fetchColumn();
 
     if (!$cart_id) {
-        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
+        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-', 7);
         $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
         $stmt->execute([$cart_id, $current_user_id]);
     }
 
     // --- GENERATE IDs ---
-    $order_id   = generate_new_id('order', 'order_id', 'ORD-');
-    $pay_id     = generate_new_id('payment', 'payment_id', 'PAY-');
-    $del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-');
-    $inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-');
+    $order_id   = generate_new_id('order', 'order_id', 'ORD-', 7);
+    $pay_id     = generate_new_id('payment', 'payment_id', 'PAY-', 7);
+    $del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-', 7);
+    $inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-', 7);
     $admin_id   = 'ADMN-01';
 
-    // --- CALCULATE TOTAL QTY ---
+    $purchased_keys_str = $_POST['purchased_keys'] ?? '';
+    $purchased_keys_arr = explode(',', $purchased_keys_str);
+    $checkout_mode = $_POST['checkout_mode'] ?? 'cart';
+    $items_to_process = [];
     $total_qty_count = 0;
-    if (isset($_SESSION['cart'])) {
-        foreach ($purchased_keys_arr as $k) {
-            if (isset($_SESSION['cart'][$k])) {
-                $total_qty_count += $_SESSION['cart'][$k]['qty'];
+
+    if ($checkout_mode == 'buy_now') {
+        // === Buy Now ===
+        if (isset($_SESSION['direct_checkout_item'])) {
+            $item = $_SESSION['direct_checkout_item'];
+            $items_to_process[] = $item;
+            $total_qty_count = $item['qty'];
+        } else {
+            die("Error: Session expired. Please try again.");
+        }
+    } else {
+        // === Cart ===
+        if (isset($_SESSION['cart'])) {
+            foreach ($purchased_keys_arr as $k) {
+                if (isset($_SESSION['cart'][$k])) {
+                    $item = $_SESSION['cart'][$k];
+                    $items_to_process[] = $item;
+                    $total_qty_count += $item['qty'];
+                }
             }
         }
     }
@@ -89,43 +106,40 @@ try {
             WHERE product_id = ? AND color_id = ? AND size = ? AND product_qty >= ?
         ");
 
-        foreach ($purchased_keys_arr as $k) {
-            if (isset($_SESSION['cart'][$k])) {
-                $item = $_SESSION['cart'][$k];
-                $pid   = $item['product_id'];
-                $qty   = $item['qty'];
-                $color = $item['color'];
-                $size  = $item['size'];
+        foreach ($items_to_process as $item) {
 
-                $stmt_color->execute([$color]);
-                $color_id = $stmt_color->fetchColumn();
+            $pid   = $item['product_id'];
+            $qty   = $item['qty'];
+            $color = $item['color'];
+            $size  = $item['size'];
 
-                if (!$color_id) {
-                    die("Error: Color not found in DB. Color: $color");
-                }
+            $stmt_color->execute([$color]);
+            $color_id = $stmt_color->fetchColumn();
 
-                $stmt_find_variant->execute([$pid, $color_id, $size]);
-                $real_variant_id = $stmt_find_variant->fetchColumn();
+            if (!$color_id) {
+                die("Error: Color not found in DB. Color: $color");
+            }
 
-                if (!$real_variant_id) {
-                    die("Data Error: Cannot find Variant ID for Product: $pid, Color: $color (ID: $color_id), Size: $size. Please remove this item from cart and add again.");
-                }
+            $stmt_find_variant->execute([$pid, $color_id, $size]);
+            $real_variant_id = $stmt_find_variant->fetchColumn();
 
-                $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
+            if (!$real_variant_id) {
+                die("Data Error: Cannot find Variant ID for Product: $pid, Color: $color (ID: $color_id), Size: $size. Please remove this item from cart and add again.");
+            }
 
-                if ($stmt_stock->rowCount() == 0) {
-                    throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
-                }
+            $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
 
-                try {
-                    $stmt_item->execute([$order_id, $pid, $qty, $real_variant_id]);
-                } catch (Exception $e) {
-                    die("Insert Error: " . $e->getMessage() . " | Variant ID was: " . var_export($real_variant_id, true));
-                }
+            if ($stmt_stock->rowCount() == 0) {
+                throw new Exception("Stock update failed (Out of stock) for: $pid - $color - $size");
+            }
+
+            try {
+                $stmt_item->execute([$order_id, $pid, $qty, $real_variant_id]);
+            } catch (Exception $e) {
+                die("Insert Error: " . $e->getMessage());
             }
         }
     }
-
     // --- PAYMENT ---
     $pay_status = ($payment_method == 'COD') ? 'Successful' : 'Successful';
     $method_map = [
@@ -171,14 +185,48 @@ try {
     die("Error creating order: " . $e->getMessage());
 }
 
-// --- CLEANUP CART ---
-if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
-    foreach ($purchased_keys_arr as $keyToDelete) {
-        if (isset($_SESSION['cart'][$keyToDelete])) {
-            unset($_SESSION['cart'][$keyToDelete]);
+if ($checkout_mode == 'buy_now') {
+    // === Buy Now ===
+    if (isset($_SESSION['direct_checkout_item'])) {
+        unset($_SESSION['direct_checkout_item']);
+    }
+} else {
+    // === Cart Checkout ===
+
+    if (!empty($purchased_keys_arr)) {
+
+        $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ?");
+        $stmt->execute([$current_user_id]);
+        $myCartId = $stmt->fetchColumn();
+
+        if ($myCartId) {
+            foreach ($purchased_keys_arr as $keyToDelete) {
+                $parts = explode('_', $keyToDelete);
+                if (count($parts) < 3) continue;
+
+                $pid_del = $parts[0];
+                $color_del = $parts[1];
+                $size_del = $parts[2];
+
+                $stmt_v = $_db->prepare("SELECT variant_id FROM product_variant pv 
+                                         JOIN product_color pc ON pv.color_id = pc.color_id 
+                                         WHERE pv.product_id = ? AND pc.color_name = ? AND pv.size = ? LIMIT 1");
+                $stmt_v->execute([$pid_del, $color_del, $size_del]);
+                $var_id_del = $stmt_v->fetchColumn();
+
+                if ($var_id_del) {
+                    $stmt_del = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ? AND variant_id = ?");
+                    $stmt_del->execute([$myCartId, $var_id_del]);
+                }
+            }
         }
     }
 }
+
+// === Clear Global Session ===
+if (isset($_SESSION['checkout_mode'])) unset($_SESSION['checkout_mode']);
+if (isset($_SESSION['checkout_keys'])) unset($_SESSION['checkout_keys']);
+if (isset($_SESSION['checkout_voucher_code'])) unset($_SESSION['checkout_voucher_code']);
 
 // Formatting for display (Invoice)
 $current_date_display = date("d M Y, h:i A");
@@ -189,7 +237,6 @@ $_title = 'Order Confirmed';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 
-// Ensure this path is correct relative to this file
 include '../e-invoice/invoice.php';
 ?>
 

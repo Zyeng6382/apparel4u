@@ -9,20 +9,21 @@ require_once '../../library/stripe-php/init.php';
 // 2. SET API KEY
 \Stripe\Stripe::setApiKey('STRIPE_SECRET_REMOVED');
 
-// 3. GET DATA
+$checkout_mode = $_POST['checkout_mode'] ?? 'cart'; 
 $fullname = $_POST['fullname'] ?? 'Customer';
 $address  = $_POST['address'] ?? '';
 $keys_str = $_POST['purchased_keys'] ?? '';
 $discount = floatval($_POST['discount_amount'] ?? 0);
 $voucher_code = $_POST['voucher_code'] ?? 'DISCOUNT';
-$keys_arr = explode(',', $keys_str);
 
-// 4. PREPARE LINE ITEMS
 $line_items = [];
 
-foreach ($keys_arr as $key) {
-    if (isset($_SESSION['cart'][$key])) {
-        $item = $_SESSION['cart'][$key];
+
+if ($checkout_mode == 'buy_now') {
+    // --- Buy Now ---
+    if (isset($_SESSION['direct_checkout_item'])) {
+        $item = $_SESSION['direct_checkout_item'];
+
         $unit_amount = (int) round($item['price'] * 100);
         $color = $item['color'] ?? '-';
         $size  = $item['size'] ?? '-';
@@ -39,9 +40,72 @@ foreach ($keys_arr as $key) {
             'quantity' => $item['qty'],
         ];
     }
+} else {
+    // Cart Checkout 
+    $keys_arr = explode(',', $keys_str);
+    
+    $db_cart_items = [];
+    $userId = $_user['id']; 
+
+    $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
+    $stmt->execute([$userId]);
+    $myCartId = $stmt->fetchColumn();
+
+    if ($myCartId) {
+        $sql = "SELECT 
+                    ci.cart_qty as qty, 
+                    p.product_id, p.name, p.price,
+                    pc.color_name as color, pv.size
+                FROM cart_item ci
+                JOIN product p ON ci.product_id = p.product_id
+                JOIN product_variant pv ON ci.variant_id = pv.variant_id
+                JOIN product_color pc ON pv.color_id = pc.color_id
+                WHERE ci.cart_id = ?";
+        
+        $stmt = $_db->prepare($sql);
+        $stmt->execute([$myCartId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($rows as $row) {
+            $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
+            
+            $db_cart_items[$key] = [
+                'name'  => $row['name'],
+                'price' => (float)$row['price'],
+                'color' => $row['color'],
+                'size'  => $row['size'],
+                'qty'   => (int)$row['qty']
+            ];
+        }
+    }
+
+    foreach ($keys_arr as $key) {
+        if (isset($db_cart_items[$key])) {
+            $item = $db_cart_items[$key];
+    
+            $unit_amount = (int) round($item['price'] * 100);
+            
+            $color = $item['color'] ?? '-';
+            $size  = $item['size'] ?? '-';
+    
+            $variant_desc = "Color: $color | Size: $size";
+    
+            $line_items[] = [
+                'price_data' => [
+                    'currency' => 'myr',
+                    'product_data' => [
+                        'name' => $item['name'],
+                        'description' => $variant_desc, 
+                    ],
+                    'unit_amount' => $unit_amount,
+                ],
+                'quantity' => $item['qty'],
+            ];
+        }
+    }
 }
 
-// 5. ADD SHIPPING FEE
+// ADD SHIPPING FEE
 $line_items[] = [
     'price_data' => [
         'currency' => 'myr',
@@ -51,7 +115,7 @@ $line_items[] = [
     'quantity' => 1,
 ];
 
-// 6. HANDLE DISCOUNT
+// HANDLE DISCOUNT
 $coupon_id = null;
 
 if ($discount > 0) {
@@ -68,14 +132,14 @@ if ($discount > 0) {
     }
 }
 
-// 7. CREATE CHECKOUT SESSION
+// CREATE CHECKOUT SESSION
 $domain = "http://localhost/Apparel4U/page/payment";
 
 $session_params = [
     'payment_method_types' => ['card'],
     'line_items' => $line_items,
     'mode' => 'payment',
-    'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount . '&voucher=' . urlencode($voucher_code),
+    'success_url' => $domain . '/stripe-success.php?session_id={CHECKOUT_SESSION_ID}&fullname=' . urlencode($fullname) . '&address=' . urlencode($address) . '&keys=' . $keys_str . '&discount=' . $discount . '&voucher=' . urlencode($voucher_code) . '&mode=' . $checkout_mode,
     'cancel_url' => $domain . '/../cart/cart.php',
 ];
 
@@ -95,3 +159,4 @@ try {
 } catch (\Stripe\Exception\ApiErrorException $e) {
     echo "Stripe Error: " . $e->getMessage();
 }
+?>

@@ -5,9 +5,6 @@ auth('Customer');
 
 // Only handle POST requests
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // ==========================================
-    // 1. Collect Data
-    // ==========================================
     $product_id = $_POST['product_id'];
     $name       = $_POST['name'];
     $price      = $_POST['price'];
@@ -25,46 +22,84 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $cart_key = $product_id . '_' . $color . '_' . $size;
 
-    // ===========================
-    // 2. Add/Update Cart Logic 
-    // ===========================
-    if (isset($_SESSION['cart'][$cart_key])) {
-        if ($is_buy_now) {
-            $_SESSION['cart'][$cart_key]['qty'] = $qty;
-        } else {
-            $_SESSION['cart'][$cart_key]['qty'] += $qty;
-        }
-    } else {
-        // New Item
-        $_SESSION['cart'][$cart_key] = [
+    if ($is_buy_now) {
+        // 1. Save Cart Item in Session
+        $_SESSION['direct_checkout_item'] = [
             'product_id' => $product_id,
             'name'       => $name,
             'price'      => (float)$price,
             'image'      => $image,
             'color'      => $color,
             'size'       => $size,
-            'qty'        => $qty
+            'qty'        => $qty,
+            'subtotal'   => (float)$price * $qty
         ];
-    }
 
-    // ==========================================
-    // 3. Handle Voucher
-    // ==========================================
-    if (isset($_POST['voucher_id']) && !empty($_POST['voucher_id'])) {
-        $_SESSION['checkout_voucher_code'] = $_POST['voucher_id'];
-    }
+        // 2. Check Out Mode
+        $_SESSION['checkout_mode'] = 'buy_now';
 
-    // ==========================================
-    // 4. Handle Redirect
-    // ==========================================
-    if (!$is_buy_now) {
-        $referer = $_SERVER['HTTP_REFERER'];
-
-        if (strpos($referer, '?') !== false) {
-            $redirect_url = $referer . '&success=1';
+        // 3. Handle Voucher
+        if (isset($_POST['voucher_id']) && !empty($_POST['voucher_id'])) {
+            $_SESSION['checkout_voucher_code'] = $_POST['voucher_id'];
         } else {
-            $redirect_url = $referer . '?success=1';
+            if (isset($_SESSION['checkout_voucher_code'])) {
+                unset($_SESSION['checkout_voucher_code']);
+            }
         }
+        redirect('checkout.php');
+        exit();
+    } else {
+
+        $userId = $_user['id'];
+
+        // Color ID
+        $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
+        $stmt->execute([$color]);
+        $colorId = $stmt->fetchColumn();
+
+        if (!$colorId) {
+            die("Error: Color not found in database.");
+        }
+
+        // Variant ID
+        $stmt = $_db->prepare("SELECT variant_id FROM product_variant WHERE product_id = ? AND color_id = ? AND size = ? LIMIT 1");
+        $stmt->execute([$product_id, $colorId, $size]);
+        $variantId = $stmt->fetchColumn();
+
+        if (!$variantId) {
+            die("Error: Product Variant not found.");
+        }
+
+        // Create Cart ID       
+        $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
+        $stmt->execute([$userId]);
+        $cartId = $stmt->fetchColumn();
+
+        if (!$cartId) {
+            $cartId = generate_new_id('cart', 'cart_id', 'CRT-', 7);
+
+            $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
+            $stmt->execute([$cartId, $userId]);
+        }
+
+        // Cart Item 
+        $stmt = $_db->prepare("SELECT * FROM cart_item WHERE cart_id = ? AND variant_id = ? LIMIT 1");
+        $stmt->execute([$cartId, $variantId]);
+        $existingItem = $stmt->fetch();
+
+        if ($existingItem) {
+            $newQty = $existingItem['cart_qty'] + $qty;
+
+            $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = ? WHERE cart_id = ? AND variant_id = ?");
+            $stmt->execute([$newQty, $cartId, $variantId]);
+        } else {
+            $status = 'Active';
+            $stmt = $_db->prepare("INSERT INTO cart_item (cart_id, product_id, cart_qty, status, variant_id) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$cartId, $product_id, $qty, $status, $variantId]);
+        }
+
+        $referer = $_SERVER['HTTP_REFERER'] ?? '/';
+        $redirect_url = strpos($referer, '?') !== false ? $referer . '&success=1' : $referer . '?success=1';
 
         redirect($redirect_url);
         exit();

@@ -16,48 +16,99 @@ $stmt = $_db->prepare("
 $stmt->execute([$_user['id']]);
 $saved_addresses = $stmt->fetchAll();
 
-// 2. Subtotal
-$selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : [];
+// 2. Subtotal & Item Fetching
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['selected_keys'])) {
 
-// Handle "Buy Now" or Session Recovery
-if (empty($selected_keys) && isset($_SESSION['buy_now_keys'])) {
-    $selected_keys = $_SESSION['buy_now_keys'];
+    $checkout_mode = 'cart';
+    $_SESSION['checkout_mode'] = 'cart';
+
+    if (isset($_SESSION['direct_checkout_item'])) {
+        unset($_SESSION['direct_checkout_item']);
+    }
+} else {
+    $checkout_mode = isset($_SESSION['checkout_mode']) ? $_SESSION['checkout_mode'] : 'cart';
 }
-
-if (!empty($selected_keys)) {
-    $_SESSION['checkout_keys'] = $selected_keys;
-} elseif (empty($selected_keys) && isset($_SESSION['checkout_keys'])) {
-    $selected_keys = $_SESSION['checkout_keys'];
-}
-
-if (empty($selected_keys)) {
-    redirect('cart.php');
-    exit();
-}
-
-$keys_string = implode(',', $selected_keys);
-$cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $order_items = [];
 $subtotal = 0;
+$keys_string = "";
 
-// Calculate Subtotal
-foreach ($selected_keys as $key) {
-    if (isset($cart_items[$key])) {
-        $item = $cart_items[$key];
+if ($checkout_mode == 'buy_now') {
+    if (isset($_SESSION['direct_checkout_item'])) {
+        $item = $_SESSION['direct_checkout_item'];
+
         $order_items[] = $item;
-        $subtotal += ($item['price'] * $item['qty']);
+        $subtotal = $item['subtotal'];
+    } else {
+        redirect('../product/index.php');
+        exit();
+    }
+} else {
+    $selected_keys = isset($_POST['selected_keys']) ? $_POST['selected_keys'] : (isset($_SESSION['checkout_keys']) ? $_SESSION['checkout_keys'] : []);
+
+    if (empty($selected_keys)) {
+        redirect('cart.php');
+        exit();
+    }
+
+    $_SESSION['checkout_keys'] = $selected_keys;
+    $keys_string = implode(',', $selected_keys);
+
+    $userId = $_user['id'];
+    $db_cart_items = [];
+
+    $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
+    $stmt->execute([$userId]);
+    $myCartId = $stmt->fetchColumn();
+
+    if ($myCartId) {
+        $sql = "SELECT 
+                    ci.cart_qty as qty, 
+                    p.product_id, p.name, p.price,
+                    pc.color_name as color, pv.size,
+                    (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
+                FROM cart_item ci
+                JOIN product p ON ci.product_id = p.product_id
+                JOIN product_variant pv ON ci.variant_id = pv.variant_id
+                JOIN product_color pc ON pv.color_id = pc.color_id
+                WHERE ci.cart_id = ?";
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute([$myCartId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($rows as $row) {
+            $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
+
+            $db_cart_items[$key] = [
+                'product_id' => $row['product_id'],
+                'name'       => $row['name'],
+                'price'      => (float)$row['price'],
+                'image'      => $row['image'],
+                'color'      => $row['color'],
+                'size'       => $row['size'],
+                'qty'        => (int)$row['qty']
+            ];
+        }
+    }
+
+    foreach ($selected_keys as $key) {
+        if (isset($db_cart_items[$key])) {
+            $item = $db_cart_items[$key];
+            $order_items[] = $item;
+            $subtotal += ($item['price'] * $item['qty']);
+        }
+    }
+}
+$shipping_fee = 10.00;
+
+// Handle Voucher
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    if (isset($_POST['voucher_code'])) {
+        $_SESSION['checkout_voucher_code'] = $_POST['voucher_code'];
     }
 }
 
-$shipping_fee = 10.00;
-
-// 3. Voucher
-if (isset($_POST['voucher_code'])) {
-    $voucher_id = $_POST['voucher_code'];
-    $_SESSION['checkout_voucher_code'] = $voucher_id;
-} else {
-    $voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
-}
+$voucher_id = isset($_SESSION['checkout_voucher_code']) ? $_SESSION['checkout_voucher_code'] : '';
 
 // Calculate Discount
 $discount_val = 0.00;
@@ -120,6 +171,8 @@ include '../../layout/_shop-header.php';
             <input type="hidden" name="discount_amount" value="<?php echo $discount_val; ?>">
             <input type="hidden" name="purchased_keys" value="<?php echo htmlspecialchars($keys_string); ?>">
             <input type="hidden" name="voucher_code" value="<?php echo htmlspecialchars($voucher_id); ?>">
+
+            <input type="hidden" name="checkout_mode" value="<?php echo htmlspecialchars($checkout_mode); ?>">
 
             <div class="checkout-layout">
                 <div class="checkout-main">

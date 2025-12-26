@@ -19,7 +19,7 @@ function get_all_products()
             FROM product_variant v
             JOIN product p ON v.product_id = p.product_id
             JOIN product_color c ON v.color_id = c.color_id
-            ORDER BY p.date_created DESC, v.sku ASC";
+            ORDER BY v.product_qty ASC, p.date_created DESC";
 
     return $_db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -324,7 +324,7 @@ function create_new_color($name, $code)
     $stmt->execute([$name, $code]);
     if ($stmt->fetch()) throw new Exception("Color Name or Code already exists.");
 
-    $color_id = generate_new_id('product_color', 'color_id', 'COL-');
+    $color_id = generate_new_id('product_color', 'color_id', 'COL-', 7);
     $stmt = $_db->prepare("INSERT INTO product_color (color_id, color_name, color_code) VALUES (?, ?, ?)");
     $stmt->execute([$color_id, $name, $code]);
     return $color_id;
@@ -416,7 +416,7 @@ function sync_images_for_color($index, $product_id, $color_id, $files, $productN
             if ($newUrl) $activeUrls[] = $newUrl;
         } elseif ($hasKeptUrl) {
             $url = $keptInputs[$i];
-            $image_id = generate_new_id('image', 'image_id', 'IMG-');
+            $image_id = generate_new_id('image', 'image_id', 'IMG-', 7);
             $altText  = "$productName - Variant Image";
             $sql = "INSERT INTO image (image_id, image_url, alt_text, product_id, color_id) VALUES (?, ?, ?, ?, ?)";
             $stmt = $_db->prepare($sql);
@@ -461,7 +461,7 @@ function process_single_variant_image_return_url($file, $product_id, $color_id, 
     $targetPath = $uploadDir . $fileName;
 
     if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-        $image_id = generate_new_id('image', 'image_id', 'IMG-');
+        $image_id = generate_new_id('image', 'image_id', 'IMG-', 7);
         $dbUrl = '/Apparel4U/image/product/' . $fileName;
         $altText = "$productName - Variant Image";
 
@@ -526,7 +526,7 @@ function _unlink_and_delete_images($sqlSelect, $sqlDelete, $params)
 function insert_product_record($name, $prodCode, $price, $audience, $category, $description)
 {
     global $_db;
-    $product_id = generate_new_id('product', 'product_id', 'PDT-');
+    $product_id = generate_new_id('product', 'product_id', 'PDT-', 7);
     $sql = "INSERT INTO product (product_id, name, product_code, price, audience_type, category, date_created, description) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$product_id, $name, $prodCode, $price, $audience, $category, $description]);
@@ -536,7 +536,7 @@ function insert_product_record($name, $prodCode, $price, $audience, $category, $
 function insert_variant_record($product_id, $color_id, $sku, $quantity, $size, $status)
 {
     global $_db;
-    $variant_id = generate_new_id('product_variant', 'variant_id', 'VAR-');
+    $variant_id = generate_new_id('product_variant', 'variant_id', 'VAR-', 7);
     $sql = "INSERT INTO product_variant (variant_id, sku, product_qty, size, product_status, product_id, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
     $stmt = $_db->prepare($sql);
     $stmt->execute([$variant_id, $sku, $quantity, $size, $status, $product_id, $color_id]);

@@ -1,9 +1,6 @@
 <?php
 require '../../_base.php';
 
-auth('Customer');
-
-// 1. GET ID
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
 if (empty($product_id)) {
@@ -67,7 +64,7 @@ try {
 } catch (Exception $e) {
 }
 
-// 7. FETCH VARIANT STOCK DATA (Separated Logic)
+// 7. FETCH VARIANT STOCK DATA
 $stmt = $_db->prepare("
     SELECT c.color_name, pv.size, pv.product_qty, pv.product_status 
     FROM product_variant pv
@@ -86,12 +83,11 @@ foreach ($variants as $v) {
     $status_data[$key] = $v->product_status;
 }
 
-// 8. FETCH VOUCHER DATA (Corrected Logic)
+// 8. FETCH VOUCHER DATA
 $current_user_id = $_user['id'] ?? null;
-$currentLevel = null; // Default: Guests have NO level
+$currentLevel = null;
 $used_voucher_ids = [];
 
-// Only check database if user is actually logged in
 if ($current_user_id) {
     // A. Get Membership Level
     try {
@@ -102,14 +98,12 @@ if ($current_user_id) {
         if ($user_data && !empty($user_data['membership_lvl'])) {
             $currentLevel = trim($user_data['membership_lvl']);
         } else {
-            // Fallback: If logged in but DB field is empty, maybe default to Bronze? 
-            // Or keep null if your system enforces levels strict.
             $currentLevel = 'Bronze';
         }
     } catch (Exception $e) {
     }
 
-    // B. Get Used Voucher IDs (Only for logged in users)
+    // B. Get Used Voucher
     try {
         $stmt = $_db->prepare("SELECT voucher_id FROM customer_voucher WHERE customer_id = ? AND is_use = 1");
         $stmt->execute([$current_user_id]);
@@ -120,8 +114,6 @@ if ($current_user_id) {
 
 // C. Get Available Vouchers
 $available_vouchers = [];
-
-// ★ KEY CHANGE: Only fetch vouchers if $currentLevel is NOT null
 if ($currentLevel) {
     try {
         $stmt = $_db->prepare("SELECT * FROM voucher WHERE required_lvl = ?");
@@ -317,19 +309,92 @@ include '../../layout/_shop-header.php';
 </div>
 
 <script>
-    // 1. Pass PHP Data to JS
+    // 1. Core Login Check
+    const isUserLoggedIn = <?php echo (isset($_user['id']) && $_user['id']) ? 'true' : 'false'; ?>;
+    const loginRedirectUrl = '/Apparel4U/page/security/login.php';
+
+    window.validateAndAdd = function(action) {
+        if (!isUserLoggedIn) {
+            window.location.href = loginRedirectUrl;
+            return;
+        }
+
+        const form = document.getElementById('addToCartForm');
+        const colorInput = form.querySelector('input[name="color"]:checked');
+        const sizeInput = form.querySelector('input[name="size"]:checked');
+        const qtyInput = document.getElementById('qtyInput');
+
+        if (!colorInput || !sizeInput) {
+            alert('Please select a Color and Size.');
+            return;
+        }
+
+        const key = colorInput.value + '_' + sizeInput.value;
+
+        // Check Stock
+        if (stockData[key] !== undefined) {
+            const status = statusData[key];
+            const stock = parseInt(stockData[key]);
+
+            if (status !== 'Active') {
+                alert("Sorry, this item is currently unavailable (Inactive).");
+                return;
+            }
+
+            const requestQty = parseInt(qtyInput.value) || 1;
+
+            if (stock <= 0) {
+                alert("Sorry, this item is Out of Stock.");
+                return;
+            }
+            if (requestQty > stock) {
+                alert("Sorry, we only have " + stock + " units available.");
+                return;
+            }
+
+        } else {
+            console.error("Stock data missing for:", key);
+        }
+
+        document.getElementById('is_buy_now').value = (action === 'buy_now') ? '1' : '0';
+        form.submit();
+    };
+
+    window.openProductVoucherModal = function() {
+        if (!isUserLoggedIn) {
+            window.location.href = loginRedirectUrl;
+            return;
+        }
+
+        renderProductVouchers();
+        document.getElementById('prod-voucher-modal').style.display = 'flex';
+    };
+
+    const originalToggleWishlist = window.toggleWishlist;
+
+    window.toggleWishlist = function(event, pid, btn, url) {
+        if (!isUserLoggedIn) {
+            if (event) event.preventDefault();
+            if (event) event.stopPropagation();
+
+            window.location.href = loginRedirectUrl;
+            return;
+        }
+
+        if (typeof originalToggleWishlist === 'function') {
+            originalToggleWishlist(event, pid, btn, url);
+        } else {
+            console.error("toggleWishlist function not found!");
+        }
+    };
+
+    // --- PHP to JS ---
     const stockData = <?php echo json_encode($stock_data ?: []); ?>;
     const statusData = <?php echo json_encode($status_data ?: []); ?>;
     const dbUsedIds = <?php echo json_encode($used_voucher_ids ?: []); ?>;
     const dbAvailableVouchers = <?php echo json_encode($available_vouchers ?: []); ?>;
     const productPrice = <?php echo (float)$product->price; ?>;
     const modal = document.getElementById('prod-voucher-modal');
-
-    // --- Voucher Modal Functions ---
-    function openProductVoucherModal() {
-        renderProductVouchers();
-        modal.style.display = 'flex';
-    }
 
     function closeProductVoucherModal() {
         modal.style.display = 'none';
@@ -386,7 +451,7 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    // Apply Voucher (Updates Hidden Input)
+    // Apply Voucher
     function applyProductVoucher(id, label) {
         document.getElementById('voucher-display').value = label;
         document.getElementById('input-voucher-id').value = id;
@@ -405,62 +470,7 @@ include '../../layout/_shop-header.php';
         }
     }
 
-    function submitBuyNow() {
-        document.getElementById('is_buy_now').value = "1";
-
-        document.getElementById('addToCartForm').submit();
-    }
-
-    window.onload = function() {
-        const urlParams = new URLSearchParams(window.location.search);
-
-        if (urlParams.get('success') === '1') {
-            alert("Item successfully added to cart!");
-
-            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
-            window.history.replaceState({}, '', cleanUrl);
-        }
-    };
-
-    function validateAndAdd(actionType) {
-        const colorInput = document.querySelector('input[name="color"]:checked');
-        const sizeInput = document.querySelector('input[name="size"]:checked');
-
-        if (!colorInput || !sizeInput) {
-            alert("Please select both Color and Size.");
-            return;
-        }
-
-        const key = colorInput.value + '_' + sizeInput.value;
-
-        if (!statusData.hasOwnProperty(key)) {
-            alert("Sorry, this combination is unavailable.");
-            return;
-        }
-
-        const status = statusData[key];
-        if (status !== 'Active') {
-            alert("Sorry, this product is currently Inactive and cannot be purchased.");
-            return;
-        }
-
-        const qty = stockData[key];
-        if (qty <= 0) {
-            alert("Sorry, this item is Out of Stock.");
-            return;
-        }
-
-        const form = document.getElementById('addToCartForm');
-
-        if (actionType === 'buy_now') {
-            document.getElementById('is_buy_now').value = "1";
-        } else {
-            document.getElementById('is_buy_now').value = "0";
-        }
-
-        form.submit();
-    }
-
+    // Radio Buttons Change
     const radioButtons = document.querySelectorAll('input[name="color"], input[name="size"]');
     radioButtons.forEach(btn => {
         btn.addEventListener('change', function() {
@@ -470,18 +480,47 @@ include '../../layout/_shop-header.php';
 
             if (c && s && display) {
                 const key = c.value + '_' + s.value;
-                const v = stockData[key];
+                const qty = stockData[key];
+                const status = statusData[key];
 
-                if (v) {
-                    if (v.status !== 'Active') display.innerText = "Unavailable";
-                    else if (v.qty <= 0) display.innerText = "Out of Stock";
-                    else display.innerText = "Stock: " + v.qty;
+                if (status !== undefined) {
+                    if (status !== 'Active') display.innerText = "Unavailable";
+                    else if (qty <= 0) display.innerText = "Out of Stock";
+                    else display.innerText = "Stock: " + qty;
                 } else {
                     display.innerText = "";
                 }
             }
         });
     });
+
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if (urlParams.get('success') === '1') {
+            const toast = document.getElementById('cart-toast');
+            if (toast) {
+                toast.style.display = 'flex';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            } else {
+                alert("Item successfully added to cart!");
+            }
+
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + "?id=" + urlParams.get('id');
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    };
+
+    // Quantity Buttons
+    window.updateDetailQty = function(change) {
+        const input = document.getElementById('qtyInput');
+        let val = parseInt(input.value) || 1;
+        val += change;
+        if (val < 1) val = 1;
+        input.value = val;
+    };
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

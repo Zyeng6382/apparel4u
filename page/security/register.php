@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $dob    = $_POST['dob'];
         $gender = $_POST['gender'];
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $id = generate_new_id('customer', 'customer_id', 'CUS-');
+        $id = generate_new_id('customer', 'customer_id', 'CUS-', 7);
 
         $_db->beginTransaction();
 
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         // Generate cart ID
-        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
+        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-', 7);
 
         // Create empty cart for customer
         $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (:cart_id, :customer_id)");
