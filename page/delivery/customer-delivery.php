@@ -9,13 +9,14 @@ include '../../layout/_shop-header.php';
 
 /* ================= MODEL ================= */
 $stmt = $_db->prepare("
-    SELECT d.delivery_id, d.delivery_date, d.status,
+    SELECT d.delivery_id, d.
+    delivery_date, d.status,
            o.order_id, o.total_amount
     FROM delivery d
     INNER JOIN `order` o ON d.order_id = o.order_id
     INNER JOIN cart c ON o.cart_id = c.cart_id
     WHERE c.customer_id = ?
-    ORDER BY d.delivery_date ASC
+    ORDER BY d.order_id DESC
 ");
 
 $stmt->execute([$_user['id']]);
@@ -209,6 +210,15 @@ if ($deliveries) {
             </div>
 
             <?php foreach ($deliveries as $d): ?>
+                <?php
+                $subtotal = 0;
+                foreach ($orderItems[$d->order_id] ?? [] as $item) {
+                    $subtotal += $item->price * $item->order_qty;
+                }
+
+                $delivery_fee = 10;
+                $discount = $d->total_amount - $subtotal - $delivery_fee;
+                ?>
                 <section class="content-section" id="card-<?= $d->delivery_id ?>" data-status="<?= $d->status ?>">
                     <div class="profile-card">
                         <div class="card-header">
@@ -257,7 +267,10 @@ if ($deliveries) {
                         </table>
 
                         <div style="text-align:right;margin-top:10px;font-weight:600;">
-                            Total: RM <?= number_format($d->total_amount, 2) ?>
+                            Subtotal: RM <?= number_format($subtotal, 2) ?><br>
+                            Delivery Fee: RM <?= number_format($delivery_fee, 2) ?><br>
+                            Discount: RM <?= number_format($discount, 2) ?><br>
+                            <strong>Total: RM <?= number_format($d->total_amount, 2) ?></strong>
                         </div>
 
                         <div class="card-actions">
@@ -331,30 +344,39 @@ if ($deliveries) {
 
     function sendAction(id, action, newStatus) {
         fetch('customer-update-delivery-status.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: `delivery_id=${id}&action=${action}`
-        })
-        if (d.success) {
-            const card = document.getElementById('card-' + id);
-            card.dataset.status = newStatus;
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `delivery_id=${id}&action=${action}`
+            })
+            .then(response => response.json())
+            .then(d => {
+                if (d.success) {
+                    const card = document.getElementById('card-' + id);
+                    card.dataset.status = newStatus;
 
-            const badge = card.querySelector('.status-badge');
-            badge.textContent = newStatus;
-            badge.className = 'status-badge status-' + newStatus;
+                    // Update badge
+                    const badge = card.querySelector('.status-badge');
+                    badge.textContent = newStatus;
+                    badge.className = 'status-badge status-' + newStatus;
 
-            // ✅ HIDE ACTION BUTTONS FOR HISTORY
-            const actions = card.querySelector('.card-actions');
-            if (actions) {
-                actions.style.display = 'none';
-            }
+                    // Hide action buttons
+                    const actions = card.querySelector('.card-actions');
+                    if (actions) actions.style.display = 'none';
 
-            document.getElementById('history-tab').appendChild(card);
-            updateEmpty();
-        }
+                    // Move to history tab
+                    document.getElementById('history-tab').appendChild(card);
+                    updateEmpty();
 
+                } else {
+                    alert(d.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Something went wrong, please try again.');
+            });
     }
 </script>
 
