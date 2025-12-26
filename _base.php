@@ -61,7 +61,6 @@ function generate_new_id($table, $column, $prefix, $length)
 {
     global $_db;
 
-    // Prevent SQL injection on identifiers
     if (
         !preg_match('/^[a-zA-Z0-9_]+$/', $table) ||
         !preg_match('/^[a-zA-Z0-9_]+$/', $column)
@@ -76,38 +75,28 @@ function generate_new_id($table, $column, $prefix, $length)
         throw new Exception('Total length must be greater than prefix length');
     }
 
-    $_db->beginTransaction();
+    $sql = "
+        SELECT $column
+        FROM $table
+        WHERE $column LIKE :prefix
+        ORDER BY $column DESC
+        LIMIT 1
+        FOR UPDATE
+    ";
 
-    try {
-        $sql = "
-            SELECT $column
-            FROM $table
-            WHERE $column LIKE :prefix
-            ORDER BY $column DESC
-            LIMIT 1
-            FOR UPDATE
-        ";
+    $stmt = $_db->prepare($sql);
+    $stmt->execute(['prefix' => $prefix . '%']);
 
-        $stmt = $_db->prepare($sql);
-        $stmt->execute(['prefix' => $prefix . '%']);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        $lastNum = 0;
-        if ($row) {
-            $lastNum = (int) substr($row[$column], $prefixLength);
-        }
-
-        $newNum = $lastNum + 1;
-
-        $newId = $prefix . str_pad($newNum, $numberLength, '0', STR_PAD_LEFT);
-
-        $_db->commit();
-        return $newId;
-    } catch (Exception $e) {
-        $_db->rollBack();
-        throw $e;
+    $lastNum = 0;
+    if ($row) {
+        $lastNum = (int) substr($row[$column], $prefixLength);
     }
+
+    $newNum = $lastNum + 1;
+
+    return $prefix . str_pad($newNum, $numberLength, '0', STR_PAD_LEFT);
 }
 
 // Validation
