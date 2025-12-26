@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 24, 2025 at 08:29 PM
+-- Generation Time: Dec 26, 2025 at 12:19 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -747,7 +747,7 @@ CREATE TABLE `product_variant` (
 --
 
 INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `product_status`, `product_id`, `color_id`) VALUES
-('VAR-001', 'SFM-BLUE-XXS', 25, 'XXS', 'Active', 'PDT-001', 'COL-004'),
+('VAR-001', 'SFM-BLUE-XXS', 2, 'XXS', 'Active', 'PDT-001', 'COL-004'),
 ('VAR-002', 'SFM-BLUE-XS', 25, 'XS', 'Inactive', 'PDT-001', 'COL-004'),
 ('VAR-003', 'SFM-BLUE-S', 25, 'S', 'Active', 'PDT-001', 'COL-004'),
 ('VAR-004', 'SFM-BLUE-M', 25, 'M', 'Active', 'PDT-001', 'COL-004'),
@@ -769,7 +769,7 @@ INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `prod
 ('VAR-020', 'SFM-YEL-XL', 25, 'XL', 'Active', 'PDT-001', 'COL-015'),
 ('VAR-021', 'SFM-YEL-XXL', 25, 'XXL', 'Inactive', 'PDT-001', 'COL-015'),
 ('VAR-022', 'CWC-BLK-S', 92, 'S', 'Active', 'PDT-002', 'COL-003'),
-('VAR-023', 'CWC-BLK-M', 92, 'M', 'Inactive', 'PDT-002', 'COL-003'),
+('VAR-023', 'CWC-BLK-M', 3, 'M', 'Inactive', 'PDT-002', 'COL-003'),
 ('VAR-024', 'CWC-BLK-L', 92, 'L', 'Active', 'PDT-002', 'COL-003'),
 ('VAR-025', 'CWC-WHT-S', 92, 'S', 'Active', 'PDT-002', 'COL-009'),
 ('VAR-026', 'CWC-WHT-M', 91, 'M', 'Inactive', 'PDT-002', 'COL-009'),
@@ -781,7 +781,7 @@ INSERT INTO `product_variant` (`variant_id`, `sku`, `product_qty`, `size`, `prod
 ('VAR-032', 'VDJ-BLUE-M', 27, 'M', 'Active', 'PDT-003', 'COL-004'),
 ('VAR-033', 'VDJ-BLUE-L', 27, 'L', 'Active', 'PDT-003', 'COL-004'),
 ('VAR-034', 'SBB-BRN-S', 18, 'S', 'Inactive', 'PDT-004', 'COL-012'),
-('VAR-035', 'SBB-BRN-M', 18, 'M', 'Active', 'PDT-004', 'COL-012'),
+('VAR-035', 'SBB-BRN-M', 1, 'M', 'Active', 'PDT-004', 'COL-012'),
 ('VAR-036', 'SBB-BURG-S', 17, 'S', 'Active', 'PDT-004', 'COL-002'),
 ('VAR-037', 'SBB-BURG-M', 17, 'M', 'Inactive', 'PDT-004', 'COL-002'),
 ('VAR-038', 'UGH-BLK-L', 38, 'L', 'Active', 'PDT-005', 'COL-003'),
