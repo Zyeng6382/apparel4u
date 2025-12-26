@@ -61,7 +61,7 @@ $colors = get_all_colors();
                     <?php if ($editData): ?>
                         <a href="delete-product.php?id=<?php echo $editData['product_id']; ?>"
                             class="btn-delete"
-                            onclick="return confirm('Are you sure?');">
+                            onclick="return confirm('Are you sure you want to delete <?php echo htmlspecialchars($editData['name'], ENT_QUOTES); ?>?');">
                             Delete Product
                         </a>
                     <?php endif; ?>
