@@ -54,9 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
 // --- UPDATE PASSWORD ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
-    $current = $_POST['current_password'];
-    $new     = $_POST['new_password'];
-    $confirm = $_POST['confirm_password'];
+    $current = $_POST['current-password'];
+    $new     = $_POST['new-password'];
+    $confirm = $_POST['confirm-password'];
 
     if (!password_verify($current, $admin->password)) {
         $pw_msg = 'Current password is incorrect.';
