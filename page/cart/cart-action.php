@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // Cart Item 
         $stmt = $_db->prepare("SELECT * FROM cart_item WHERE cart_id = ? AND variant_id = ? LIMIT 1");
         $stmt->execute([$cartId, $variantId]);
-        $existingItem = $stmt->fetch();
+        $existingItem = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($existingItem) {
             $newQty = $existingItem['cart_qty'] + $qty;

@@ -128,6 +128,7 @@ $cart_items = [];
 
 $sql = "SELECT 
             ci.cart_qty as qty, 
+            ci.variant_id,  -- 确保这里读取了 variant_id
             p.product_id, p.name, p.price,
             pc.color_name as color, pv.size,
             (SELECT image_url FROM image WHERE product_id = p.product_id LIMIT 1) as image
@@ -145,6 +146,7 @@ foreach ($dbRows as $row) {
     $key = $row['product_id'] . '_' . $row['color'] . '_' . $row['size'];
 
     $cart_items[$key] = [
+        'variant_id' => $row['variant_id'],
         'product_id' => $row['product_id'],
         'name'       => $row['name'],
         'price'      => (float)$row['price'],
