@@ -27,7 +27,7 @@ if ($token) {
 
         $_db->commit();
 
-        $message = 'Email verified! You can now <a href="login.php">login</a>.';
+        $message = 'Email verified! You can now <a href="login.php" style="color:blue;">login</a>.';
     } else {
         $message = 'Invalid or expired verification link.';
     }
