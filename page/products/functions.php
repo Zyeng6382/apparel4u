@@ -19,7 +19,7 @@ function get_all_products()
             FROM product_variant v
             JOIN product p ON v.product_id = p.product_id
             JOIN product_color c ON v.color_id = c.color_id
-            ORDER BY v.product_qty ASC, p.date_created DESC";
+            ORDER BY p.date_created DESC, v.product_qty ASC";
 
     return $_db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
