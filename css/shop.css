@@ -286,271 +286,7 @@ footer {
 }
 
 /* =========================================
-   10. PRODUCT DETAIL PAGE (E-COMMERCE STYLE)
-   ========================================= */
-
-/* Layout Wrapper */
-.product-detail-wrapper {
-    display: flex;
-    padding: 20px;
-    gap: 40px;
-}
-
-/* LEFT: Gallery */
-.gallery-section {
-    flex: 2;
-    /* 40% width */
-    max-width: 450px;
-}
-
-.main-image-box {
-    width: 100%;
-    height: 450px;
-    border: 1px solid #f2f2f2;
-    margin-bottom: 10px;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.main-image-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.thumbnail-list {
-    display: flex;
-    gap: 10px;
-}
-
-.thumb {
-    width: 80px;
-    height: 80px;
-    background-size: cover;
-    background-position: center;
-    cursor: pointer;
-    border: 2px solid transparent;
-}
-
-.thumb:hover,
-.thumb.active {
-    border-color: #5e3f44;
-}
-
-/* RIGHT: Info */
-.info-section {
-    flex: 3;
-    /* 60% width */
-}
-
-.pd-title {
-    font-size: 24px;
-    margin: 0 0 10px;
-    line-height: 1.2;
-}
-
-.pd-meta {
-    font-size: 14px;
-    color: #757575;
-    margin-bottom: 20px;
-}
-
-.pd-rating {
-    color: #5e3f44;
-    border-bottom: 1px solid #5e3f44;
-    margin-right: 10px;
-    padding-bottom: 1px;
-}
-
-.pd-divider {
-    margin: 0 10px;
-    color: #e0e0e0;
-}
-
-/* Price Box */
-.pd-price-box {
-    background: #fafafa;
-    padding: 15px 20px;
-    margin-bottom: 25px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.original-price {
-    text-decoration: line-through;
-    color: #929292;
-    font-size: 16px;
-}
-
-.current-price {
-    color: #5e3f44;
-    font-size: 30px;
-    font-weight: 500;
-}
-
-.discount-tag {
-    background: #5e3f44;
-    color: white;
-    font-size: 10px;
-    padding: 2px 4px;
-    border-radius: 2px;
-    font-weight: bold;
-}
-
-/* Options (Color/Size) */
-.pd-option-row {
-    display: flex;
-    align-items: baseline;
-    margin-bottom: 25px;
-}
-
-.option-label {
-    width: 110px;
-    color: #757575;
-    font-size: 14px;
-}
-
-.option-values {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-/* Option Buttons (The Square Boxes) */
-.option-btn {
-    position: relative;
-    cursor: pointer;
-}
-
-.option-btn input {
-    display: none;
-    /* Hide the actual radio circle */
-}
-
-.option-btn span {
-    display: inline-block;
-    min-width: 80px;
-    padding: 8px 12px;
-    border: 1px solid #e0e0e0;
-    text-align: center;
-    background: #fff;
-    color: #333;
-    font-size: 14px;
-    transition: 0.2s;
-}
-
-/* Hover Effect */
-.option-btn:hover span {
-    border-color: #5e3f44;
-}
-
-/* Selected State */
-.option-btn input:checked+span {
-    border-color: #5e3f44;
-    color: #5e3f44;
-    font-weight: bold;
-    background: #fff5f5;
-    /* Light tint */
-}
-
-/* Quantity */
-.qty-wrapper {
-    display: flex;
-    border: 1px solid #e0e0e0;
-}
-
-.qty-btn {
-    width: 32px;
-    height: 32px;
-    background: #fff;
-    border: none;
-    cursor: pointer;
-    font-size: 16px;
-    color: #757575;
-}
-
-#qtyInput {
-    width: 50px;
-    text-align: center;
-    border: none;
-    border-left: 1px solid #e0e0e0;
-    border-right: 1px solid #e0e0e0;
-    font-size: 16px;
-}
-
-/* Action Buttons */
-.pd-actions {
-    display: flex;
-    gap: 15px;
-    margin-top: 30px;
-}
-
-.btn-cart,
-.btn-buy {
-    height: 48px;
-    padding: 0 40px;
-    font-size: 16px;
-    border-radius: 2px;
-    cursor: pointer;
-    font-weight: 500;
-}
-
-/* Add to Cart (Outlined) */
-.btn-cart {
-    background: #fff5f5;
-    border: 1px solid #5e3f44;
-    color: #5e3f44;
-}
-
-.btn-cart:hover {
-    background: #fff0f0;
-}
-
-/* Buy Now (Solid) */
-.btn-buy {
-    background: #5e3f44;
-    border: 1px solid #5e3f44;
-    color: #fff;
-}
-
-.btn-buy:hover {
-    background: #4e3539;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .product-detail-wrapper {
-        flex-direction: column;
-    }
-
-    .gallery-section,
-    .info-section {
-        flex: auto;
-        max-width: 100%;
-    }
-
-    .pd-actions {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        background: white;
-        padding: 10px;
-        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-        z-index: 100;
-        justify-content: space-between;
-    }
-
-    .btn-cart,
-    .btn-buy {
-        flex: 1;
-        padding: 0;
-    }
-}
-
-/* =========================================
-   11. SHOPPING CART STYLES (E-COMMERCE)
+   10. SHOPPING CART STYLES (E-COMMERCE)
    ========================================= */
 
 /* Layout Grid */
@@ -786,7 +522,7 @@ footer {
 }
 
 /* =========================================
-   12. CHECKOUT PAGE STYLES
+   11. CHECKOUT PAGE STYLES
    ========================================= */
 
 .checkout-header {
@@ -840,7 +576,6 @@ footer {
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    /* 2 columns */
     gap: 20px;
 }
 
@@ -863,7 +598,7 @@ footer {
 
 .co-input {
     width: 100%;
-    box-sizing: border-box; /* 关键：确保 padding 不会撑大宽度 */
+    box-sizing: border-box; 
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -1014,7 +749,7 @@ footer {
 }
 
 /* =========================================
-   13. VOUCHER & RECEIPT STYLES
+   12. VOUCHER & RECEIPT STYLES
    ========================================= */
 /* Voucher Input Group */
 .voucher-section {
@@ -1100,7 +835,7 @@ footer {
 }
 
 /* =========================================
-   14. VOUCHER & CHECKOUT REFINEMENT
+   13. VOUCHER & CHECKOUT REFINEMENT
    ========================================= */
 
 .voucher-section-container {
@@ -1311,7 +1046,7 @@ footer {
 }
 
 /* =========================================
-   15. CART ENHANCEMENTS (Back, Filter, Edit)
+   14. CART ENHANCEMENTS (Back, Filter, Edit)
    ========================================= */
 
 /* Back Button */
@@ -1366,8 +1101,41 @@ footer {
     border-color: #999;
 }
 
+.btn-cart,
+.btn-buy {
+    height: 48px;
+    padding: 0 40px;
+    font-size: 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* Add to Cart (Outlined) */
+.btn-cart {
+    background: #fff5f5;
+    border: 1px solid #5e3f44;
+    color: #5e3f44;
+}
+
+.btn-cart:hover {
+    background: #fff0f0;
+}
+
+/* Buy Now (Solid) */
+.btn-buy {
+    background: #5e3f44;
+    border: 1px solid #5e3f44;
+    color: #fff;
+}
+
+.btn-buy:hover {
+    background: #4e3539;
+}
+
+
 /* =========================================
-   16. CART HEADER SORTING
+   15. CART HEADER SORTING
    ========================================= */
 .header-sortable {
     display: flex;
@@ -1401,7 +1169,7 @@ footer {
 }
 
 /* =========================================
-   17. DASHBOARD "SEE ALL" BUTTONS
+   16. DASHBOARD "SEE ALL" BUTTONS
    ========================================= */
 
 .see-all-container {
@@ -1436,7 +1204,7 @@ footer {
 
 
 /* =========================================
-   19. ORDER RECEIPT PAGE
+   17. ORDER RECEIPT PAGE
    ========================================= */
 
 .receipt-wrapper {
@@ -1486,7 +1254,7 @@ footer {
 }
 
 /* =========================================
-   20. CHECKOUT ADDRESS BOOK
+   18. CHECKOUT ADDRESS BOOK
    ========================================= */
 
 .address-list {
@@ -1551,7 +1319,7 @@ footer {
 }
 
 /* =========================================
-   21. VISUAL SEARCH (NEW FEATURE)
+   19. VISUAL SEARCH (NEW FEATURE)
    ========================================= */
 
 /* The Camera Icon inside the Search Bar */
@@ -1687,7 +1455,7 @@ footer {
 }
 
 /* =========================================
-   22. WISHLIST / FAVORITE HEART
+   20. WISHLIST / FAVORITE HEART
    ========================================= */
 
 .card-image {
