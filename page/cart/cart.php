@@ -9,7 +9,7 @@ $stmt->execute([$userId]);
 $currentCartId = $stmt->fetchColumn();
 
 if (!$currentCartId) {
-    $currentCartId = generate_new_id('cart', 'cart_id', 'CRT-');
+    $currentCartId = generate_new_id('cart', 'cart_id', 'CRT-', 7);
     $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
     $stmt->execute([$currentCartId, $userId]);
 }

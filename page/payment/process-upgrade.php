@@ -17,8 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $_db->beginTransaction();
 
-        $pay_id = generate_new_id('payment', 'payment_id', 'PAY-');
-        $inv_id = generate_new_id('e_invoice', 'invoice_id', 'INV-');
+        $pay_id = generate_new_id('payment', 'payment_id', 'PAY-', 7);
+        $inv_id = generate_new_id('e_invoice', 'invoice_id', 'INV-', 7);
 
         $stmt = $_db->prepare("INSERT INTO payment (payment_id, method, status, order_id) VALUES (?, ?, 'Successful', NULL)");
         $stmt->execute([$pay_id, $payment_method]);

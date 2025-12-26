@@ -56,7 +56,7 @@ try {
 
     foreach ($ordersWithoutDelivery as $orderId) {
         $currentMax++;
-        $deliveryId = generate_new_id('delivery', 'delivery_id', 'DEL-');
+        $deliveryId = generate_new_id('delivery', 'delivery_id', 'DEL-', 7);
         $deliveryDate = date('Y-m-d');
 
         $insert->execute([

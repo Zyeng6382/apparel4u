@@ -47,16 +47,16 @@ try {
     $cart_id = $stmt->fetchColumn();
 
     if (!$cart_id) {
-        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
+        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-', 7);
         $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
         $stmt->execute([$cart_id, $current_user_id]);
     }
 
     // --- GENERATE IDs ---
-    $order_id   = generate_new_id('order', 'order_id', 'ORD-');
-    $pay_id     = generate_new_id('payment', 'payment_id', 'PAY-');
-    $del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-');
-    $inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-');
+    $order_id   = generate_new_id('order', 'order_id', 'ORD-', 7);
+    $pay_id     = generate_new_id('payment', 'payment_id', 'PAY-', 7);
+    $del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-', 7);
+    $inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-', 7);
     $admin_id   = 'ADMN-01';
 
     $purchased_keys_str = $_POST['purchased_keys'] ?? '';
