@@ -126,112 +126,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 </script>
 
-<style>
-    .detail-card {
-        background: #fff;
-        padding: 25px;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        margin-top: 20px;
-        max-width: 700px;
-    }
-
-    .info-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin-top: 20px;
-    }
-
-    .info-item {
-        background: #f9f9f9;
-        padding: 10px 14px;
-        border-radius: 8px;
-    }
-
-    .info-item input {
-        width: 100%;
-        padding: 8px;
-        margin-top: 5px;
-    }
-
-    .form-actions {
-        margin-top: 20px;
-        display: flex;
-        gap: 10px;
-    }
-</style>
-
-<div id="contentArea">
+<div class="content">
     <h2>Add New Admin</h2>
 
-    <div class="detail-card">
+    <hr>
+
+    <div>
         <?php if ($error): ?>
-            <div style="color:#721c24;background:#f8d7da;padding:10px;border-radius:6px;">
+            <div class="message" style="margin-bottom:15px; color:red;">
                 <?= $error ?>
             </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
-            <div style="color:#155724;background:#d4edda;padding:10px;border-radius:6px;">
+            <div class="message" style="margin-bottom:15px; color:green;">
                 <?= $success ?>
             </div>
         <?php endif; ?>
 
-        <form method="post">
+        <form method="post" class="form">
             <input type="hidden" name="admin_id" value="<?= $generated_id ?>">
 
-            <div class="info-grid">
-                <div class="info-item">
-                    <strong>Admin ID</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div class="form-group">
+                    <label>Admin ID</label>
                     <div><?= $generated_id ?></div>
                 </div>
 
-                <div class="info-item">
-                    <strong>IC Number *</strong>
+                <div class="form-group">
+                    <label for="ic">IC Number *</label>
                     <input
                         type="text"
+                        id="ic"
                         name="ic"
                         placeholder="000000-00-0000"
                         pattern="\d{6}-\d{2}-\d{4}"
                         required
                         oninput="autoFillDOB(this.value)">
                 </div>
+            </div>
 
-                <div class="info-item">
-                    <strong>First Name *</strong>
-                    <input type="text" name="first_name" required>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div class="form-group">
+                    <label for="first_name">First Name *</label>
+                    <input type="text" id="first_name" name="first_name" required>
                 </div>
 
-                <div class="info-item">
-                    <strong>Last Name *</strong>
-                    <input type="text" name="last_name" required>
-                </div>
-
-                <div class="info-item">
-                    <strong>Email *</strong>
-                    <input type="email" name="email" required>
-                </div>
-
-                <div class="info-item">
-                    <strong>Contact Number *</strong>
-                    <input type="text" name="contact_no" required>
-                </div>
-
-                <div class="info-item">
-                    <strong>Date of Birth *</strong>
-                    <input type="date" name="dob" id="dob" required readonly>
-                </div>
-
-                <div class="info-item">
-                    <strong>Password *</strong>
-                    <input type="password" name="password" required>
+                <div class="form-group">
+                    <label for="last_name">Last Name *</label>
+                    <input type="text" id="last_name" name="last_name" required>
                 </div>
             </div>
 
-            <div class="form-actions">
-                <button type="submit" class="view-btn">Save Admin</button>
-                <a href="user-listing.php?tab=admin" class="view-btn" style="background:#999">Cancel</a>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div class="form-group">
+                    <label for="contact_no">Contact Number *</label>
+                    <input type="text" id="contact_no" name="contact_no" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth *</label>
+                    <input type="date" name="dob" id="dob" required readonly>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <button type="submit" class="form-button">Save</button>
+                <button class="form-button" style="background:#5e3f442d">
+                    <a href="user-listing.php?tab=admin">Cancel</a>
+                </button>
             </div>
         </form>
     </div>

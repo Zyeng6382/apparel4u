@@ -17,7 +17,7 @@
     $shareDashboardScripts = ['dashboard.php'];
     $shareMemberScripts = ['profile.php', 'customer-delivery.php'];
     $shareProductScripts = ['products.php', 'stocks.php'];
-    $shareSecurityScripts = ['forgot-password.php', 'login.php', 'register.php', 'reset-password.php', 'verify.php'];
+    $shareSecurityScripts = ['forgot-password.php', 'login.php', 'register.php', 'reset-password.php', 'verify.php', 'add-admin.php'];
     ?>
 
     <?php if (in_array($currentScript, $shareAddProductScripts)): ?>
