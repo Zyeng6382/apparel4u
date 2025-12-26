@@ -141,7 +141,7 @@ $_title = $product->name;
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 ?>
-
+<link rel="stylesheet" href="../../css/product_details.css">
 <div class="shop-wrapper" style="background-color: #f5f5f5; padding-bottom: 50px;">
     <div id="cart-toast" class="cart-toast" style="display: none;">
         <i class="fa-solid fa-circle-check"></i>
@@ -283,7 +283,7 @@ include '../../layout/_shop-header.php';
                     <div id="prod-voucher-modal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
                         <div class="modal-content" style="background:#fff; width:90%; max-width:400px; border-radius:8px; overflow:hidden;">
                             <div class="modal-header" style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
-                                <h4 style="margin:0;">Select Voucher</h4>
+                                <h4 style="margin:0;">Available Voucher</h4>
                                 <span onclick="closeProductVoucherModal()" style="cursor:pointer; font-size:20px;">&times;</span>
                             </div>
                             <div class="modal-body" style="padding:15px; max-height:400px; overflow-y:auto;">
@@ -521,6 +521,88 @@ include '../../layout/_shop-header.php';
         if (val < 1) val = 1;
         input.value = val;
     };
+
+
+    const colorInputs = document.querySelectorAll('input[name="color"]');
+    const sizeInputs = document.querySelectorAll('input[name="size"]');
+
+    function updateOptionStates() {
+        const selectedColor = document.querySelector('input[name="color"]:checked')?.value;
+        const selectedSize = document.querySelector('input[name="size"]:checked')?.value;
+
+        if (selectedColor) {
+            sizeInputs.forEach(sizeInput => {
+                const sizeVal = sizeInput.value;
+                const key = selectedColor + '_' + sizeVal;
+                                const status = statusData[key];
+                const qty = parseInt(stockData[key] || 0);
+
+                const isUnavailable = (status !== 'Active') || (qty <= 0);
+
+                if (isUnavailable) {
+                    sizeInput.disabled = true;
+                    if (sizeInput.checked) sizeInput.checked = false;
+                } else {
+                    sizeInput.disabled = false;
+                }
+            });
+        }
+
+        if (selectedSize) {
+            colorInputs.forEach(colorInput => {
+                const colorVal = colorInput.value;
+                const key = colorVal + '_' + selectedSize;
+                
+                const status = statusData[key];
+                const qty = parseInt(stockData[key] || 0);
+                
+                const isUnavailable = (status !== 'Active') || (qty <= 0);
+
+                if (isUnavailable) {
+                    colorInput.disabled = true;
+                    if (colorInput.checked) colorInput.checked = false;
+                } else {
+                    colorInput.disabled = false;
+                }
+            });
+        }
+        
+        updateStockLabel();
+    }
+
+    function updateStockLabel() {
+        const c = document.querySelector('input[name="color"]:checked');
+        const s = document.querySelector('input[name="size"]:checked');
+        const display = document.getElementById('stockDisplay');
+
+        if (c && s && display) {
+            const key = c.value + '_' + s.value;
+            const qty = stockData[key];
+            const status = statusData[key];
+
+            if (status !== undefined) {
+                if (status !== 'Active') {
+                    display.innerText = "Unavailable";
+                    display.style.color = "red";
+                } else if (qty <= 0) {
+                    display.innerText = "Out of Stock";
+                    display.style.color = "red";
+                } else {
+                    display.innerText = "Stock: " + qty;
+                    display.style.color = "#888"; 
+                }
+            } else {
+                display.innerText = "Unavailable";
+            }
+        } else if (display) {
+            display.innerText = ""; 
+        }
+    }
+    
+    const allRadios = document.querySelectorAll('input[name="color"], input[name="size"]');
+    allRadios.forEach(btn => {
+        btn.addEventListener('change', updateOptionStates);
+    });
 </script>
 
 <?php include '../../layout/_foot.php'; ?>

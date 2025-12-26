@@ -68,17 +68,28 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                 <i class="fa-solid fa-cart-shopping"></i>
                 <?php
                 $db_cart_count = 0;
+                
+                if (!empty($_user['id'])) {
+                    $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
+                    $stmt->execute([$_user['id']]);
+                    $myCartId = $stmt->fetchColumn();
 
-                if (isset($_user['id'])) {
-                    $sql_count = "SELECT SUM(ci.cart_qty) 
-                                  FROM cart_item ci
-                                  JOIN cart c ON ci.cart_id = c.cart_id
-                                  WHERE c.customer_id = ?";
-                    $stmt_count = $_db->prepare($sql_count);
-                    $stmt_count->execute([$_user['id']]);
-                    $db_cart_count = (int)$stmt_count->fetchColumn();
+                    if ($myCartId) {
+                        $sql = "SELECT SUM(ci.cart_qty) 
+                                FROM cart_item ci
+                                JOIN product_variant pv ON ci.variant_id = pv.variant_id
+                                WHERE ci.cart_id = ? 
+                                AND pv.product_status = 'Active'  
+                                AND pv.product_qty > 0";          
+                        
+                        $stmt = $_db->prepare($sql);
+                        $stmt->execute([$myCartId]);
+                        $qty = $stmt->fetchColumn();
+                        $db_cart_count = $qty ? (int)$qty : 0;
+                    }
                 }
                 ?>
+                
                 <span class="cart-count">
                     <?php echo $db_cart_count; ?>
                 </span>
