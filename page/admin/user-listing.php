@@ -7,6 +7,23 @@ $_title = 'User Listing';
 include '../../layout/_head.php';
 include '../../layout/_shop-header.php';
 
+// ================= DELETE ADMIN =================
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_admin_id'])) {
+
+    $delete_id = $_POST['delete_admin_id'];
+
+    // Optional: prevent deleting yourself
+    if ($delete_id === $_user['id']) {
+        die('You cannot delete your own account.');
+    }
+
+    $stmt = $_db->prepare("DELETE FROM admin WHERE admin_id = ?");
+    $stmt->execute([$delete_id]);
+
+    header("Location: user-listing.php?tab=admin");
+    exit;
+}
+
 // Search logic
 $search = $_GET['search'] ?? '';
 $tab = $_GET['tab'] ?? 'member';
@@ -116,6 +133,24 @@ if ($tab === 'admin') {
 
     .view-btn:hover {
         background: #3e2f34;
+    }
+
+    .delete-btn {
+        background: #800000;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        margin-left: 8px;
+        /* spacing from View button */
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.3s;
+    }
+
+    .delete-btn:hover {
+        background: #a00000;
     }
 </style>
 
@@ -229,6 +264,14 @@ if ($tab === 'admin') {
                                 <a href="../admin/admin-details.php?id=<?= $a->admin_id ?>" class="view-btn">
                                     View
                                 </a>
+
+                                <form method="post" style="display:inline;"
+                                    onsubmit="return confirm('Are you sure you want to delete this admin?');">
+                                    <input type="hidden" name="delete_admin_id" value="<?= $a->admin_id ?>">
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

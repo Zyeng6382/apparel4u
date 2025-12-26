@@ -153,16 +153,16 @@ $deliveries = $stmt->fetchAll();
                 <?php endif; ?>
             </tbody>
         </table>
-        <div class="pagination-wrapper">
-            <div id="paginationContainer" class="pagination-container"></div>
-            <div class="rows-per-page">
-                <select id="rowsPerPage" class="table-select">
-                    <option value="10">10 / page</option>
-                    <option value="20">20 / page</option>
-                    <option value="50">50 / page</option>
-                    <option value="100">100 / page</option>
-                </select>
-            </div>
+    </div>
+    <div class="pagination-wrapper">
+        <div id="paginationContainer" class="pagination-container"></div>
+        <div class="rows-per-page">
+            <select id="rowsPerPage" class="table-select">
+                <option value="10">10 / page</option>
+                <option value="20">20 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+            </select>
         </div>
     </div>
 </div>
