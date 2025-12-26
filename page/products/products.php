@@ -51,13 +51,13 @@ include '../../layout/_shop-header.php';
                 </div>
             </div>
 
-            <div class="filter-box">
-                <label>Date Created</label>
-                <div style="display: flex; gap: 5px; align-items: center;">
-                    <input type="date" id="filterDateMin" class="form-user-input" style="width: 110px; padding: 9px; border:1px solid #ccc; border-radius:4px;">
-                    <span>-</span>
-                    <input type="date" id="filterDateMax" class="form-user-input" style="width: 110px; padding: 9px; border:1px solid #ccc; border-radius:4px;">
-                </div>
+            <div>
+                <input type="text"
+                    id="searchInput"
+                    placeholder="Search name or SKU..."
+                    value="">
+
+                <button type="button" class="btn-small" onclick="applyFilters()">Search</button>
             </div>
 
             <div style="flex: 1;"></div>
