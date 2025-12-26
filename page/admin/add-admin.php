@@ -20,52 +20,111 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ic         = trim($_POST['ic']);
     $email      = trim($_POST['email']);
     $contact_no = trim($_POST['contact_no']);
-    $dob        = $_POST['dob'];
     $password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    if (
+    // ================= IC VALIDATION & DOB EXTRACTION =================
+    if (!preg_match('/^\d{6}-\d{2}-\d{4}$/', $ic)) {
+        $error = 'Invalid IC format. Use 000000-00-0000';
+    } else {
+
+        $yy = substr($ic, 0, 2);
+        $mm = substr($ic, 2, 2);
+        $dd = substr($ic, 4, 2);
+
+        $currentYear = date('y');
+        $fullYear = ($yy <= $currentYear) ? "20$yy" : "19$yy";
+
+        if (!checkdate((int)$mm, (int)$dd, (int)$fullYear)) {
+            $error = 'Invalid date in IC number.';
+        } else {
+            $dob = "$fullYear-$mm-$dd"; // final DOB from IC
+        }
+    }
+
+    // ================= REQUIRED FIELD CHECK =================
+    if (!$error && (
         !$first_name ||
         !$last_name ||
-        !$ic ||
         !$email ||
         !$contact_no ||
-        !$dob ||
         empty($_POST['password'])
-    ) {
+    )) {
         $error = 'Please fill in all required fields.';
-    } else {
+    }
+
+    // ================= DUPLICATE CHECK =================
+    if (!$error) {
         $stmt = $_db->prepare("
             SELECT COUNT(*) FROM admin
             WHERE ic = ? OR email = ?
         ");
-
         $stmt->execute([$ic, $email]);
 
         if ($stmt->fetchColumn() > 0) {
             $error = 'IC or Email already exists.';
-        } else {
-            $stmt = $_db->prepare("
-                INSERT INTO admin
-                (admin_id, first_name, last_name, ic, email, contact_no, dob, password)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ");
-
-            $stmt->execute([
-                $admin_id,
-                $first_name,
-                $last_name,
-                $ic,
-                $email,
-                $contact_no,
-                $dob,
-                $password
-            ]);
-
-            $success = 'New admin added successfully!';
         }
+    }
+
+    // ================= INSERT =================
+    if (!$error) {
+        $stmt = $_db->prepare("
+            INSERT INTO admin
+            (admin_id, first_name, last_name, ic, email, contact_no, dob, password)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+
+        $stmt->execute([
+            $admin_id,
+            $first_name,
+            $last_name,
+            $ic,
+            $email,
+            $contact_no,
+            $dob,
+            $password
+        ]);
+
+        $success = 'New admin added successfully!';
     }
 }
 ?>
+
+<script>
+    function autoFillDOB(ic) {
+
+        const dobInput = document.getElementById('dob');
+
+        // IC format: 000000-00-0000
+        const icRegex = /^\d{6}-\d{2}-\d{4}$/;
+
+        if (!icRegex.test(ic)) {
+            dobInput.value = '';
+            return;
+        }
+
+        const yy = ic.substring(0, 2);
+        const mm = ic.substring(2, 4);
+        const dd = ic.substring(4, 6);
+
+        const currentYear = new Date().getFullYear() % 100;
+        const fullYear = (yy <= currentYear) ? `20${yy}` : `19${yy}`;
+
+        // Validate date
+        const dateStr = `${fullYear}-${mm}-${dd}`;
+        const dateObj = new Date(dateStr);
+
+        if (
+            dateObj.getFullYear() != fullYear ||
+            dateObj.getMonth() + 1 != mm ||
+            dateObj.getDate() != dd
+        ) {
+            dobInput.value = '';
+            return;
+        }
+
+        dobInput.value = dateStr;
+    }
+</script>
 
 <style>
     .detail-card {
@@ -130,7 +189,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="info-item">
                     <strong>IC Number *</strong>
-                    <input type="text" name="ic" required>
+                    <input
+                        type="text"
+                        name="ic"
+                        placeholder="000000-00-0000"
+                        pattern="\d{6}-\d{2}-\d{4}"
+                        required
+                        oninput="autoFillDOB(this.value)">
                 </div>
 
                 <div class="info-item">
@@ -155,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="info-item">
                     <strong>Date of Birth *</strong>
-                    <input type="date" name="dob" required>
+                    <input type="date" name="dob" id="dob" required readonly>
                 </div>
 
                 <div class="info-item">
