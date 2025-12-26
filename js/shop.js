@@ -385,7 +385,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const colorInputs = document.querySelectorAll('input[name="color"]');
     const sizeInputs = document.querySelectorAll('input[name="size"]');
     const addToCartBtn = document.querySelector('.btn-cart');
-    const buyNowBtn = document.querySelector('.btn-buy'); 
+    const buyNowBtn = document.querySelector('.btn-buy');
 
     function checkStock() {
         const selectedColor = document.querySelector('input[name="color"]:checked');
@@ -437,7 +437,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     if (qtyInput) {
                         qtyInput.value = 1;
-                        qtyInput.setAttribute('data-max', 0); 
+                        qtyInput.setAttribute('data-max', 0);
                     }
                 }
             }
@@ -716,7 +716,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const formData = new FormData();
         formData.append('visual_file', file);
 
-        fetch('/Apparel4U/page/cart/search-image-handler.php', { 
+        fetch('/Apparel4U/page/cart/search-image-handler.php', {
             method: 'POST',
             body: formData
         })
@@ -844,57 +844,132 @@ window.showAllWishlist = function () {
     if (btn) btn.style.display = 'none';
 };
 
-// function submitBuyNow() {
-//     document.getElementById('is_buy_now').value = "1";
-//     document.getElementById('addToCartForm').submit();
-// }
+
+// ============================================
+// 6. CART LOGIC
+// ============================================
 function getCart() {
     const cart = localStorage.getItem('myCart');
     return cart ? JSON.parse(cart) : [];
 }
 
-// 2. 保存购物车数据
 function saveCart(cart) {
     localStorage.setItem('myCart', JSON.stringify(cart));
 }
 
-// 3. 核心功能：加入购物车 (支持 Buy Now 和 Add to Cart)
 function addToCart(product, isBuyNow = false) {
     let cart = getCart();
 
-    // --- 关键逻辑开始 ---
-    // 我们用 .find() 去寻找购物车里有没有“完全一样”的商品
-    let existingItem = cart.find(item => 
-        item.id === product.id && 
-        item.color === product.color && 
+    let existingItem = cart.find(item =>
+        item.id === product.id &&
+        item.color === product.color &&
         item.size === product.size
     );
 
     if (existingItem) {
-        // 情况 A: 找到了！同款同色同码
-        // 我们只增加数量，不新增一行
-        existingItem.quantity += 1; 
-        console.log("数量已更新: " + existingItem.quantity);
+        existingItem.quantity += 1;
+        console.log("Quantity Updated: " + existingItem.quantity);
     } else {
-        // 情况 B: 没找到（或者是同款但不同色/码）
-        // 我们作为新的一行 Push 进去
-        // 确保新商品初始数量为 1
-        product.quantity = 1; 
+        product.quantity = 1;
         cart.push(product);
-        console.log("新商品已加入");
+        console.log("New Product Added");
     }
-    // --- 关键逻辑结束 ---
 
-    // 保存回 LocalStorage
     saveCart(cart);
-
-    // 4. 根据是否是 Buy Now 决定去向
     if (isBuyNow) {
-        // 如果是 Buy Now，直接去 Payment
-        // 此时购物车里数量已经 +1 了，用户Cancel也不怕，当作他刚才加入购物车的
         window.location.href = 'payment.html';
     } else {
-        // 如果只是 Add to Cart，提示一下
         alert("Item added to cart successfully!");
     }
 }
+
+
+// ============================================
+// 7. VALIDATION LOGIC
+// ============================================
+document.addEventListener("DOMContentLoaded", function () {
+
+    const phoneInput = document.getElementById('input-phone');
+    const phoneError = document.getElementById('phone_error');
+
+    const emailInput = document.getElementById('input-email');
+    const emailError = document.getElementById('email_error');
+
+    const form = document.getElementById('checkoutForm');
+
+    function validatePhone() {
+        const val = phoneInput.value.trim();
+        const cleanVal = val.replace(/[\s\-\(\)]+/g, '');
+        const phoneRegex = /^(\+?6)?(01)[0-46-9][0-9]{7,8}$/;
+
+        if (!phoneRegex.test(cleanVal)) {
+            showError(phoneInput, phoneError);
+            return false;
+        } else {
+            clearError(phoneInput, phoneError);
+            return true;
+        }
+    }
+
+    function validateEmail() {
+        const val = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(val)) {
+            showError(emailInput, emailError);
+            return false;
+        } else {
+            clearError(emailInput, emailError);
+            return true;
+        }
+    }
+
+    function showError(input, msgDiv) {
+        input.classList.add('input-error');
+        msgDiv.style.display = 'block';
+    }
+
+    function clearError(input, msgDiv) {
+        input.classList.remove('input-error');
+        msgDiv.style.display = 'none';
+    }
+
+    if (phoneInput) {
+        phoneInput.addEventListener('blur', validatePhone);
+        phoneInput.addEventListener('input', function () {
+            clearError(phoneInput, phoneError);
+        });
+    }
+
+    if (emailInput) {
+        emailInput.addEventListener('blur', validateEmail);
+        emailInput.addEventListener('input', function () {
+            clearError(emailInput, emailError);
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            let isValid = true;
+
+            if (!validatePhone()) {
+                isValid = false;
+            }
+
+            if (!validateEmail()) {
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                const firstError = document.querySelector('.input-error');
+                if (firstError) {
+                    firstError.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                }
+            }
+        });
+    }
+});

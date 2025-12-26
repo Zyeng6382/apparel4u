@@ -187,12 +187,32 @@ include '../../layout/_shop-header.php';
 
                             <div class="form-group">
                                 <label>Phone Number</label>
-                                <input type="text" name="phone" id="input-phone" class="co-input" placeholder="012-3456789" required value="<?php echo isset($user->contact_no) ? htmlspecialchars($user->contact_no) : ''; ?>">
+                                <input type="text"
+                                    name="phone"
+                                    id="input-phone"
+                                    class="co-input"
+                                    placeholder="012-3456789"
+                                    required
+                                    value="<?php echo htmlspecialchars($contact_from_db); ?>">
+
+                                <div id="phone_error" class="error-msg" style="display: none;">
+                                    Invalid Phone Number Format.
+                                </div>
                             </div>
 
                             <div class="form-group">
                                 <label>Email Address</label>
-                                <input type="email" name="email" id="input-email" class="co-input" placeholder="example@email.com" required value="<?php echo isset($user->email) ? htmlspecialchars($user->email) : ''; ?>">
+                                <input type="email"
+                                    name="email"
+                                    id="input-email"
+                                    class="co-input"
+                                    placeholder="example@email.com"
+                                    required
+                                    value="<?php echo isset($user->email) ? htmlspecialchars($user->email) : ''; ?>">
+
+                                <div id="email_error" class="error-msg" style="display: none;">
+                                    Invalid Email Address format.
+                                </div>
                             </div>
 
                             <div class="form-group full-width">

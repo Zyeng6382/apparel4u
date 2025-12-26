@@ -93,10 +93,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = ? WHERE cart_id = ? AND variant_id = ?");
             $stmt->execute([$newQty, $cartId, $variantId]);
         } else {
-            $status = 'Active';
-            $stmt = $_db->prepare("INSERT INTO cart_item (cart_id, product_id, cart_qty, status, variant_id) VALUES (?, ?, ?, ?, ?)");
-            $stmt->execute([$cartId, $product_id, $qty, $status, $variantId]);
+    $status = 'Active';
+    
+    try {
+        $stmt = $_db->prepare("INSERT INTO cart_item (cart_id, product_id, cart_qty, status, variant_id) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$cartId, $product_id, $qty, $status, $variantId]);
+    } catch (PDOException $e) {
+        if ($e->errorInfo[1] == 1062) {
+            $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = cart_qty + ? WHERE cart_id = ? AND product_id = ?");
+            $stmt->execute([$qty, $cartId, $product_id]);
+        } else {
+            throw $e;
         }
+    }
+}
 
         $referer = $_SERVER['HTTP_REFERER'] ?? '/';
         $redirect_url = strpos($referer, '?') !== false ? $referer . '&success=1' : $referer . '?success=1';
