@@ -1,6 +1,8 @@
 <?php
 require '../../_base.php';
 
+auth('Customer');
+
 $product_id = isset($_GET['id']) ? $_GET['id'] : '';
 
 if (empty($product_id)) {
