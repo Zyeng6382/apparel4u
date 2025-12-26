@@ -46,29 +46,31 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
             </ul>
         </nav>
 
-        <div class="header-icons">
-            <div class="search-form">
-                <form action="/Apparel4U/index.php" method="GET" style="display:flex; align-items:center; flex:1;">
-                    <input type="text" name="q" placeholder="Search..." class="search-input"
-                        value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
+        <?php if ($_user['role'] !== 'Admin'): ?>
+            <div class="header-icons">
+                <div class="search-form">
+                    <form action="/Apparel4U/index.php" method="GET" style="display:flex; align-items:center; flex:1;">
+                        <input type="text" name="q" placeholder="Search..." class="search-input"
+                            value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
 
-                    <button type="button" class="camera-icon-btn" id="openVisualSearch" title="Search by Image">
-                        <i class="fa-solid fa-camera"></i>
-                    </button>
+                        <button type="button" class="camera-icon-btn" id="openVisualSearch" title="Search by Image">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
 
-                    <button type="submit" class="icon-btn">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                </form>
+                        <button type="submit" class="icon-btn">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
-        </div>
+        <?php endif; ?>
 
         <?php if ($_user['role'] === 'Customer'): ?>
             <a href="/Apparel4U/page/cart/cart.php" class="icon-btn cart-icon">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <?php
                 $db_cart_count = 0;
-                
+
                 if (!empty($_user['id'])) {
                     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
                     $stmt->execute([$_user['id']]);
@@ -80,8 +82,8 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                                 JOIN product_variant pv ON ci.variant_id = pv.variant_id
                                 WHERE ci.cart_id = ? 
                                 AND pv.product_status = 'Active'  
-                                AND pv.product_qty > 0";          
-                        
+                                AND pv.product_qty > 0";
+
                         $stmt = $_db->prepare($sql);
                         $stmt->execute([$myCartId]);
                         $qty = $stmt->fetchColumn();
@@ -89,7 +91,7 @@ if (!empty($_user['id']) && !empty($_user['role'])) {
                     }
                 }
                 ?>
-                
+
                 <span class="cart-count">
                     <?php echo $db_cart_count; ?>
                 </span>
