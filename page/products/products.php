@@ -54,10 +54,10 @@ include '../../layout/_shop-header.php';
             <div>
                 <input type="text"
                     id="searchInput"
-                    placeholder="Search name or SKU..."
+                    placeholder="Search..."
                     value="">
 
-                <button type="button" class="btn-small" onclick="applyFilters()">Search</button>
+                <button type="button" class="btn-small" style="padding: 11px" onclick="applyFilters()">Search</button>
             </div>
 
             <div style="flex: 1;"></div>
@@ -65,7 +65,6 @@ include '../../layout/_shop-header.php';
             <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
                 <span id="totalItems">0</span> items found
             </div>
-
             <a href="add-product.php" class="add-product-btn" style="text-decoration:none;">+ Add Product</a>
         </div>
 

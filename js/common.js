@@ -15,79 +15,63 @@ function getProductStatus(status) {
     ? { text: "Active", class: "status-stocked" }
     : { text: "Inactive", class: "status-alert" };
 }
-// --- GLOBAL FILTER ENGINE (NEW) ---
+
 /**
- * Filters the global window.products array based on provided criteria
- * @param {Object} filters - object containing search, aud, cat, etc.
- * @returns {Array} - The filtered list of products
+ * Returns products that match ANY of these fields.
  */
-function getFilteredProducts(filters = {}) {
-  // 1. Prepare clean values
-  const term = filters.search ? filters.search.toLowerCase().trim() : "";
-  const minP = parseFloat(filters.priceMin);
-  const maxP = parseFloat(filters.priceMax);
+function getOmniSearchProducts(products, searchTerm) {
+  if (!searchTerm) return products;
 
-  // Date Setup: reset time to 00:00:00 for accurate day comparison
-  let minDate = null,
-    maxDate = null;
-  if (filters.dateStart)
-    minDate = new Date(filters.dateStart).setHours(0, 0, 0, 0);
-  if (filters.dateEnd) maxDate = new Date(filters.dateEnd).setHours(0, 0, 0, 0);
+  const term = searchTerm.toLowerCase().trim();
+  const searchNumber = parseFloat(term);
+  const isNumericSearch = !isNaN(searchNumber) && term !== "";
 
-  return window.products.filter((p) => {
-    // A. SEARCH (Name or SKU)
-    const matchSearch =
-      !term ||
-      p.name.toLowerCase().includes(term) ||
-      p.sku.toLowerCase().includes(term);
+  return products.filter((p) => {
+    const str = (val) => (val ? String(val).toLowerCase() : "");
+    const stockInfo = getStockStatus(p.quantity).text.toLowerCase();
+    const statusInfo = getProductStatus(p.status).text.toLowerCase();
+    const isNumeric = !isNaN(searchNumber) && term !== "";
+    const isYearSearch =
+      isNumeric && searchNumber >= 1900 && searchNumber <= 2100;
+    const shouldSearchDate = !isNumeric || isYearSearch;
 
-    // B. DROPDOWNS (Exact Matches)
-    const matchAud = !filters.aud || p.audience === filters.aud;
-    const matchCat = !filters.cat || p.category === filters.cat;
-    const matchSize =
-      !filters.size ||
-      (p.sizes && p.sizes.includes(filters.size)) ||
-      p.size === filters.size;
-    const matchCol = !filters.col || p.color === filters.col;
-    const matchStat = !filters.stat || (p.status || "Active") === filters.stat;
+    console.log(
+      `Product: ${p.name}, Stock: ${stockInfo}, Status: ${statusInfo}`
+    );
 
-    // C. STOCK STATUS (Computed)
-    let matchStock = true;
-    if (filters.stock) {
-      const status = getStockStatus(p.quantity);
-      if (status.text !== filters.stock) matchStock = false;
+    let rawDate = str(p.date_created);
+    let readableDate = "";
+
+    if (p.date_created) {
+      try {
+        const d = new Date(p.date_created);
+        readableDate = d
+          .toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+          .toLowerCase();
+      } catch (e) {
+        readableDate = "";
+      }
     }
-
-    // D. PRICE RANGE
-    const price = parseFloat(p.price);
-    let matchPrice = true;
-    if (!isNaN(minP) && price < minP) matchPrice = false;
-    if (!isNaN(maxP) && price > maxP) matchPrice = false;
-
-    // E. DATE RANGE
-    let matchDate = true;
-    if (minDate || maxDate) {
-      const pDate = new Date(p.created_at).setHours(0, 0, 0, 0);
-      if (minDate && pDate < minDate) matchDate = false;
-      if (maxDate && pDate > maxDate) matchDate = false;
-    }
-
-    // Combine all
     return (
-      matchSearch &&
-      matchAud &&
-      matchCat &&
-      matchSize &&
-      matchCol &&
-      matchStat &&
-      matchStock &&
-      matchPrice &&
-      matchDate
+      str(p.name).includes(term) ||
+      str(p.sku).includes(term) ||
+      str(p.category).includes(term) ||
+      str(p.audience).includes(term) ||
+      str(p.color).includes(term) ||
+      (isNumericSearch && parseInt(p.quantity) <= searchNumber) ||
+      (shouldSearchDate &&
+        (rawDate.includes(term) || readableDate.includes(term))) ||
+      stockInfo.startsWith(term) ||
+      statusInfo.startsWith(term)
     );
   });
 }
 
-// --- GLOBAL PAGINATION RENDERER ---
+// --- NEW: GLOBAL PAGINATION RENDERER ---
 /**
  * @param {number} curr - Current Page Number
  * @param {number} totalItems
