@@ -46,13 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 unset($_SESSION['checkout_voucher_code']);
             }
         }
-        redirect('checkout.php'); 
+        redirect('checkout.php');
         exit();
-
     } else {
-        
-       $userId = $_user['id']; 
-        
+
+        $userId = $_user['id'];
+
         // Color ID
         $stmt = $_db->prepare("SELECT color_id FROM product_color WHERE color_name = ? LIMIT 1");
         $stmt->execute([$color]);
@@ -77,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $cartId = $stmt->fetchColumn();
 
         if (!$cartId) {
-            $cartId = generate_new_id('cart', 'cart_id', 'CRT-'); 
-            
+            $cartId = generate_new_id('cart', 'cart_id', 'CRT-', 7);
+
             $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
             $stmt->execute([$cartId, $userId]);
         }
@@ -90,23 +89,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if ($existingItem) {
             $newQty = $existingItem['cart_qty'] + $qty;
-                        
+
             $stmt = $_db->prepare("UPDATE cart_item SET cart_qty = ? WHERE cart_id = ? AND variant_id = ?");
             $stmt->execute([$newQty, $cartId, $variantId]);
-            
         } else {
-            $status = 'Active'; 
+            $status = 'Active';
             $stmt = $_db->prepare("INSERT INTO cart_item (cart_id, product_id, cart_qty, status, variant_id) VALUES (?, ?, ?, ?, ?)");
             $stmt->execute([$cartId, $product_id, $qty, $status, $variantId]);
         }
 
         $referer = $_SERVER['HTTP_REFERER'] ?? '/';
         $redirect_url = strpos($referer, '?') !== false ? $referer . '&success=1' : $referer . '?success=1';
-        
+
         redirect($redirect_url);
         exit();
     }
-} 
+}
 
 $_title = "Redirecting to Checkout...";
 include '../../layout/_head.php';

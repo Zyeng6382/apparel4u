@@ -11,7 +11,7 @@ $error = '';
 $success = '';
 
 // Generate Admin ID
-$generated_id = generate_new_id('admin', 'admin_id', 'ADMN-');
+$generated_id = generate_new_id('admin', 'admin_id', 'ADMN-', 7);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $admin_id   = $_POST['admin_id'];

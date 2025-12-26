@@ -14,19 +14,19 @@ $fullname       = $_GET['fullname'] ?? 'Customer';
 $address        = $_GET['address'] ?? '';
 $purchased_keys_str = $_GET['keys'] ?? '';
 $discount       = $_GET['discount'] ?? 0;
-$checkout_mode  = $_GET['mode'] ?? 'cart'; 
+$checkout_mode  = $_GET['mode'] ?? 'cart';
 $voucher_code_used = $_GET['voucher'] ?? '';
 
-$payment_method = "Credit Card"; 
+$payment_method = "Credit Card";
 $admin_id       = 'ADMN-01';
 
 $purchased_keys_arr = explode(',', $purchased_keys_str);
 $current_user_id = $_user['id'];
 
-$order_id   = generate_new_id('order', 'order_id', 'ORD-');
-$pay_id     = generate_new_id('payment', 'payment_id', 'PAY-');
-$del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-');
-$inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-');
+$order_id   = generate_new_id('order', 'order_id', 'ORD-', 7);
+$pay_id     = generate_new_id('payment', 'payment_id', 'PAY-', 7);
+$del_id     = generate_new_id('delivery', 'delivery_id', 'DEL-', 7);
+$inv_id     = generate_new_id('e_invoice', 'invoice_id', 'INV-', 7);
 
 // 3. Order DB
 $items_to_process = [];
@@ -38,7 +38,7 @@ if ($checkout_mode == 'buy_now') {
     if (isset($_SESSION['direct_checkout_item'])) {
         $item = $_SESSION['direct_checkout_item'];
         $items_to_process[] = $item;
-        
+
         $total_amount += ($item['price'] * $item['qty']);
         $total_qty += $item['qty'];
     } else {
@@ -49,18 +49,18 @@ if ($checkout_mode == 'buy_now') {
     $stmt = $_db->prepare("SELECT cart_id FROM cart WHERE customer_id = ? LIMIT 1");
     $stmt->execute([$current_user_id]);
     $cart_row = $stmt->fetch();
-    
+
     if ($cart_row) {
         $myCartId = $cart_row->cart_id;
-        
+
         foreach ($purchased_keys_arr as $key) {
             $parts = explode('_', $key);
-            if(count($parts) < 3) continue;
-            
+            if (count($parts) < 3) continue;
+
             $p_id = $parts[0];
             $p_color = $parts[1];
             $p_size = $parts[2];
-            
+
             $sql = "SELECT ci.cart_qty, p.price, p.name, p.product_id
                     FROM cart_item ci
                     JOIN product p ON ci.product_id = p.product_id
@@ -68,11 +68,11 @@ if ($checkout_mode == 'buy_now') {
                     JOIN product_color pc ON pv.color_id = pc.color_id
                     WHERE ci.cart_id = ? AND p.product_id = ? AND pc.color_name = ? AND pv.size = ?
                     LIMIT 1";
-            
+
             $stmt = $_db->prepare($sql);
             $stmt->execute([$myCartId, $p_id, $p_color, $p_size]);
             $dbItem = $stmt->fetch(PDO::FETCH_ASSOC);
-            
+
             if ($dbItem) {
                 $itemData = [
                     'product_id' => $dbItem['product_id'],
@@ -83,7 +83,7 @@ if ($checkout_mode == 'buy_now') {
                     'size'       => $p_size
                 ];
                 $items_to_process[] = $itemData;
-                
+
                 $total_amount += ($itemData['price'] * $itemData['qty']);
                 $total_qty += $itemData['qty'];
             }
@@ -101,9 +101,9 @@ try {
     $cart_row = $stmt->fetch();
 
     if (!$cart_row) {
-         $cart_id = generate_new_id('cart', 'cart_id', 'CRT-');
-         $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
-         $stmt->execute([$cart_id, $current_user_id]);
+        $cart_id = generate_new_id('cart', 'cart_id', 'CRT-', 7);
+        $stmt = $_db->prepare("INSERT INTO cart (cart_id, customer_id) VALUES (?, ?)");
+        $stmt->execute([$cart_id, $current_user_id]);
     } else {
         $cart_id = $cart_row->cart_id;
     }
@@ -138,8 +138,8 @@ try {
     foreach ($items_to_process as $item) {
         $pid   = $item['product_id'];
         $qty   = $item['qty'];
-        $color = $item['color']; 
-        $size  = $item['size']; 
+        $color = $item['color'];
+        $size  = $item['size'];
 
         // 1. Get Color ID
         $stmt_color->execute([$color]);
@@ -154,7 +154,7 @@ try {
         // 3. Deduct Stock
         $stmt_stock->execute([$qty, $pid, $color_id, $size, $qty]);
         if ($stmt_stock->rowCount() == 0) {
-             throw new Exception("Stock update failed (Out of stock) for: $pid $color $size");
+            throw new Exception("Stock update failed (Out of stock) for: $pid $color $size");
         }
 
         // 4. Insert Order Item
@@ -168,17 +168,17 @@ try {
         }
     } else {
         $stmt_del = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ? AND variant_id = ?");
-        
+
         foreach ($items_to_process as $item) {
             $pid = $item['product_id'];
             $color = $item['color'];
             $size = $item['size'];
-            
+
             $stmt_color->execute([$color]);
             $cid = $stmt_color->fetchColumn();
             $stmt_find_variant->execute([$pid, $cid, $size]);
             $vid = $stmt_find_variant->fetchColumn();
-            
+
             if ($vid) {
                 $stmt_del->execute([$cart_id, $vid]);
             }
@@ -194,7 +194,8 @@ try {
             try {
                 $stmt_insert_v = $_db->prepare("INSERT INTO customer_voucher (customer_id, voucher_id, is_use) VALUES (?, ?, 1)");
                 $stmt_insert_v->execute([$current_user_id, $voucher_code_used]);
-            } catch (Exception $e) {}
+            } catch (Exception $e) {
+            }
         }
     }
 
@@ -203,7 +204,6 @@ try {
     if (isset($_SESSION['checkout_mode'])) unset($_SESSION['checkout_mode']);
     if (isset($_SESSION['checkout_keys'])) unset($_SESSION['checkout_keys']);
     if (isset($_SESSION['checkout_voucher_code'])) unset($_SESSION['checkout_voucher_code']);
-
 } catch (Exception $e) {
     if ($_db->inTransaction()) {
         $_db->rollBack();
