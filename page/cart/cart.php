@@ -421,7 +421,7 @@ include '../../layout/_shop-header.php';
                     <?php else: ?>
                         <div class="empty-cart-box">
                             <p>Your cart is empty</p>
-                            <a href="/Apparel4U/index.php" class="btn-buy" style="display:inline-block; margin-top:10px;">Go Shopping</a>
+                            <a href="/Apparel4U/index.php" class="btn-buy" style="display:inline-flex; margin-top:10px; justify-content: center; align-items: center; margin-top: 10px; text-decoration: none;">Go Shopping</a>
                         </div>
                     <?php endif; ?>
                 </div>
