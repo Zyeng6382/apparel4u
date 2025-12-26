@@ -23,7 +23,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dob        = $_POST['dob'];
     $password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    if (!$first_name || !$last_name || !$ic || !$email || !$password) {
+    if (
+        !$first_name ||
+        !$last_name ||
+        !$ic ||
+        !$email ||
+        !$contact_no ||
+        !$dob ||
+        empty($_POST['password'])
+    ) {
         $error = 'Please fill in all required fields.';
     } else {
         $stmt = $_db->prepare("
@@ -141,13 +149,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <div class="info-item">
-                    <strong>Contact Number</strong>
-                    <input type="text" name="contact_no">
+                    <strong>Contact Number *</strong>
+                    <input type="text" name="contact_no" required>
                 </div>
 
                 <div class="info-item">
-                    <strong>Date of Birth</strong>
-                    <input type="date" name="dob">
+                    <strong>Date of Birth *</strong>
+                    <input type="date" name="dob" required>
                 </div>
 
                 <div class="info-item">
