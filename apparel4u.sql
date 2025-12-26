@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 26, 2025 at 12:19 PM
+-- Generation Time: Dec 26, 2025 at 01:36 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -313,7 +313,7 @@ INSERT INTO `customer_voucher` (`voucher_id`, `customer_id`, `is_use`) VALUES
 (1, 'CUS-003', 0),
 (1, 'CUS-005', 0),
 (1, 'CUS-007', 0),
-(1, 'CUS-014', 0),
+(1, 'CUS-014', 1),
 (1, 'CUS-019', 0),
 (1, 'CUS-021', 0),
 (1, 'CUS-023', 0),
@@ -322,7 +322,7 @@ INSERT INTO `customer_voucher` (`voucher_id`, `customer_id`, `is_use`) VALUES
 (3, 'CUS-004', 0),
 (3, 'CUS-011', 0),
 (3, 'CUS-012', 0),
-(3, 'CUS-013', 0),
+(3, 'CUS-013', 1),
 (3, 'CUS-015', 0),
 (3, 'CUS-018', 0),
 (3, 'CUS-020', 0),
