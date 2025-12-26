@@ -55,36 +55,51 @@ if ($tab === 'admin') {
         letter-spacing: 0.5px;
     }
 
-    .admin-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-        background: white;
+    .ant-tabs-nav {
+        display: flex;
+        gap: 32px;
     }
 
-    .admin-table th,
-    .admin-table td {
-        border: 1px solid #ddd;
-        padding: 12px;
-        text-align: left;
+    .ant-tabs-tab {
+        position: relative;
+        text-decoration: none;
+        color: rgba(0, 0, 0, 0.85);
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s;
+        line-height: 1;
+        font-size: large;
     }
 
-    .admin-table th {
-        background-color: #f4f4f4;
+    .ant-tabs-tab:hover {
+        color: #5e3f44;
+    }
+
+    .ant-tabs-tab.active {
+        color: #3e2f34;
+        border-bottom-color: #3e2f34;
+        font-weight: 500;
+    }
+
+    .actions-group {
+        margin-left: auto;
+        display: flex;
+        gap: 10px;
+        align-items: center;
     }
 
     .status-active {
-        color: green;
-        font-weight: bold;
+        color: #28a745;
+        background-color: rgb(233, 255, 233);
+        border: #28a745 1px solid;
     }
 
     .status-inactive {
-        color: red;
-        font-weight: bold;
+        color: #ed2939;
+        background-color: #ffebee;
+        border-color: #ed2939;
     }
 
     .search-box {
-        margin-bottom: 20px;
         padding: 10px;
         border: 1px solid #ccc;
         width: 300px;
@@ -109,64 +124,75 @@ if ($tab === 'admin') {
         <?= $tab === 'admin' ? 'Admin Listing' : 'Member Listing' ?>
     </h2>
 
-    <div style="margin-bottom: 20px;">
-        <a href="?tab=member" class="view-btn" style="<?= $tab === 'member' ? 'background:#3e2f34' : '' ?>">Members</a>
-        <a href="?tab=admin" class="view-btn" style="<?= $tab === 'admin' ? 'background:#3e2f34' : '' ?>">Admins</a>
-    </div>
-
-    <?php if ($tab === 'admin'): ?>
-        <div style="margin-bottom: 20px;">
-            <a href="add-admin.php" class="view-btn">
-                + Add New Admin
+    <div class="product-controls">
+        <div class="ant-tabs-nav">
+            <a href="?tab=member" class="ant-tabs-tab <?= $tab === 'member' ? 'active' : '' ?>">
+                Member
+            </a>
+            <a href="?tab=admin" class="ant-tabs-tab <?= $tab === 'admin' ? 'active' : '' ?>">
+                Admin
             </a>
         </div>
-    <?php endif; ?>
+        <div class="actions-group">
+            <?php if ($tab === 'admin'): ?>
+                <a href="add-admin.php" class="view-btn">
+                    + Add New Admin
+                </a>
+            <?php endif; ?>
 
-    <form method="get">
-        <input type="hidden" name="tab" value="<?= $tab ?>">
-        <input type="text" name="search" class="search-box"
-            placeholder="Search by name or email"
-            value="<?= htmlspecialchars($search) ?>">
-        <button type="submit" class="btn-small">Search</button>
-    </form>
+            <form method="get" style="margin: 0;">
+                <input type="hidden" name="tab" value="<?= $tab ?>">
+                <input type="text" name="search" class="search-box"
+                    placeholder="Search by name or email"
+                    value="<?= htmlspecialchars($search) ?>">
+                <button type="submit" class="btn-small">Search</button>
+            </form>
+        </div>
+    </div>
 
     <?php if ($tab === 'member'): ?>
         <div class="item-count" style="margin-right: 15px; margin-top: 25px; align-self: center;">
             <span id="totalItems">0</span> items found
         </div>
 
-        <table class="admin-table">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Membership</th>
-                <th>Action</th>
-            </tr>
-
-            <?php foreach ($members as $m): ?>
-                <tr>
-                    <td><?= $m->customer_id ?></td>
-                    <td><?= htmlspecialchars($m->first_name . ' ' . $m->last_name) ?></td>
-                    <td><?= htmlspecialchars($m->email) ?></td>
-                    <td class="<?= $m->status === 'Active' ? 'status-active' : 'status-inactive' ?>">
-                        <?= $m->status ?>
-                    </td>
-                    <td><?= htmlspecialchars($m->membership_lvl) ?></td>
-                    <td>
-                        <a href="../member/member-details.php?id=<?= $m->customer_id ?>" class="view-btn">
-                            View
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-
-        <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
+        <div class="product-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Membership</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($members as $m): ?>
+                        <tr>
+                            <td><?= $m->customer_id ?></td>
+                            <td><?= htmlspecialchars($m->first_name . ' ' . $m->last_name) ?></td>
+                            <td><?= htmlspecialchars($m->email) ?></td>
+                            <td>
+                                <span class="status-tag <?= $m->status === 'Active' ? 'status-active' : 'status-inactive' ?>">
+                                    <?= $m->status ?>
+                                </span>
+                            </td>
+                            <td><?= htmlspecialchars($m->membership_lvl) ?></td>
+                            <td>
+                                <a href="../member/member-details.php?id=<?= $m->customer_id ?>" class="view-btn">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-wrapper">
             <div id="paginationContainer" class="pagination-container"></div>
             <div class="rows-per-page">
-                <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
+                <select id="rowsPerPage" class="table-select">
                     <option value="10">10 / page</option>
                     <option value="20">20 / page</option>
                     <option value="50">50 / page</option>
@@ -179,36 +205,40 @@ if ($tab === 'admin') {
             <span id="totalItems">0</span> items found
         </div>
 
-        <table class="admin-table">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Contact</th>
-                <th>DOB</th>
-                <th>Action</th>
-            </tr>
-
-            <?php foreach ($admins as $a): ?>
-                <tr>
-                    <td><?= $a->admin_id ?></td>
-                    <td><?= htmlspecialchars($a->first_name . ' ' . $a->last_name) ?></td>
-                    <td><?= htmlspecialchars($a->email) ?></td>
-                    <td><?= htmlspecialchars($a->contact_no) ?></td>
-                    <td><?= $a->dob ?></td>
-                    <td>
-                        <a href="../admin/admin-details.php?id=<?= $a->admin_id ?>" class="view-btn">
-                            View
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-
-        <div class="pagination-wrapper" style="display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-top: 20px;">
+        <div class="product-table">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>DOB</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($admins as $a): ?>
+                        <tr>
+                            <td><?= $a->admin_id ?></td>
+                            <td><?= htmlspecialchars($a->first_name . ' ' . $a->last_name) ?></td>
+                            <td><?= htmlspecialchars($a->email) ?></td>
+                            <td><?= htmlspecialchars($a->contact_no) ?></td>
+                            <td><?= $a->dob ?></td>
+                            <td>
+                                <a href="../admin/admin-details.php?id=<?= $a->admin_id ?>" class="view-btn">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-wrapper">
             <div id="paginationContainer" class="pagination-container"></div>
             <div class="rows-per-page">
-                <select id="rowsPerPage" class="table-select" style="width: auto; padding: 5px 10px; height: 32px;">
+                <select id="rowsPerPage" class="table-select">
                     <option value="10">10 / page</option>
                     <option value="20">20 / page</option>
                     <option value="50">50 / page</option>
@@ -218,5 +248,5 @@ if ($tab === 'admin') {
         </div>
     <?php endif; ?>
 </div>
-
+<script src="/Apparel4U/js/common.js"></script>
 <script src="/Apparel4U/js/user-listing.js"></script>

@@ -52,41 +52,28 @@ if ($search) {
 ?>
 
 <style>
-    .admin-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-        background: #fff
-    }
-
-    .admin-table th,
-    .admin-table td {
-        border: 1px solid #ddd;
-        padding: 12px
-    }
-
-    .admin-table th {
-        background: #f4f4f4
-    }
-
     .status-preparing {
-        color: #856404;
-        font-weight: bold
+        color: #ffc107;
+        background-color: rgb(255, 253, 231);
+        border-color: #ffc107;
     }
 
     .status-shipping {
         color: #004085;
-        font-weight: bold
+        background-color: #cce5ff;
+        border-color: #004085;
     }
 
     .status-completed {
-        color: #155724;
-        font-weight: bold
+        color: #28a745;
+        background-color: rgb(233, 255, 233);
+        border: #28a745 1px solid;
     }
 
     .status-cancelled {
         color: #6c757d;
-        font-weight: bold
+        background-color: #f8fbffff;
+        border-color: #6c757d;
     }
 
     .view-btn {
@@ -99,53 +86,59 @@ if ($search) {
 </style>
 
 <div id="contentArea">
-    <h2>Delivery Management</h2>
+    <div class="product-controls">
+        <form method="get" style="margin: 0;">
+            <input type="text" name="search" class="search-box" style="width: 250px;"
+                placeholder="Search delivery, order or customer"
+                value="<?= htmlspecialchars($search) ?>">
+            <button type="submit" class="btn-small">Search</button>
+        </form>
+    </div>
 
-    <form method="get">
-        <input type="text" name="search" class="search-box"
-            placeholder="Search delivery, order or customer"
-            value="<?= htmlspecialchars($search) ?>">
-        <button type="submit" class="btn-small">Search</button>
-    </form>
-
-    <table class="admin-table">
-        <tr>
-            <th>Delivery ID</th>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Delivery Date</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-
-        <?php if ($deliveries): foreach ($deliveries as $d): ?>
+    <div class="product-table">
+        <table>
+            <thead>
                 <tr>
-                    <td><?= htmlspecialchars($d->delivery_id) ?></td>
-                    <td><?= htmlspecialchars($d->order_id ?? '—') ?></td>
-                    <td><?= htmlspecialchars(trim(($d->first_name ?? '') . ' ' . ($d->last_name ?? ''))) ?: '—' ?></td>
-                    <td><?= htmlspecialchars($d->delivery_date ?? '—') ?></td>
-
-                    <?php $status = strtolower(trim($d->status)); ?>
-                    <td class="status-<?= $status ?>">
-                        <?= htmlspecialchars($d->status) ?>
-                    </td>
-
-                    <td>
-                        <?php if ($d->order_id): ?>
-                            <a href="delivery-order-details.php?order_id=<?= $d->order_id ?>"
-                                class="view-btn">View</a>
-                        <?php else: ?>
-                            —
-                        <?php endif; ?>
-                    </td>
+                    <th>Delivery ID</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
                 </tr>
-            <?php endforeach;
-        else: ?>
-            <tr>
-                <td colspan="6" style="text-align:center;color:#777">
-                    No deliveries found
-                </td>
-            </tr>
-        <?php endif; ?>
-    </table>
+            </thead>
+            <tbody>
+                <?php if ($deliveries): foreach ($deliveries as $d): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($d->delivery_id) ?></td>
+                            <td><?= htmlspecialchars($d->order_id ?? '—') ?></td>
+                            <td><?= htmlspecialchars(trim(($d->first_name ?? '') . ' ' . ($d->last_name ?? ''))) ?: '—' ?></td>
+                            <td><?= htmlspecialchars($d->delivery_date ?? '—') ?></td>
+                            <td>
+                                <?php $status = strtolower(trim($d->status)); ?>
+                                <span class="status-tag status-<?= $status ?>">
+                                    <?= htmlspecialchars($d->status) ?>
+                                </span>
+                            </td>
+
+                            <td>
+                                <?php if ($d->order_id): ?>
+                                    <a href="delivery-order-details.php?order_id=<?= $d->order_id ?>"
+                                        class="view-btn">View</a>
+                                <?php else: ?>
+                                    —
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach;
+                else: ?>
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#777">
+                            No deliveries found
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
 </div>

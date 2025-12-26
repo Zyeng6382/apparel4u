@@ -15,8 +15,79 @@ function getProductStatus(status) {
     ? { text: "Active", class: "status-stocked" }
     : { text: "Inactive", class: "status-alert" };
 }
+// --- GLOBAL FILTER ENGINE (NEW) ---
+/**
+ * Filters the global window.products array based on provided criteria
+ * @param {Object} filters - object containing search, aud, cat, etc.
+ * @returns {Array} - The filtered list of products
+ */
+function getFilteredProducts(filters = {}) {
+  // 1. Prepare clean values
+  const term = filters.search ? filters.search.toLowerCase().trim() : "";
+  const minP = parseFloat(filters.priceMin);
+  const maxP = parseFloat(filters.priceMax);
 
-// --- NEW: GLOBAL PAGINATION RENDERER ---
+  // Date Setup: reset time to 00:00:00 for accurate day comparison
+  let minDate = null,
+    maxDate = null;
+  if (filters.dateStart)
+    minDate = new Date(filters.dateStart).setHours(0, 0, 0, 0);
+  if (filters.dateEnd) maxDate = new Date(filters.dateEnd).setHours(0, 0, 0, 0);
+
+  return window.products.filter((p) => {
+    // A. SEARCH (Name or SKU)
+    const matchSearch =
+      !term ||
+      p.name.toLowerCase().includes(term) ||
+      p.sku.toLowerCase().includes(term);
+
+    // B. DROPDOWNS (Exact Matches)
+    const matchAud = !filters.aud || p.audience === filters.aud;
+    const matchCat = !filters.cat || p.category === filters.cat;
+    const matchSize =
+      !filters.size ||
+      (p.sizes && p.sizes.includes(filters.size)) ||
+      p.size === filters.size;
+    const matchCol = !filters.col || p.color === filters.col;
+    const matchStat = !filters.stat || (p.status || "Active") === filters.stat;
+
+    // C. STOCK STATUS (Computed)
+    let matchStock = true;
+    if (filters.stock) {
+      const status = getStockStatus(p.quantity);
+      if (status.text !== filters.stock) matchStock = false;
+    }
+
+    // D. PRICE RANGE
+    const price = parseFloat(p.price);
+    let matchPrice = true;
+    if (!isNaN(minP) && price < minP) matchPrice = false;
+    if (!isNaN(maxP) && price > maxP) matchPrice = false;
+
+    // E. DATE RANGE
+    let matchDate = true;
+    if (minDate || maxDate) {
+      const pDate = new Date(p.created_at).setHours(0, 0, 0, 0);
+      if (minDate && pDate < minDate) matchDate = false;
+      if (maxDate && pDate > maxDate) matchDate = false;
+    }
+
+    // Combine all
+    return (
+      matchSearch &&
+      matchAud &&
+      matchCat &&
+      matchSize &&
+      matchCol &&
+      matchStat &&
+      matchStock &&
+      matchPrice &&
+      matchDate
+    );
+  });
+}
+
+// --- GLOBAL PAGINATION RENDERER ---
 /**
  * @param {number} curr - Current Page Number
  * @param {number} totalItems
