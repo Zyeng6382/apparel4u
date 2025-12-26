@@ -86,17 +86,17 @@ include '../../layout/_shop-header.php';
             <div>
                 <input type="text"
                     id="searchInput"
-                    placeholder="Search name or SKU..."
+                    placeholder="Search..."
                     value="">
 
-                <button type="button" class="btn-small" onclick="applyFilters()">Search</button>
+                <button type="button" class="btn-small" style="padding: 11px" onclick="applyFilters()">Search</button>
             </div>
 
             <div style="flex: 1;"></div>
             <div class="item-count">
                 <span id="totalItems">0</span> items found
-                <a href="add-product.php" class="add-product-btn">+ Add Product</a>
             </div>
+            <a href="add-product.php" class="add-product-btn">+ Add Product</a>
         </div>
 
         <div class="collapsible-container">

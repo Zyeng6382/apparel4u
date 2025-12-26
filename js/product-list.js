@@ -17,7 +17,7 @@ $(document).ready(function () {
     function renderGrid() {
       const gridContainer = $("#productGridContainer");
       gridContainer.empty();
-
+      const searchTerm = $("#searchInput").val();
       const filters = {
         aud: $("#filterAudience").val(),
         cat: $("#filterCategory").val(),
@@ -25,17 +25,18 @@ $(document).ready(function () {
         priceMax: parseFloat($("#filterPriceMax").val()) || Infinity,
       };
 
+      let processingList = window.dbProducts || [];
+      processingList = getOmniSearchProducts(processingList, searchTerm);
       const uniqueProductsMap = new Map();
-      const products = window.dbProducts || [];
 
-      products.forEach((p) => {
+      processingList.forEach((p) => {
         const pPrice = parseFloat(p.price);
-
         const matches =
           (!filters.aud || p.audience === filters.aud) &&
           (!filters.cat || p.category === filters.cat) &&
           pPrice >= filters.priceMin &&
           pPrice <= filters.priceMax;
+
         if (matches) {
           if (!uniqueProductsMap.has(p.product_id)) {
             uniqueProductsMap.set(p.product_id, p);
@@ -43,7 +44,18 @@ $(document).ready(function () {
         }
       });
 
-      const filteredProducts = Array.from(uniqueProductsMap.values());
+      let filteredProducts = Array.from(uniqueProductsMap.values());
+      const searchNum = parseFloat(searchTerm);
+      const isNumericSearch = !isNaN(searchNum) && searchTerm.trim() !== "";
+
+      if (isNumericSearch) {
+        filteredProducts.sort(
+          (a, b) => parseInt(b.quantity) - parseInt(a.quantity)
+        );
+      } else {
+        filteredProducts.sort((a, b) => b.product_id - a.product_id);
+      }
+
       const startIdx = (currentPage - 1) * rowsPerPage;
       const pageData = filteredProducts.slice(startIdx, startIdx + rowsPerPage);
 
@@ -89,6 +101,11 @@ $(document).ready(function () {
     }
 
     // Grid Listeners
+    $("#searchInput").on("keyup input", function () {
+      currentPage = 1;
+      renderGrid();
+    });
+
     $("#rowsPerPage").change(function () {
       rowsPerPage = parseInt($(this).val());
       currentPage = 1;
@@ -246,7 +263,9 @@ $(document).ready(function () {
       const tbody = $("#productTableBody");
       tbody.empty();
 
-      // 1. Get Filters
+      const searchTerm = $("#searchInput").val();
+
+      // 2. Get Dropdown Filters
       const filters = {
         aud: $("#filterAudience").val(),
         cat: $("#filterCategory").val(),
@@ -256,8 +275,13 @@ $(document).ready(function () {
         stat: $("#filterStatus").val(),
       };
 
-      const products = window.dbProducts || [];
-      const filtered = products.filter((p) => {
+      // 3. START FILTERING
+      let filtered = window.dbProducts || [];
+
+      filtered = getOmniSearchProducts(filtered, searchTerm);
+
+      // B. Apply Specific Dropdowns (Strict matching)
+      filtered = filtered.filter((p) => {
         const stockInfo = getStockStatus(p.quantity);
         return (
           (!filters.aud || p.audience === filters.aud) &&
@@ -268,6 +292,15 @@ $(document).ready(function () {
           (!filters.stat || (p.status || "Active") === filters.stat)
         );
       });
+
+      const searchNum = parseFloat(searchTerm);
+      const isNumericSearch = !isNaN(searchNum) && searchTerm.trim() !== "";
+
+      if (isNumericSearch) {
+        filtered.sort((a, b) => parseInt(b.quantity) - parseInt(a.quantity));
+      } else {
+        filtered.sort((a, b) => b.product_id - a.product_id);
+      }
 
       // 2. Slice
       const startIdx = (currentPage - 1) * rowsPerPage;
@@ -323,6 +356,11 @@ $(document).ready(function () {
       rowsPerPage = parseInt($(this).val());
       currentPage = 1;
       renderTable();
+    });
+
+    $("#searchInput").on("keyup input", function () {
+      currentPage = 1; // Reset to page 1
+      renderTable(); // Re-run the logic above
     });
 
     $(
