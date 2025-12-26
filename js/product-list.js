@@ -23,13 +23,6 @@ $(document).ready(function () {
         cat: $("#filterCategory").val(),
         priceMin: parseFloat($("#filterPriceMin").val()) || 0,
         priceMax: parseFloat($("#filterPriceMax").val()) || Infinity,
-
-        dateMin: $("#filterDateMin").val()
-          ? new Date($("#filterDateMin").val()).setHours(0, 0, 0, 0)
-          : 0,
-        dateMax: $("#filterDateMax").val()
-          ? new Date($("#filterDateMax").val()).setHours(23, 59, 59, 999)
-          : Infinity,
       };
 
       const uniqueProductsMap = new Map();
@@ -37,16 +30,12 @@ $(document).ready(function () {
 
       products.forEach((p) => {
         const pPrice = parseFloat(p.price);
-        const pDate = new Date(p.date_created).getTime();
 
         const matches =
           (!filters.aud || p.audience === filters.aud) &&
           (!filters.cat || p.category === filters.cat) &&
           pPrice >= filters.priceMin &&
-          pPrice <= filters.priceMax &&
-          pDate >= filters.dateMin &&
-          pDate <= filters.dateMax;
-
+          pPrice <= filters.priceMax;
         if (matches) {
           if (!uniqueProductsMap.has(p.product_id)) {
             uniqueProductsMap.set(p.product_id, p);
@@ -111,12 +100,13 @@ $(document).ready(function () {
       window.location.href = `add-product.php?id=${pid}`;
     });
 
-    $(
-      "#filterAudience, #filterCategory, #filterPriceMin, #filterPriceMax, #filterDateMin, #filterDateMax"
-    ).on("change input", function () {
-      currentPage = 1;
-      renderGrid();
-    });
+    $("#filterAudience, #filterCategory, #filterPriceMin, #filterPriceMax").on(
+      "change input",
+      function () {
+        currentPage = 1;
+        renderGrid();
+      }
+    );
 
     // Pagination Listeners
     $(document).on("click", ".page-num", function () {
