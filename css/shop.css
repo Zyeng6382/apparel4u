@@ -862,13 +862,12 @@ footer {
 }
 
 .co-input {
-    padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box; /* 关键：确保 padding 不会撑大宽度 */
+    padding: 10px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    font-size: 14px;
-    transition: 0.3s;
     font-family: inherit;
-    width: 100%;
 }
 
 .co-input:focus {
@@ -1104,13 +1103,12 @@ footer {
    14. VOUCHER & CHECKOUT REFINEMENT
    ========================================= */
 
-/* Voucher Section Styling */
 .voucher-section-container {
-    margin: 15px 0;
-    padding: 15px;
-    background: #fff;
-    border: 1px solid #eee;
-    border-radius: 6px;
+    margin: 15px 0;       
+    padding: 0;          
+    background: transparent;
+    border: none;         
+    border-radius: 0;    
 }
 
 .voucher-header {
@@ -1123,7 +1121,6 @@ footer {
 
 .badge-level {
     background-color: #f3e9ea;
-    /* 浅色的 #5e3f44 变种 */
     color: #5e3f44;
     font-size: 11px;
     padding: 2px 8px;
@@ -1135,39 +1132,57 @@ footer {
 .voucher-input-group {
     display: flex;
     gap: 8px;
+    align-items: center;
 }
 
 .voucher-input {
-    flex: 1;
+    width: 100px;           
     padding: 8px 12px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    background-color: #f9f9f9;
+    font-size: 14px;
     color: #333;
-    font-size: 13px;
+    background-color: #fff;
+    font-family: inherit;
     outline: none;
+    transition: border-color 0.3s;
 }
 
-.voucher-btn-outlined {
-    background: transparent;
+.voucher-input:focus {
+    border-color: #5e3f44;
+}
+
+.voucher-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    padding: 8px 20px;   
+    min-width: 90px;       
+    height: auto;
+    
+    background-color: #5e3f44;
+    color: #fff;
     border: 1px solid #5e3f44;
-    color: #5e3f44;
-    padding: 0 15px;
     border-radius: 4px;
+    
     font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;   
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.3s;
 }
 
-.voucher-btn-outlined:hover {
-    background: #5e3f44;
-    color: #fff;
+.voucher-btn:hover {
+    background-color: #4a3236;
+    border-color: #4a3236;
 }
 
 /* Modal Styling */
 .modal-overlay {
     display: none;
-    /* Hidden by default */
     position: fixed;
     z-index: 9999;
     left: 0;
@@ -1523,11 +1538,10 @@ footer {
     line-height: 1.4;
 }
 
-/* The textarea area */
 .address-input-area {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px dashed #eee;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
 }
 
 /* Highlight selected address visually (Optional) */
@@ -1636,7 +1650,6 @@ footer {
     0% {
         transform: translateX(-150%);
     }
-
     100% {
         transform: translateX(250%);
     }
@@ -1647,12 +1660,10 @@ footer {
         transform: scale(1);
         opacity: 1;
     }
-
     50% {
         transform: scale(1.1);
         opacity: 0.8;
     }
-
     100% {
         transform: scale(1);
         opacity: 1;

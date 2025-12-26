@@ -57,26 +57,57 @@ function auth($role = null)
 }
 
 // Generate new ID with prefix
-function generate_new_id($table, $column, $prefix)
+function generate_new_id($table, $column, $prefix, $length)
 {
     global $_db;
-    $totalLength = 7;
 
-    $sql = "SELECT MAX($column) as max_id FROM `$table` WHERE $column LIKE '$prefix%'";
-    $stmt = $_db->query($sql);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    $max_id = $row['max_id'];
-
-    if (!$max_id) {
-        $padLength = $totalLength - strlen($prefix);
-        return $prefix . str_pad('1', $padLength, '0', STR_PAD_LEFT);
+    // Prevent SQL injection on identifiers
+    if (
+        !preg_match('/^[a-zA-Z0-9_]+$/', $table) ||
+        !preg_match('/^[a-zA-Z0-9_]+$/', $column)
+    ) {
+        throw new Exception('Invalid table or column name');
     }
 
-    $numberPart = substr($max_id, strlen($prefix));
-    $val = intval($numberPart);
-    $padLength = $totalLength - strlen($prefix);
+    $prefixLength = strlen($prefix);
+    $numberLength = $length - $prefixLength;
 
-    return $prefix . str_pad($val + 1, $padLength, '0', STR_PAD_LEFT);
+    if ($numberLength <= 0) {
+        throw new Exception('Total length must be greater than prefix length');
+    }
+
+    $_db->beginTransaction();
+
+    try {
+        $sql = "
+            SELECT $column
+            FROM $table
+            WHERE $column LIKE :prefix
+            ORDER BY $column DESC
+            LIMIT 1
+            FOR UPDATE
+        ";
+
+        $stmt = $_db->prepare($sql);
+        $stmt->execute(['prefix' => $prefix . '%']);
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $lastNum = 0;
+        if ($row) {
+            $lastNum = (int) substr($row[$column], $prefixLength);
+        }
+
+        $newNum = $lastNum + 1;
+
+        $newId = $prefix . str_pad($newNum, $numberLength, '0', STR_PAD_LEFT);
+
+        $_db->commit();
+        return $newId;
+    } catch (Exception $e) {
+        $_db->rollBack();
+        throw $e;
+    }
 }
 
 // Validation

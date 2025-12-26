@@ -32,7 +32,7 @@ try {
         $stmt->execute([$type, $house, $street, $city, $state, $zip, $addr_id]);
     } else {
         // ========= INSERT =========
-        $addr_id = generate_new_id('address', 'address_id', 'ADDR');
+        $addr_id = generate_new_id('address', 'address_id', 'A', 5);
 
         $_db->beginTransaction();
 
