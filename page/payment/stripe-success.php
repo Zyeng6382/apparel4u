@@ -4,9 +4,10 @@ require_once __DIR__ . '/../../_base.php';
 auth('Customer');
 
 if (!function_exists('local_generate_id')) {
-    function local_generate_id($table, $col, $prefix, $pad_length = 3) {
+    function local_generate_id($table, $col, $prefix, $pad_length = 3)
+    {
         global $_db;
-        
+
         $stmt = $_db->query("SELECT $col FROM `$table` WHERE $col LIKE '$prefix%' ORDER BY length($col) DESC, $col DESC LIMIT 1");
         $last_id = $stmt->fetchColumn();
 
@@ -21,11 +22,11 @@ if (!function_exists('local_generate_id')) {
     }
 }
 
-// 1. CHECK PARAMS
-if (!isset($_GET['session_id'])) {
-    redirect("/Apparel4U/index.php");
-    exit();
-}
+// // 1. CHECK PARAMS
+// if (!isset($_GET['session_id'])) {
+//     redirect("/Apparel4U/index.php");
+//     exit();
+// }
 
 // 2. GET DATA FROM URL
 $fullname       = $_GET['fullname'] ?? 'Customer';
@@ -82,7 +83,9 @@ try {
             $parts = explode('_', $key);
             if (count($parts) < 3) continue;
 
-            $p_id = $parts[0]; $p_color = $parts[1]; $p_size = $parts[2];
+            $p_id = $parts[0];
+            $p_color = $parts[1];
+            $p_size = $parts[2];
 
             $sql = "SELECT ci.cart_qty, p.price, p.name, p.product_id
                     FROM cart_item ci
@@ -178,7 +181,8 @@ try {
             try {
                 $stmt_insert_v = $_db->prepare("INSERT INTO customer_voucher (customer_id, voucher_id, is_use) VALUES (?, ?, 1)");
                 $stmt_insert_v->execute([$current_user_id, $voucher_code_used]);
-            } catch (Exception $e) {}
+            } catch (Exception $e) {
+            }
         }
     }
 
@@ -191,7 +195,9 @@ try {
         $stmt_del = $_db->prepare("DELETE FROM cart_item WHERE cart_id = ? AND variant_id = ?");
 
         foreach ($items_to_process as $item) {
-            $pid = $item['product_id']; $color = $item['color']; $size = $item['size'];
+            $pid = $item['product_id'];
+            $color = $item['color'];
+            $size = $item['size'];
 
             $stmt_color->execute([$color]);
             $cid = $stmt_color->fetchColumn();
@@ -208,7 +214,6 @@ try {
     if (isset($_SESSION['checkout_mode'])) unset($_SESSION['checkout_mode']);
     if (isset($_SESSION['checkout_keys'])) unset($_SESSION['checkout_keys']);
     if (isset($_SESSION['checkout_voucher_code'])) unset($_SESSION['checkout_voucher_code']);
-
 } catch (Exception $e) {
     if ($_db->inTransaction()) {
         $_db->rollBack();
