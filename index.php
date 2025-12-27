@@ -271,10 +271,12 @@ if (!$is_search_mode) {
 
                         <a href="page/products/product-detail.php?id=<?php echo $p->product_id; ?>" class="product-card">
                             <div class="card-image" style="background: #eee url('<?php echo $img; ?>') center/cover;">
-                                <button class="wishlist-btn <?php echo $active_class; ?>"
-                                    onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
-                                    <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
-                                </button>
+                                <?php if ($_user['role'] === 'Customer'): ?>
+                                    <button class="wishlist-btn <?php echo $active_class; ?>"
+                                        onclick="toggleWishlist(event, '<?php echo $p->product_id; ?>', this)">
+                                        <i class="<?php echo $icon_class; ?> fa-heart" style="color: <?php echo $icon_color; ?>;"></i>
+                                    </button>
+                                <?php endif; ?>
                             </div>
 
                             <div class="card-info">
